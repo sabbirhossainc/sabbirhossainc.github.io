@@ -1,0 +1,255 @@
+import type { Owner } from "../domain/owner";
+import type {
+  AnalyticsProvider,
+  AuditLog,
+  CacheInvalidator,
+  Clock,
+  EmailProvider,
+  EventSink,
+  Hasher,
+  Otp,
+  RateLimiter,
+  RepoProvider,
+  SecretBox,
+  StorageProvider,
+} from "../ports/infra";
+import type {
+  ArticleReader,
+  ArticleWriter,
+  FlagRepository,
+  InboxRepository,
+  ListOrdering,
+  MediaRepository,
+  MfaRepository,
+  ProfileReader,
+  ProfileWriter,
+  ProjectReader,
+  ProjectWriter,
+  SectionRepository,
+  SettingRepository,
+} from "../ports/repositories";
+import { AnalyticsService } from "../services/analytics";
+import { ArticleService } from "../services/article";
+import { FlagService } from "../services/flag";
+import { InboxService } from "../services/inbox";
+import { MediaService } from "../services/media";
+import { MfaService } from "../services/mfa";
+import { ProfileService } from "../services/profile";
+import { ProjectService } from "../services/project";
+import { ProjectImportService } from "../services/project-import";
+import { SearchService } from "../services/search";
+import { SectionService } from "../services/section";
+import { SettingsService } from "../services/settings";
+import type { Shared } from "../services/shared";
+
+/** Everything the SDK needs, wired once in the app's composition root. */
+export interface PortfolioDeps {
+  repos: {
+    profile: ProfileReader & ProfileWriter;
+    projects: ProjectReader & ProjectWriter;
+    articles: ArticleReader & ArticleWriter;
+    flags: FlagRepository;
+    sections: SectionRepository;
+    ordering: ListOrdering;
+    settings: SettingRepository;
+    media: MediaRepository;
+    inbox: InboxRepository;
+    mfa: MfaRepository;
+  };
+  cache: CacheInvalidator;
+  audit: AuditLog;
+  clock: Clock;
+  storage: StorageProvider;
+  email: EmailProvider;
+  limiter: RateLimiter;
+  hasher: Hasher;
+  box: SecretBox;
+  otp: Otp;
+  events: EventSink;
+  analytics: AnalyticsProvider[];
+  repoProvider: RepoProvider;
+  newId: () => string;
+  randomCode: () => string;
+  ownerEmail: string;
+  analyticsSecret: string;
+}
+
+export function createServices(deps: PortfolioDeps) {
+  const shared: Shared = { cache: deps.cache, audit: deps.audit, clock: deps.clock };
+  const r = deps.repos;
+  const profile = new ProfileService({ ...shared, reader: r.profile, writer: r.profile });
+  const projects = new ProjectService({ ...shared, reader: r.projects, writer: r.projects });
+  const articles = new ArticleService({ ...shared, reader: r.articles, writer: r.articles });
+  return {
+    profile,
+    projects,
+    articles,
+    flags: new FlagService({ ...shared, flags: r.flags }),
+    sections: new SectionService({ ...shared, sections: r.sections, ordering: r.ordering }),
+    settings: new SettingsService({ ...shared, settings: r.settings }),
+    media: new MediaService({
+      ...shared,
+      media: r.media,
+      storage: deps.storage,
+      newId: deps.newId,
+    }),
+    inbox: new InboxService({
+      ...shared,
+      inbox: r.inbox,
+      email: deps.email,
+      limiter: deps.limiter,
+      ownerEmail: deps.ownerEmail,
+    }),
+    search: new SearchService({ projects, articles }),
+    analytics: new AnalyticsService({
+      clock: deps.clock,
+      sink: deps.events,
+      hasher: deps.hasher,
+      secret: deps.analyticsSecret,
+      providers: deps.analytics,
+    }),
+    imports: new ProjectImportService({
+      ...shared,
+      repos: deps.repoProvider,
+      reader: r.projects,
+      writer: r.projects,
+    }),
+    mfa: new MfaService({
+      clock: deps.clock,
+      audit: deps.audit,
+      mfa: r.mfa,
+      otp: deps.otp,
+      box: deps.box,
+      hasher: deps.hasher,
+      limiter: deps.limiter,
+      randomCode: deps.randomCode,
+    }),
+  };
+}
+export type Services = ReturnType<typeof createServices>;
+
+/**
+ * The facade. `public` exposes readers and the two public writes (contact,
+ * analytics). `admin(owner)` exposes writers with the owner bound; an Owner
+ * can only come from requireOwner(). `system` is for signed cron routes.
+ */
+export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps)) {
+  let services: Services | undefined;
+  const s = () => (services ??= createServices(typeof deps === "function" ? deps() : deps));
+
+  const publicApi = {
+    profile: {
+      get: (l: Parameters<Services["profile"]["profile"]>[0]) => s().profile.profile(l),
+      socialLinks: () => s().profile.socialLinks(),
+      experience: (l: Parameters<Services["profile"]["experience"]>[0]) =>
+        s().profile.experience(l),
+      education: (l: Parameters<Services["profile"]["education"]>[0]) => s().profile.education(l),
+      skills: (l: Parameters<Services["profile"]["skills"]>[0]) => s().profile.skills(l),
+    },
+    projects: {
+      list: (...a: Parameters<Services["projects"]["list"]>) => s().projects.list(...a),
+      featured: (...a: Parameters<Services["projects"]["featured"]>) => s().projects.featured(...a),
+      bySlug: (...a: Parameters<Services["projects"]["bySlug"]>) => s().projects.bySlug(...a),
+    },
+    articles: {
+      list: (...a: Parameters<Services["articles"]["list"]>) => s().articles.list(...a),
+      bySlug: (...a: Parameters<Services["articles"]["bySlug"]>) => s().articles.bySlug(...a),
+    },
+    flags: {
+      all: () => s().flags.all(),
+      state: (key: string) => s().flags.state(key),
+    },
+    sections: { list: (page: string) => s().sections.list(page) },
+    settings: {
+      get: <K extends Parameters<Services["settings"]["get"]>[0]>(k: K) => s().settings.get(k),
+    },
+    media: { byIds: (ids: string[]) => s().media.byIds(ids) },
+    search: (...a: Parameters<Services["search"]["search"]>) => s().search.search(...a),
+    inbox: { submit: (...a: Parameters<Services["inbox"]["submit"]>) => s().inbox.submit(...a) },
+    analytics: {
+      track: (...a: Parameters<Services["analytics"]["track"]>) => s().analytics.track(...a),
+    },
+  };
+
+  const admin = (owner: Owner) => {
+    const x = s();
+    return {
+      profile: {
+        save: (raw: unknown) => x.profile.saveProfile(owner, raw),
+        experience: (l: "en" | "bn") => x.profile.experience(l, true),
+        education: (l: "en" | "bn") => x.profile.education(l, true),
+        skills: (l: "en" | "bn") => x.profile.skills(l, true),
+        createExperience: (raw: unknown) => x.profile.createExperience(owner, raw),
+        updateExperience: (id: string, raw: unknown) => x.profile.updateExperience(owner, id, raw),
+        removeExperience: (id: string) => x.profile.removeExperience(owner, id),
+      },
+      projects: {
+        list: (l: "en" | "bn") => x.projects.listAll(l),
+        create: (raw: unknown) => x.projects.create(owner, raw),
+        update: (id: string, raw: unknown) => x.projects.update(owner, id, raw),
+        setFeatured: (id: string, rank: number | null) => x.projects.setFeatured(owner, id, rank),
+        unlockField: (id: string, field: string) => x.projects.unlockField(owner, id, field),
+        remove: (id: string) => x.projects.remove(owner, id),
+      },
+      imports: {
+        listRepos: (token: string, page?: number) => x.imports.listRepos(owner, token, page),
+        preview: (token: string, fullName: string) => x.imports.preview(owner, token, fullName),
+        sync: (token: string, id: string) => x.imports.sync(owner, token, id),
+        syncAll: (token: string) => x.imports.syncAll(owner, token),
+      },
+      articles: {
+        list: (l: "en" | "bn") => x.articles.listAll(l),
+        create: (raw: unknown) => x.articles.create(owner, raw),
+        update: (id: string, raw: unknown) => x.articles.update(owner, id, raw),
+        unpublish: (id: string, l: "en" | "bn") => x.articles.unpublish(owner, id, l),
+        remove: (id: string) => x.articles.remove(owner, id),
+      },
+      flags: {
+        list: () => x.flags.listAll(),
+        set: (raw: unknown) => x.flags.set(owner, raw),
+      },
+      sections: {
+        list: (page: string) => x.sections.listAll(page),
+        setVisible: (raw: unknown) => x.sections.setVisible(owner, raw),
+        reorder: (raw: unknown) => x.sections.reorder(owner, raw),
+      },
+      settings: {
+        get: x.settings.get.bind(x.settings),
+        set: (key: Parameters<Services["settings"]["set"]>[1], value: unknown) =>
+          x.settings.set(owner, key, value),
+      },
+      media: {
+        list: (q?: { limit?: number; offset?: number }) => x.media.list(q),
+        upload: (file: Parameters<Services["media"]["upload"]>[1]) => x.media.upload(owner, file),
+        updateAlt: (id: string, alt: string) => x.media.updateAlt(owner, id, alt),
+        remove: (id: string) => x.media.remove(owner, id),
+      },
+      inbox: {
+        list: (q?: Parameters<Services["inbox"]["list"]>[0]) => x.inbox.list(q),
+        unreadCount: () => x.inbox.unreadCount(),
+        setStatus: (raw: unknown) => x.inbox.setStatus(owner, raw),
+      },
+      analytics: {
+        dashboard: (
+          source: "own" | "umami",
+          r: Parameters<Services["analytics"]["dashboard"]>[2],
+        ) => x.analytics.dashboard(owner, source, r),
+      },
+    };
+  };
+
+  return {
+    public: publicApi,
+    admin,
+    /** Signed cron routes only. */
+    system: {
+      publishDue: () => s().articles.publishDue(),
+      syncAll: (token: string) => s().imports.syncAll(null, token),
+    },
+    /** For requireOwner() and the MFA screens; not for pages. */
+    internal: { mfa: () => s().mfa },
+  };
+}
+export type PortfolioClient = ReturnType<typeof createPortfolioClient>;
+export type PublicApi = PortfolioClient["public"];
+export type AdminApi = ReturnType<PortfolioClient["admin"]>;

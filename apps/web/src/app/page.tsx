@@ -1,4 +1,4 @@
-import { SDK_VERSION } from "@portfolio/portfolio-sdk";
+import { CONTRACTS_MAJOR } from "@portfolio/contracts";
 
 export default function Home() {
   return (
@@ -6,7 +6,7 @@ export default function Home() {
       <h1 className="text-3xl font-bold tracking-tight">Md. Sabbir Hossain</h1>
       <p className="text-lg">Full-stack Developer</p>
       <p className="text-sm opacity-70">
-        sabbirhossain.dev v2 is under construction (SDK {SDK_VERSION}).
+        sabbirhossain.dev v2 is under construction (contracts {CONTRACTS_MAJOR}.x).
       </p>
     </main>
   );

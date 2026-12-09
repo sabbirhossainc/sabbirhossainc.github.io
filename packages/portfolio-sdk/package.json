@@ -4,15 +4,24 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./internal": "./src/internal.ts",
+    "./testing": "./src/testing/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src"
   },
   "devDependencies": {
     "@portfolio/config": "workspace:*",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "eslint": "^10",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "typescript-eslint": "^8"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

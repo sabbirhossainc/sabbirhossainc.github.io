@@ -1,0 +1,28 @@
+{
+  "name": "@portfolio/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "View models the UI renders (D62). Framework-free except the ./theme entry.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme": "./src/theme.ts",
+    "./fixtures": "./src/fixtures.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@portfolio/config": "workspace:*",
+    "@types/react": "^19",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

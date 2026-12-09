@@ -13,9 +13,11 @@
     "test": "turbo run test",
     "e2e": "turbo run e2e",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "deps:check": "depcruise packages apps/web/src --config .dependency-cruiser.cjs"
   },
   "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
     "prettier": "^3.10.2",
     "turbo": "^2.11.14"
   }

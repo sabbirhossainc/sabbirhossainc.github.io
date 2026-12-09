@@ -14,7 +14,12 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@portfolio/portfolio-sdk": "workspace:*"
+    "@portfolio/portfolio-sdk": "workspace:*",
+    "@portfolio/contracts": "workspace:*",
+    "@portfolio/db": "workspace:*",
+    "@portfolio/integrations": "workspace:*",
+    "server-only": "^0.0.1",
+    "ulid": "^3.0.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
