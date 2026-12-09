@@ -31,6 +31,12 @@ export class ArticleService {
   }
 
   // ---- admin ----
+  async byId(id: string, locale: Locale): Promise<Localized<Article>> {
+    const a = await this.d.reader.findById(id, { locale, includeHidden: true });
+    if (!a) throw notFound("Article");
+    return a;
+  }
+
   listAll(locale: Locale): Promise<Localized<ArticleSummary>[]> {
     return this.d.reader.listAll({ locale, includeHidden: true });
   }

@@ -14,6 +14,14 @@ const TAGS_FOR: Record<ListKind | "section", string[]> = {
   skill: [Tags.skills],
   project: [Tags.projects],
   article: [Tags.articles],
+  testimonial: [Tags.projects],
+  video: [Tags.videos],
+  talk: [Tags.talks],
+  course: [Tags.courses],
+  lesson: [Tags.courses],
+  award: [Tags.recognition],
+  press: [Tags.recognition],
+  community: [Tags.community],
 };
 
 /** Show, hide and reorder every section and every list item (D35). */

@@ -13,6 +13,8 @@ import {
   memId,
   MemoryArticleRepo,
   MemoryAuditLog,
+  MemoryAuditReader,
+  MemoryCollectionRepo,
   MemoryEmail,
   MemoryEventSink,
   MemoryFlagRepo,
@@ -27,11 +29,14 @@ import {
   MemorySettingRepo,
   MemoryStorage,
   MemoryStore,
+  textPdf,
   RecordingCache,
 } from "./memory";
 
-export function memoryRepos(f: Fixture = fixture): PortfolioDeps["repos"] {
-  const s = MemoryStore.from(f);
+export function memoryRepos(
+  f: Fixture = fixture,
+  s: MemoryStore = MemoryStore.from(f),
+): PortfolioDeps["repos"] {
   const sections = new MemorySectionRepo(s);
   return {
     profile: new MemoryProfileRepo(s),
@@ -45,16 +50,20 @@ export function memoryRepos(f: Fixture = fixture): PortfolioDeps["repos"] {
     inbox: new MemoryInboxRepo(s),
     mfa: new MemoryMfaRepo(s),
     growth: new MemoryGrowthRepo(s),
+    collections: new MemoryCollectionRepo(s),
+    auditLog: new MemoryAuditReader(s),
   };
 }
 
 /** A full in-memory SDK wiring, with handles on the doubles for assertions. */
 export function memoryDeps(opts: { now?: Date; fixture?: Fixture } = {}) {
+  const store = MemoryStore.from(opts.fixture ?? fixture);
   const clock = opts.now ? new FixedClock(opts.now) : new FixedClock(systemClock.now());
   const doubles = {
     clock,
     cache: new RecordingCache(),
-    audit: new MemoryAuditLog(),
+    store,
+    audit: new MemoryAuditLog(store),
     storage: new MemoryStorage(),
     email: new MemoryEmail(),
     limiter: new MemoryRateLimiter(clock),
@@ -62,11 +71,12 @@ export function memoryDeps(opts: { now?: Date; fixture?: Fixture } = {}) {
   };
   let n = 0;
   const deps: PortfolioDeps = {
-    repos: memoryRepos(opts.fixture),
+    repos: memoryRepos(opts.fixture, store),
     ...doubles,
     hasher: fakeHasher,
     box: fakeBox,
     otp: fakeOtp,
+    pdf: textPdf,
     analytics: [],
     repoProvider: {
       listRepos: async () => [],

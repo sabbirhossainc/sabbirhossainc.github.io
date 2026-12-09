@@ -1,5 +1,6 @@
 export * from "./analytics";
 export * from "./article";
+export * from "./collection";
 export * from "./flag";
 export * from "./growth";
 export * from "./inbox";
@@ -8,6 +9,7 @@ export * from "./mfa";
 export * from "./profile";
 export * from "./project";
 export * from "./project-import";
+export * from "./resume";
 export * from "./search";
 export * from "./section";
 export { Tags, type Shared } from "./shared";

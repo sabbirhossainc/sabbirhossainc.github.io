@@ -49,6 +49,7 @@ import type {
   SecretBox,
   StorageProvider,
   TrackedEvent,
+  PdfText,
 } from "../ports/infra";
 import type {
   ArticleReader,
@@ -70,6 +71,13 @@ import type {
   SettingRepository,
 } from "../ports/repositories";
 import type { ExperienceInput, MediaInput, ProfileInput } from "../schemas";
+import {
+  COLLECTION_PARENT,
+  COLLECTION_TEXT,
+  type CollectionKind,
+  type CollectionRow,
+} from "../domain/collections";
+import type { AuditReader, AuditRecord, CollectionRepository } from "../ports/repositories";
 import type { Fixture } from "./fixture";
 
 type Tr<T> = T & { locale: Locale; visible: boolean };
@@ -132,6 +140,11 @@ export class MemoryStore {
   backup: { id: string; userId: string; hash: string; usedAt: Date | null }[] = [];
   sessionMfa = new Map<string, { method: string; verifiedAt: Date }>();
   githubIds = new Map<string, string>();
+  testimonials: {
+    base: Record<string, unknown> & { id: string; visible: boolean; sort: number };
+    tr: Tr<Record<string, unknown>>[];
+  }[] = [];
+  audit: AuditRecord[] = [];
 
   static from(f: Fixture): MemoryStore {
     const s = new MemoryStore();
@@ -542,6 +555,22 @@ export class MemorySectionRepo implements SectionRepository, ListOrdering {
         return s.projects.map((p) => p.base);
       case "article":
         return s.articles.map((a) => a.base);
+      case "testimonial":
+        return s.testimonials.map((t) => t.base);
+      case "video":
+        return s.growth.videos;
+      case "talk":
+        return s.growth.talks;
+      case "course":
+        return s.growth.courses;
+      case "lesson":
+        return s.growth.lessons;
+      case "award":
+        return s.growth.awards;
+      case "press":
+        return s.growth.press;
+      case "community":
+        return s.growth.community;
     }
   }
   async setVisible(list: ListKind | "section", id: string, visible: boolean) {
@@ -741,21 +770,233 @@ export class RecordingCache implements CacheInvalidator {
 }
 export class MemoryAuditLog implements AuditLog {
   entries: AuditEntry[] = [];
+  /** Pass a store to make entries readable through MemoryAuditReader. */
+  constructor(private store?: MemoryStore) {}
   async record(e: AuditEntry) {
     this.entries.push(e);
+    this.store?.audit.unshift({
+      id: memId("audit"),
+      at: new Date(),
+      actorId: e.actorId,
+      action: e.action,
+      entity: e.entity,
+      entityId: e.entityId ?? null,
+      diff: e.diff ?? null,
+    });
+  }
+}
+
+export class MemoryAuditReader implements AuditReader {
+  constructor(private s: MemoryStore) {}
+  async list(q: { limit: number; offset: number; entity?: string }) {
+    const all = this.s.audit.filter((a) => !q.entity || a.entity === q.entity);
+    return {
+      items: clone(all.slice(q.offset, q.offset + q.limit)),
+      total: all.length,
+      limit: q.limit,
+      offset: q.offset,
+    };
+  }
+}
+
+type Entry = {
+  base: Record<string, unknown> & { id: string; visible: boolean; sort: number };
+  tr?: Tr<Record<string, unknown>>[] | undefined;
+};
+
+/** Generic in-memory CollectionRepository over the store's arrays. */
+export class MemoryCollectionRepo implements CollectionRepository {
+  constructor(private s: MemoryStore) {}
+
+  private access(kind: CollectionKind): {
+    all: () => Entry[];
+    add: (e: Entry) => void;
+    del: (id: string) => boolean;
+  } {
+    const s = this.s;
+    const flat = <T extends { id: string; visible: boolean; sort: number }>(
+      get: () => T[],
+      set: (v: T[]) => void,
+    ) => ({
+      all: () => get().map((b) => ({ base: b as unknown as Entry["base"] })),
+      add: (e: Entry) => get().push(e.base as unknown as T),
+      del: (id: string) => {
+        const before = get().length;
+        set(get().filter((x) => x.id !== id));
+        return get().length < before;
+      },
+    });
+    const g = s.growth;
+    switch (kind) {
+      case "social_link":
+        return flat(
+          () => s.socials,
+          (v) => (s.socials = v),
+        );
+      case "skill":
+        return flat(
+          () => s.skills,
+          (v) => (s.skills = v),
+        );
+      case "video":
+        return flat(
+          () => g.videos,
+          (v) => (g.videos = v),
+        );
+      case "talk":
+        return flat(
+          () => g.talks,
+          (v) => (g.talks = v),
+        );
+      case "course":
+        return flat(
+          () => g.courses,
+          (v) => (g.courses = v),
+        );
+      case "lesson":
+        return flat(
+          () => g.lessons,
+          (v) => (g.lessons = v),
+        );
+      case "award":
+        return flat(
+          () => g.awards,
+          (v) => (g.awards = v),
+        );
+      case "press":
+        return flat(
+          () => g.press,
+          (v) => (g.press = v),
+        );
+      case "community":
+        return flat(
+          () => g.community,
+          (v) => (g.community = v),
+        );
+      case "skill_group":
+        return {
+          all: () =>
+            s.groups.map((x) => ({ base: x as unknown as Entry["base"], tr: x.tr as Entry["tr"] })),
+          add: (e) => s.groups.push({ ...(e.base as object), tr: e.tr ?? [] } as never),
+          del: (id) => {
+            const n = s.groups.length;
+            s.groups = s.groups.filter((x) => x.id !== id);
+            s.skills = s.skills.filter((k) => k.groupId !== id);
+            return s.groups.length < n;
+          },
+        };
+      case "education":
+      case "testimonial": {
+        const arr = () =>
+          (kind === "education" ? s.education : s.testimonials) as unknown as Entry[];
+        return {
+          all: arr,
+          add: (e) => arr().push(e),
+          del: (id) => {
+            const list = arr();
+            const i = list.findIndex((x) => x.base.id === id);
+            if (i < 0) return false;
+            list.splice(i, 1);
+            return true;
+          },
+        };
+      }
+    }
+  }
+
+  private row(kind: CollectionKind, e: Entry, locale: Locale): CollectionRow {
+    const { tr: _t, ...base } = e.base as Record<string, unknown>;
+    if (!COLLECTION_TEXT[kind]) return clone(base) as CollectionRow;
+    const p = pickForAdmin(e.tr ?? [], locale);
+    if (!p) return clone({ ...base, locale, fallback: true }) as CollectionRow;
+    const { locale: l, visible: _v, ...text } = p.row;
+    return clone({ ...base, ...text, locale: l, fallback: p.fallback }) as CollectionRow;
+  }
+
+  private split(kind: CollectionKind, data: Record<string, unknown>) {
+    const keys = COLLECTION_TEXT[kind];
+    if (!keys)
+      return {
+        base: { ...data },
+        text: null as Record<string, unknown> | null,
+        locale: "en" as Locale,
+      };
+    const base: Record<string, unknown> = {};
+    const text: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(data))
+      if (k !== "locale") (keys.includes(k) ? text : base)[k] = v;
+    return { base, text, locale: data.locale as Locale };
+  }
+
+  async list(kind: CollectionKind, o: { locale: Locale; parentId?: string | null }) {
+    const pk = COLLECTION_PARENT[kind]?.key;
+    return this.access(kind)
+      .all()
+      .filter((e) => !pk || !o.parentId || e.base[pk] === o.parentId)
+      .sort((a, b) => a.base.sort - b.base.sort)
+      .map((e) => this.row(kind, e, o.locale));
+  }
+
+  async get(kind: CollectionKind, id: string, locale: Locale) {
+    const e = this.access(kind)
+      .all()
+      .find((x) => x.base.id === id);
+    return e ? this.row(kind, e, locale) : null;
+  }
+
+  async create(kind: CollectionKind, data: Record<string, unknown>) {
+    const { base, text, locale } = this.split(kind, data);
+    const pk = COLLECTION_PARENT[kind]?.key;
+    const siblings = this.access(kind)
+      .all()
+      .filter((e) => !pk || e.base[pk] === base[pk]);
+    const sort = Math.max(-1, ...siblings.map((e) => e.base.sort)) + 1;
+    const id = memId(kind);
+    const entry: Entry = {
+      base: { ...(base as object), id, sort, visible: base.visible !== false },
+    };
+    if (text) entry.tr = [{ ...text, locale, visible: true }];
+    this.access(kind).add(clone(entry));
+    return id;
+  }
+
+  async update(kind: CollectionKind, id: string, data: Record<string, unknown>) {
+    const e = this.access(kind)
+      .all()
+      .find((x) => x.base.id === id);
+    if (!e) return false;
+    const { base, text, locale } = this.split(kind, data);
+    Object.assign(e.base, clone(base));
+    if (text && e.tr) {
+      const t = e.tr.find((x) => x.locale === locale);
+      if (t) Object.assign(t, clone(text));
+      else e.tr.push({ ...clone(text), locale, visible: true });
+    }
+    return true;
+  }
+
+  async remove(kind: CollectionKind, id: string) {
+    return this.access(kind).del(id);
   }
 }
 export class MemoryStorage implements StorageProvider {
-  objects = new Map<string, { bytes: number; mime: string }>();
+  objects = new Map<string, { bytes: number; mime: string; body: Uint8Array }>();
   async put(key: string, body: Blob | Uint8Array, meta: { mime: string }) {
-    const bytes = body instanceof Uint8Array ? body.byteLength : body.size;
-    this.objects.set(key, { bytes, mime: meta.mime });
-    return { key, url: `https://blob.test/${key}`, bytes };
+    const bytes = body instanceof Uint8Array ? body : new Uint8Array(await body.arrayBuffer());
+    this.objects.set(key, { bytes: bytes.byteLength, mime: meta.mime, body: bytes });
+    return { key, url: `https://blob.test/${key}`, bytes: bytes.byteLength };
   }
   async remove(key: string) {
     this.objects.delete(key);
   }
+  async read(key: string) {
+    const o = this.objects.get(key);
+    return o ? { body: o.body, mime: o.mime } : null;
+  }
 }
+
+/** Treats the bytes as UTF-8 text: enough for tests of the résumé check. */
+export const textPdf: PdfText = { extract: async (b) => new TextDecoder().decode(b) };
 export class MemoryEmail implements EmailProvider {
   sent: EmailMessage[] = [];
   async send(m: EmailMessage) {

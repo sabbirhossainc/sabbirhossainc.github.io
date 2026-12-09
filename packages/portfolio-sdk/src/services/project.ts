@@ -34,6 +34,12 @@ export class ProjectService {
     return this.d.reader.list({ locale, includeHidden: true });
   }
 
+  async byId(id: string, locale: Locale): Promise<Localized<Project>> {
+    const p = await this.d.reader.findById(id, { locale, includeHidden: true });
+    if (!p) throw notFound("Project");
+    return p;
+  }
+
   async create(owner: Owner, raw: unknown): Promise<string> {
     const v = ProjectInput.parse(raw);
     if (await this.d.reader.slugExists(v.slug))

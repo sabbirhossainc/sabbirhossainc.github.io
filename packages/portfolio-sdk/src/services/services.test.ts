@@ -440,3 +440,62 @@ describe("helpers", () => {
     expect(logged).toBeInstanceOf(Error);
   });
 });
+
+describe("collections", () => {
+  it("creates through the schema, audits and invalidates the kind's tags", async () => {
+    const a = sdk.admin(owner).collections;
+    const id = await a.create("talk", {
+      title: "Server actions",
+      event: "DIU CSE Club",
+      date: "2027-02-01",
+    });
+    expect(env.audit.entries.at(-1)).toMatchObject({ action: "talk.create", entityId: id });
+    expect(await a.get("talk", id, "en")).toMatchObject({ role: "speaker", visible: true });
+    const page = await a.list("talk", "en");
+    expect(page.map((t) => t.id)).toContain(id);
+    const audit = await sdk.admin(owner).audit.list({ entity: "talk" });
+    expect(audit.items[0]).toMatchObject({ action: "talk.create" });
+  });
+
+  it("refuses bad input, phone numbers and a missing parent", async () => {
+    const a = sdk.admin(owner).collections;
+    const bad = await toResult(() => a.create("talk", { title: "", event: "X", date: "soon" }));
+    expect(bad).toMatchObject({ ok: false, code: "VALIDATION" });
+    if (!bad.ok) expect(Object.keys(bad.fieldErrors ?? {})).toEqual(["title", "date"]);
+    const phone = await toResult(() =>
+      a.create("testimonial", { locale: "en", author: "A", quote: "Call 01712-345-678" }),
+    );
+    expect(phone).toMatchObject({ ok: false, code: "VALIDATION" });
+    const orphan = await toResult(() => a.create("skill", { groupId: "missing", name: "Go" }));
+    expect(orphan).toMatchObject({ ok: false, code: "VALIDATION" });
+    await expect(a.remove("talk", "missing")).rejects.toBeInstanceOf(DomainError);
+  });
+});
+
+describe("résumé", () => {
+  const pdf = (text: string) => ({
+    name: "cv.pdf",
+    mime: "application/pdf",
+    body: new TextEncoder().encode(text),
+  });
+
+  it("refuses a phone number or the private email, and publishes a clean file", async () => {
+    const a = sdk.admin(owner).resume;
+    await expect(a.upload(pdf("Call +880 1712 345678"))).rejects.toMatchObject({
+      code: "VALIDATION",
+      fieldErrors: { file: ["It contains a phone number"] },
+    });
+    await expect(a.upload(pdf("Mail OWNER@example.com"))).rejects.toMatchObject({
+      fieldErrors: { file: ["It contains the private email address"] },
+    });
+    await expect(a.upload({ ...pdf("ok"), mime: "image/png" })).rejects.toMatchObject({
+      code: "VALIDATION",
+    });
+    const first = await a.upload(pdf("Md. Sabbir Hossain, sabbirhossain.dev/contact"));
+    const second = await a.upload(pdf("Md. Sabbir Hossain, version two"));
+    expect(second.version).toBe(first.version + 1);
+    const served = await sdk.public.resume();
+    expect(served).toMatchObject({ version: second.version, mime: "application/pdf" });
+    expect(new TextDecoder().decode(served!.body)).toContain("version two");
+  });
+});

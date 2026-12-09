@@ -19,6 +19,13 @@ export interface StoredObject {
 export interface StorageProvider {
   put(key: string, body: Blob | Uint8Array, meta: { mime: string }): Promise<StoredObject>;
   remove(key: string): Promise<void>;
+  /** The stored bytes, or null when the key is gone (serves the résumé path). */
+  read(key: string): Promise<{ body: Uint8Array; mime: string } | null>;
+}
+
+/** Plain text of a PDF, for the résumé privacy check. */
+export interface PdfText {
+  extract(body: Uint8Array): Promise<string>;
 }
 
 export interface EmailMessage {

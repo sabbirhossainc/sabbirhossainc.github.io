@@ -571,5 +571,83 @@ export function describeRepositoryContract(name: string, factory: () => Promise<
         expect((await r.growth.community({})).map((c) => c.id)).toEqual(["com_2", "com_1"]);
       });
     });
+
+    describe("collections", () => {
+      it("lists hidden rows in order and flattens translated text", async () => {
+        const edu = await r.collections.list("education", { locale: "en" });
+        expect(edu[0]).toMatchObject({
+          id: "edu_diu",
+          org: "DIU",
+          title: "BSc in CSE",
+          locale: "en",
+        });
+        const bn = await r.collections.get("education", "edu_diu", "bn");
+        expect(bn).toMatchObject({ org: "DIU", fallback: true });
+        expect(await r.collections.get("education", "nope", "en")).toBeNull();
+      });
+
+      it("creates at the end of the list, updates one locale, removes", async () => {
+        const before = await r.collections.list("social_link", { locale: "en" });
+        const id = await r.collections.create("social_link", {
+          platform: "website",
+          label: "Site",
+          url: "https://example.com",
+          visible: false,
+        });
+        const after = await r.collections.list("social_link", { locale: "en" });
+        expect(after).toHaveLength(before.length + 1);
+        expect(after.at(-1)).toMatchObject({ id, label: "Site", visible: false });
+        expect(after.at(-1)!.sort).toBeGreaterThan(before.at(-1)!.sort);
+        expect(
+          await r.collections.update("social_link", id, {
+            platform: "website",
+            label: "Home",
+            url: "https://example.com",
+            visible: true,
+          }),
+        ).toBe(true);
+        expect(await r.collections.get("social_link", id, "en")).toMatchObject({ label: "Home" });
+        expect(await r.collections.remove("social_link", id)).toBe(true);
+        expect(await r.collections.remove("social_link", id)).toBe(false);
+        expect(await r.collections.update("social_link", id, { label: "x" })).toBe(false);
+      });
+
+      it("writes Bangla text without touching English", async () => {
+        const id = await r.collections.create("skill_group", {
+          locale: "en",
+          key: "cloud",
+          name: "Cloud",
+          visible: true,
+        });
+        await r.collections.update("skill_group", id, {
+          locale: "bn",
+          key: "cloud",
+          name: "ক্লাউড",
+          visible: true,
+        });
+        expect(await r.collections.get("skill_group", id, "en")).toMatchObject({ name: "Cloud" });
+        expect(await r.collections.get("skill_group", id, "bn")).toMatchObject({
+          name: "ক্লাউড",
+          fallback: false,
+        });
+      });
+
+      it("scopes child lists to their parent", async () => {
+        const id = await r.collections.create("skill", {
+          groupId: "sg_b",
+          name: "Bun",
+          visible: true,
+        });
+        const kids = await r.collections.list("skill", { locale: "en", parentId: "sg_b" });
+        expect(kids.at(-1)).toMatchObject({ id, name: "Bun" });
+        expect(kids.every((k) => k.groupId === "sg_b")).toBe(true);
+      });
+
+      it("reads the audit trail newest first", async () => {
+        const page = await r.auditLog.list({ limit: 10, offset: 0 });
+        expect(page.offset).toBe(0);
+        expect(Array.isArray(page.items)).toBe(true);
+      });
+    });
   });
 }

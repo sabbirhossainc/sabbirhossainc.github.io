@@ -1,3 +1,5 @@
+import type { CollectionKind } from "../domain/collections";
+import type { Locale } from "../domain/locale";
 import type { Owner } from "../domain/owner";
 import type {
   AnalyticsProvider,
@@ -8,6 +10,7 @@ import type {
   EventSink,
   Hasher,
   Otp,
+  PdfText,
   RateLimiter,
   RepoProvider,
   SecretBox,
@@ -16,6 +19,8 @@ import type {
 import type {
   ArticleReader,
   ArticleWriter,
+  AuditReader,
+  CollectionRepository,
   FlagRepository,
   GrowthReader,
   InboxRepository,
@@ -31,6 +36,7 @@ import type {
 } from "../ports/repositories";
 import { AnalyticsService } from "../services/analytics";
 import { ArticleService } from "../services/article";
+import { CollectionService } from "../services/collection";
 import { FlagService } from "../services/flag";
 import { GrowthService } from "../services/growth";
 import { InboxService } from "../services/inbox";
@@ -39,6 +45,7 @@ import { MfaService } from "../services/mfa";
 import { ProfileService } from "../services/profile";
 import { ProjectService } from "../services/project";
 import { ProjectImportService } from "../services/project-import";
+import { ResumeService } from "../services/resume";
 import { SearchService } from "../services/search";
 import { SectionService } from "../services/section";
 import { SettingsService } from "../services/settings";
@@ -58,6 +65,8 @@ export interface PortfolioDeps {
     inbox: InboxRepository;
     mfa: MfaRepository;
     growth: GrowthReader;
+    collections: CollectionRepository;
+    auditLog: AuditReader;
   };
   cache: CacheInvalidator;
   audit: AuditLog;
@@ -71,6 +80,7 @@ export interface PortfolioDeps {
   events: EventSink;
   analytics: AnalyticsProvider[];
   repoProvider: RepoProvider;
+  pdf: PdfText;
   newId: () => string;
   randomCode: () => string;
   ownerEmail: string;
@@ -83,19 +93,22 @@ export function createServices(deps: PortfolioDeps) {
   const profile = new ProfileService({ ...shared, reader: r.profile, writer: r.profile });
   const projects = new ProjectService({ ...shared, reader: r.projects, writer: r.projects });
   const articles = new ArticleService({ ...shared, reader: r.articles, writer: r.articles });
+  const settings = new SettingsService({ ...shared, settings: r.settings });
+  const media = new MediaService({
+    ...shared,
+    media: r.media,
+    storage: deps.storage,
+    newId: deps.newId,
+  });
   return {
     profile,
     projects,
     articles,
     flags: new FlagService({ ...shared, flags: r.flags }),
     sections: new SectionService({ ...shared, sections: r.sections, ordering: r.ordering }),
-    settings: new SettingsService({ ...shared, settings: r.settings }),
-    media: new MediaService({
-      ...shared,
-      media: r.media,
-      storage: deps.storage,
-      newId: deps.newId,
-    }),
+    settings,
+    media,
+    resume: new ResumeService({ media, settings, pdf: deps.pdf, ownerEmail: deps.ownerEmail }),
     inbox: new InboxService({
       ...shared,
       inbox: r.inbox,
@@ -105,6 +118,8 @@ export function createServices(deps: PortfolioDeps) {
     }),
     search: new SearchService({ projects, articles }),
     growth: new GrowthService({ growth: r.growth }),
+    collections: new CollectionService({ ...shared, store: r.collections }),
+    auditLog: r.auditLog,
     analytics: new AnalyticsService({
       clock: deps.clock,
       sink: deps.events,
@@ -168,6 +183,13 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
       get: <K extends Parameters<Services["settings"]["get"]>[0]>(k: K) => s().settings.get(k),
     },
     media: { byIds: (ids: string[]) => s().media.byIds(ids) },
+    /** The current résumé file and the media row behind it, for its public path. */
+    resume: async () => {
+      const r = await s().settings.get("resume");
+      if (!r?.mediaId) return null;
+      const file = await s().media.read(r.mediaId);
+      return file ? { version: r.version, updatedOn: r.updatedOn, ...file } : null;
+    },
     search: (...a: Parameters<Services["search"]["search"]>) => s().search.search(...a),
     growth: {
       videos: (locale?: "en" | "bn") => s().growth.videos(locale),
@@ -200,6 +222,7 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
       },
       projects: {
         list: (l: "en" | "bn") => x.projects.listAll(l),
+        get: (id: string, l: "en" | "bn") => x.projects.byId(id, l),
         create: (raw: unknown) => x.projects.create(owner, raw),
         update: (id: string, raw: unknown) => x.projects.update(owner, id, raw),
         setFeatured: (id: string, rank: number | null) => x.projects.setFeatured(owner, id, rank),
@@ -214,6 +237,7 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
       },
       articles: {
         list: (l: "en" | "bn") => x.articles.listAll(l),
+        get: (id: string, l: "en" | "bn") => x.articles.byId(id, l),
         create: (raw: unknown) => x.articles.create(owner, raw),
         update: (id: string, raw: unknown) => x.articles.update(owner, id, raw),
         unpublish: (id: string, l: "en" | "bn") => x.articles.unpublish(owner, id, l),
@@ -243,6 +267,26 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
         list: (q?: Parameters<Services["inbox"]["list"]>[0]) => x.inbox.list(q),
         unreadCount: () => x.inbox.unreadCount(),
         setStatus: (raw: unknown) => x.inbox.setStatus(owner, raw),
+      },
+      resume: {
+        upload: (file: Parameters<Services["resume"]["upload"]>[1]) => x.resume.upload(owner, file),
+      },
+      collections: {
+        list: (kind: CollectionKind, l: Locale, parentId?: string | null) =>
+          x.collections.list(kind, l, parentId),
+        get: (kind: CollectionKind, id: string, l: Locale) => x.collections.get(kind, id, l),
+        create: (kind: CollectionKind, raw: unknown) => x.collections.create(owner, kind, raw),
+        update: (kind: CollectionKind, id: string, raw: unknown) =>
+          x.collections.update(owner, kind, id, raw),
+        remove: (kind: CollectionKind, id: string) => x.collections.remove(owner, kind, id),
+      },
+      audit: {
+        list: (q: { limit?: number; offset?: number; entity?: string } = {}) =>
+          x.auditLog.list({
+            limit: Math.min(q.limit ?? 50, 200),
+            offset: q.offset ?? 0,
+            ...(q.entity ? { entity: q.entity } : {}),
+          }),
       },
       analytics: {
         dashboard: (

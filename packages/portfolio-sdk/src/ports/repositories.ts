@@ -36,6 +36,7 @@ import type {
   Talk,
   Video,
 } from "../domain/growth";
+import type { CollectionKind, CollectionRow } from "../domain/collections";
 import type { Locale, Localized } from "../domain/locale";
 import type { ExperienceInput, MediaInput, ProfileInput } from "../schemas";
 
@@ -203,4 +204,36 @@ export interface GrowthReader {
   press(o: { includeHidden?: boolean }): Promise<PressMention[]>;
   /** Current roles first, then newest start. */
   community(o: { includeHidden?: boolean }): Promise<CommunityRole[]>;
+}
+
+/**
+ * Generic store behind the admin's table-and-form screens. `data` is already
+ * parsed by the kind's schema; translated kinds carry `locale` and only that
+ * language's text is written. Rows come back flattened, hidden ones included,
+ * ordered by sort (children of one parent when `parentId` is given).
+ */
+export interface CollectionRepository {
+  list(
+    kind: CollectionKind,
+    o: { locale: Locale; parentId?: string | null },
+  ): Promise<CollectionRow[]>;
+  get(kind: CollectionKind, id: string, locale: Locale): Promise<CollectionRow | null>;
+  /** Appends at the end of its list (or its parent's list). */
+  create(kind: CollectionKind, data: Record<string, unknown>): Promise<string>;
+  /** False when the row doesn't exist. */
+  update(kind: CollectionKind, id: string, data: Record<string, unknown>): Promise<boolean>;
+  remove(kind: CollectionKind, id: string): Promise<boolean>;
+}
+
+export interface AuditRecord {
+  id: string;
+  at: Date;
+  actorId: string | null;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  diff: unknown;
+}
+export interface AuditReader {
+  list(q: { limit: number; offset: number; entity?: string }): Promise<Page<AuditRecord>>;
 }

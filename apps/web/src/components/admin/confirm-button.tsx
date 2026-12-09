@@ -1,0 +1,55 @@
+"use client";
+
+import type { ActionResult } from "@portfolio/contracts";
+import { Button } from "@portfolio/ui/components/button";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+
+/** A two-step button for destructive actions (no browser dialogs). */
+export function ConfirmButton({
+  action,
+  label,
+  confirmLabel = "Yes, delete",
+  after,
+  variant = "destructive",
+}: {
+  action: () => Promise<ActionResult<unknown>>;
+  label: string;
+  confirmLabel?: string;
+  after?: string;
+  variant?: "destructive" | "outline" | "secondary";
+}) {
+  const router = useRouter();
+  const [armed, setArmed] = useState(false);
+  const [pending, start] = useTransition();
+  if (!armed)
+    return (
+      <Button type="button" variant={variant} onClick={() => setArmed(true)}>
+        {label}
+      </Button>
+    );
+  return (
+    <span className="inline-flex items-center gap-2">
+      <Button
+        type="button"
+        variant="destructive"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await action();
+            if (!r.ok) return void toast.error(r.message);
+            toast.success("Done");
+            if (after) router.push(after);
+            else router.refresh();
+          })
+        }
+      >
+        {pending ? "Working…" : confirmLabel}
+      </Button>
+      <Button type="button" variant="ghost" onClick={() => setArmed(false)}>
+        Cancel
+      </Button>
+    </span>
+  );
+}
