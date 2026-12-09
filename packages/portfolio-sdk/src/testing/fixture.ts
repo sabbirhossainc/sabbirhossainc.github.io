@@ -13,6 +13,15 @@ import type {
   Section,
   SocialLink,
 } from "../domain/entities";
+import type {
+  Award,
+  CommunityRole,
+  Course,
+  Lesson,
+  PressMention,
+  Talk,
+  Video,
+} from "../domain/growth";
 import type { Locale } from "../domain/locale";
 import type { ArticleText, NewArticle } from "../ports/repositories";
 
@@ -54,6 +63,15 @@ export interface Fixture {
   flags: Flag[];
   sections: Section[];
   settings: Record<string, unknown>;
+  growth: {
+    videos: Video[];
+    talks: Talk[];
+    courses: Course[];
+    lessons: Lesson[];
+    awards: Award[];
+    press: PressMention[];
+    community: CommunityRole[];
+  };
 }
 
 const NOW = new Date("2026-12-09T10:00:00.000Z");
@@ -413,4 +431,210 @@ export const fixture: Fixture = {
     { key: "about.facts", page: "/about", titleOverride: null, visible: true, sort: 0 },
   ],
   settings: { "site.theme": "default", "nav.order": ["about", "blog"] },
+  growth: {
+    videos: [
+      {
+        id: "vid_en1",
+        title: "Server actions in 10 minutes",
+        url: "https://youtu.be/en1",
+        platform: "youtube",
+        locale: "en",
+        publishedAt: day(-20),
+        visible: true,
+        sort: 0,
+      },
+      {
+        id: "vid_en2",
+        title: "Caching in Next.js 16",
+        url: "https://youtu.be/en2",
+        platform: "youtube",
+        locale: "en",
+        publishedAt: day(-5),
+        visible: true,
+        sort: 1,
+      },
+      {
+        id: "vid_bn1",
+        title: "রিঅ্যাক্ট শুরু",
+        url: "https://youtu.be/bn1",
+        platform: "youtube",
+        locale: "bn",
+        publishedAt: day(-10),
+        visible: true,
+        sort: 0,
+      },
+      {
+        id: "vid_hid",
+        title: "Hidden video",
+        url: "https://youtu.be/h",
+        platform: "youtube",
+        locale: "en",
+        publishedAt: day(-1),
+        visible: false,
+        sort: 2,
+      },
+    ],
+    talks: [
+      {
+        id: "tlk_1",
+        title: "Fast front ends",
+        event: "DIU Tech Club",
+        role: "speaker",
+        date: "2026-03-14",
+        url: null,
+        slidesUrl: "https://example.com/slides",
+        videoId: "vid_en1",
+        visible: true,
+        sort: 0,
+      },
+      {
+        id: "tlk_2",
+        title: "Monorepos for one",
+        event: "Dhaka JS",
+        role: "speaker",
+        date: "2026-10-02",
+        url: "https://example.com/t2",
+        slidesUrl: null,
+        videoId: null,
+        visible: true,
+        sort: 1,
+      },
+      {
+        id: "tlk_hid",
+        title: "Draft talk",
+        event: "Nowhere",
+        role: "speaker",
+        date: "2026-12-01",
+        url: null,
+        slidesUrl: null,
+        videoId: null,
+        visible: false,
+        sort: 2,
+      },
+    ],
+    courses: [
+      {
+        id: "crs_1",
+        slug: "next-basics",
+        title: "Next.js basics",
+        summaryMd: "Learn **Next.js**.",
+        level: "beginner",
+        locale: "en",
+        status: "published",
+        visible: true,
+        sort: 1,
+      },
+      {
+        id: "crs_draft",
+        slug: "draft-course",
+        title: "Draft course",
+        summaryMd: "",
+        level: "beginner",
+        locale: "en",
+        status: "draft",
+        visible: true,
+        sort: 0,
+      },
+    ],
+    lessons: [
+      {
+        id: "les_2",
+        courseId: "crs_1",
+        slug: "routing",
+        title: "Routing",
+        bodyMd: "## Routes",
+        videoId: null,
+        visible: true,
+        sort: 1,
+      },
+      {
+        id: "les_1",
+        courseId: "crs_1",
+        slug: "setup",
+        title: "Setup",
+        bodyMd: "## Install",
+        videoId: "vid_en2",
+        visible: true,
+        sort: 0,
+      },
+      {
+        id: "les_hid",
+        courseId: "crs_1",
+        slug: "hidden",
+        title: "Hidden lesson",
+        bodyMd: "",
+        videoId: null,
+        visible: false,
+        sort: 2,
+      },
+    ],
+    awards: [
+      {
+        id: "awd_1",
+        title: "UX/UI Design",
+        issuer: "ICT Division",
+        date: "2018-09",
+        kind: "certification",
+        url: null,
+        visible: true,
+        sort: 0,
+      },
+      {
+        id: "awd_2",
+        title: "Hackathon runner-up",
+        issuer: "DIU",
+        date: "2019-05",
+        kind: "award",
+        url: "https://example.com/a",
+        visible: true,
+        sort: 1,
+      },
+    ],
+    press: [
+      {
+        id: "prs_1",
+        outlet: "Techgeen blog",
+        title: "Meet the team",
+        url: "https://example.com/p1",
+        date: "2026-02-01",
+        locale: "en",
+        visible: true,
+        sort: 0,
+      },
+      {
+        id: "prs_hid",
+        outlet: "Hidden",
+        title: "Hidden",
+        url: "https://example.com/h",
+        date: "2026-03-01",
+        locale: "en",
+        visible: false,
+        sort: 1,
+      },
+    ],
+    community: [
+      {
+        id: "com_1",
+        org: "freeCodeCamp",
+        role: "Contributor",
+        kind: "contribution",
+        start: "2024-01",
+        end: "2024-06",
+        url: null,
+        visible: true,
+        sort: 0,
+      },
+      {
+        id: "com_2",
+        org: "DIU CSE Club",
+        role: "Mentor",
+        kind: "mentor",
+        start: "2025-01",
+        end: null,
+        url: null,
+        visible: true,
+        sort: 1,
+      },
+    ],
+  },
 };

@@ -6,7 +6,16 @@ import type { ComponentType, ReactNode } from "react";
 import type {
   AboutPageVM,
   ArticlePageVM,
+  ArticlesPageVM,
+  AwardsPageVM,
   BlogPageVM,
+  ComingSoonPageVM,
+  CommunityPageVM,
+  CoursePageVM,
+  CoursesPageVM,
+  LessonPageVM,
+  PressPageVM,
+  TalksPageVM,
   CONTRACTS_MAJOR,
   ContactPageVM,
   ContactResult,
@@ -61,6 +70,16 @@ export interface ThemePages {
   Contact: ComponentType<{ vm: ContactPageVM; action: ThemeActions["contact"] }>;
   Search: ComponentType<{ vm: SearchPageVM }>;
   NotFound: ComponentType<{ vm: NotFoundVM }>;
+  // 1.2.0: growth pages, built and flagged off until there is content.
+  Articles: ComponentType<{ vm: ArticlesPageVM }>;
+  Talks: ComponentType<{ vm: TalksPageVM }>;
+  Courses: ComponentType<{ vm: CoursesPageVM }>;
+  Course: ComponentType<{ vm: CoursePageVM }>;
+  Lesson: ComponentType<{ vm: LessonPageVM }>;
+  Community: ComponentType<{ vm: CommunityPageVM }>;
+  Awards: ComponentType<{ vm: AwardsPageVM }>;
+  Press: ComponentType<{ vm: PressPageVM }>;
+  ComingSoon: ComponentType<{ vm: ComingSoonPageVM }>;
 }
 
 export interface Theme {

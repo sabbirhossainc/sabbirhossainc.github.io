@@ -19,6 +19,15 @@ import type {
   SkillGroup,
   SocialLink,
 } from "../domain/entities";
+import type {
+  Award,
+  CommunityRole,
+  Course,
+  Lesson,
+  PressMention,
+  Talk,
+  Video,
+} from "../domain/growth";
 import {
   type Locale,
   type Localized,
@@ -46,6 +55,7 @@ import type {
   ArticleText,
   ArticleWriter,
   FlagRepository,
+  GrowthReader,
   InboxRepository,
   ListOrdering,
   MediaRepository,
@@ -106,6 +116,15 @@ export class MemoryStore {
   }[] = [];
   flags = new Map<string, Flag>();
   sections: Section[] = [];
+  growth: Fixture["growth"] = {
+    videos: [],
+    talks: [],
+    courses: [],
+    lessons: [],
+    awards: [],
+    press: [],
+    community: [],
+  };
   settings = new Map<string, unknown>();
   media = new Map<string, Media>();
   messages: ContactMessage[] = [];
@@ -146,6 +165,7 @@ export class MemoryStore {
     s.sections = clone(f.sections);
     for (const [k, v] of Object.entries(f.settings)) s.settings.set(k, clone(v));
     s.githubIds.set(f.owner.userId, f.owner.githubId);
+    s.growth = clone(f.growth);
     return s;
   }
 }
@@ -655,6 +675,55 @@ export class MemoryMfaRepo implements MfaRepository {
 }
 
 // ---- infra doubles ----
+type Vis = { includeHidden?: boolean };
+const shown = <T extends { visible: boolean }>(rows: T[], o: Vis) =>
+  clone(o.includeHidden ? rows : rows.filter((r) => r.visible));
+const byDateDesc = <T extends { date: string; sort: number }>(a: T, b: T) =>
+  b.date.localeCompare(a.date) || a.sort - b.sort;
+
+export class MemoryGrowthRepo implements GrowthReader {
+  constructor(private s: MemoryStore) {}
+  async videos(o: { locale?: Locale } & Vis): Promise<Video[]> {
+    return shown(this.s.growth.videos, o)
+      .filter((v) => !o.locale || v.locale === o.locale)
+      .sort(
+        (a, b) =>
+          (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) || a.sort - b.sort,
+      );
+  }
+  async findVideos(ids: string[]): Promise<Video[]> {
+    return clone(this.s.growth.videos.filter((v) => ids.includes(v.id)));
+  }
+  async talks(o: Vis): Promise<Talk[]> {
+    return shown(this.s.growth.talks, o).sort(byDateDesc);
+  }
+  async courses(o: Vis): Promise<Course[]> {
+    return shown(this.s.growth.courses, o).sort(bySort);
+  }
+  async courseBySlug(slug: string, o: Vis): Promise<Course | null> {
+    return shown(this.s.growth.courses, o).find((c) => c.slug === slug) ?? null;
+  }
+  async lessons(courseId: string, o: Vis): Promise<Lesson[]> {
+    return shown(this.s.growth.lessons, o)
+      .filter((l) => l.courseId === courseId)
+      .sort(bySort);
+  }
+  async awards(o: Vis): Promise<Award[]> {
+    return shown(this.s.growth.awards, o).sort(byDateDesc);
+  }
+  async press(o: Vis): Promise<PressMention[]> {
+    return shown(this.s.growth.press, o).sort(byDateDesc);
+  }
+  async community(o: Vis): Promise<CommunityRole[]> {
+    return shown(this.s.growth.community, o).sort(
+      (a, b) =>
+        Number(a.end !== null) - Number(b.end !== null) ||
+        b.start.localeCompare(a.start) ||
+        a.sort - b.sort,
+    );
+  }
+}
+
 export class FixedClock implements Clock {
   constructor(public t: Date) {}
   now() {

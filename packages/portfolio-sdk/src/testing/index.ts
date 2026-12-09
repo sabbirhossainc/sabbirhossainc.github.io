@@ -16,6 +16,7 @@ import {
   MemoryEmail,
   MemoryEventSink,
   MemoryFlagRepo,
+  MemoryGrowthRepo,
   MemoryInboxRepo,
   MemoryMediaRepo,
   MemoryMfaRepo,
@@ -43,6 +44,7 @@ export function memoryRepos(f: Fixture = fixture): PortfolioDeps["repos"] {
     media: new MemoryMediaRepo(s),
     inbox: new MemoryInboxRepo(s),
     mfa: new MemoryMfaRepo(s),
+    growth: new MemoryGrowthRepo(s),
   };
 }
 

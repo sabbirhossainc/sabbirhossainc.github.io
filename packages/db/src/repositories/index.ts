@@ -5,6 +5,7 @@
 import type { PortfolioDeps } from "@portfolio/portfolio-sdk";
 import type { Db } from "../client";
 import { DrizzleArticleRepo } from "./article";
+import { DrizzleGrowthRepo } from "./growth";
 import {
   DrizzleFlagRepo,
   DrizzleInboxRepo,
@@ -17,6 +18,7 @@ import { DrizzleProfileRepo } from "./profile";
 import { DrizzleProjectRepo } from "./project";
 
 export { DrizzleArticleRepo } from "./article";
+export { DrizzleGrowthRepo } from "./growth";
 export * from "./ops";
 export { DrizzleProfileRepo } from "./profile";
 export { DrizzleProjectRepo } from "./project";
@@ -34,5 +36,6 @@ export function drizzleRepos(db: Db): PortfolioDeps["repos"] {
     media: new DrizzleMediaRepo(db),
     inbox: new DrizzleInboxRepo(db),
     mfa: new DrizzleMfaRepo(db),
+    growth: new DrizzleGrowthRepo(db),
   };
 }

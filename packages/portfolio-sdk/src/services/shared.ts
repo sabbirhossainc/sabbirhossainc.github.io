@@ -23,6 +23,12 @@ export const Tags = {
   sections: "sections",
   settings: "settings",
   media: "media",
+  talks: "talks",
+  videos: "videos",
+  courses: "courses",
+  course: (slug: string) => `course:${slug}`,
+  recognition: "recognition",
+  community: "community",
 } as const;
 
 /** Records the audit entry, then invalidates; the order keeps the log complete. */

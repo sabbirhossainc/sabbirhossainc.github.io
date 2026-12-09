@@ -1,6 +1,7 @@
 export * from "./analytics";
 export * from "./article";
 export * from "./flag";
+export * from "./growth";
 export * from "./inbox";
 export * from "./media";
 export * from "./mfa";

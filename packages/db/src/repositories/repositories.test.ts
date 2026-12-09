@@ -90,6 +90,14 @@ async function loadFixture(db: Db, f: Fixture) {
   }
   await db.insert(s.featureFlag).values(f.flags);
   await db.insert(s.section).values(f.sections);
+  const g = f.growth;
+  await db.insert(s.video).values(g.videos);
+  await db.insert(s.talk).values(g.talks);
+  await db.insert(s.course).values(g.courses);
+  await db.insert(s.lesson).values(g.lessons);
+  await db.insert(s.award).values(g.awards);
+  await db.insert(s.pressMention).values(g.press);
+  await db.insert(s.communityRole).values(g.community);
   for (const [key, value] of Object.entries(f.settings))
     await db.insert(s.setting).values({ key, value });
 }

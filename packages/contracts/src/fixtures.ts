@@ -4,6 +4,17 @@
  */
 import type {
   AboutPageVM,
+  ArticlesPageVM,
+  AwardsPageVM,
+  ComingSoonPageVM,
+  CommunityPageVM,
+  CoursePageVM,
+  CoursesPageVM,
+  LessonPageVM,
+  PressPageVM,
+  TalksPageVM,
+  TalkVM,
+  VideoVM,
   ArticleCardVM,
   ArticlePageVM,
   BlogPageVM,
@@ -313,5 +324,176 @@ export const notFoundFixture: NotFoundVM = {
   links: [
     { label: "Home", href: "/" },
     { label: "Projects", href: "/projects" },
+  ],
+};
+
+// ---- growth pages (1.2.0). Sample content: the owner has none of these yet. ----
+
+export const videoFixtures: VideoVM[] = [
+  {
+    id: "v1",
+    title: "Sample: server actions in ten minutes",
+    href: "https://www.youtube.com/watch?v=sample1",
+    platform: "youtube",
+    locale: "en",
+    date: "5 Dec 2026",
+  },
+  {
+    id: "v2",
+    title: "নমুনা: রিঅ্যাক্ট দিয়ে শুরু",
+    href: "https://www.youtube.com/watch?v=sample2",
+    platform: "youtube",
+    locale: "bn",
+    date: "২৮ নভে, ২০২৬",
+  },
+];
+
+export const talkFixtures: TalkVM[] = [
+  {
+    id: "t1",
+    title: "Sample: fast front ends on slow phones",
+    event: "Sample meetup, Dhaka",
+    role: "Speaker",
+    date: "14 Mar 2026",
+    dateIso: "2026-03-14",
+    year: "2026",
+    href: null,
+    slides: "https://example.com/slides",
+    video: videoFixtures[0]!,
+  },
+];
+
+const externalArticle: ArticleCardVM = {
+  slug: "sample-external",
+  title: "Sample: a guide on another publication",
+  excerpt: "An article published on freeCodeCamp.",
+  date: "1 Dec 2026",
+  dateIso: "2026-12-01T00:00:00.000Z",
+  readingMin: 8,
+  tags: ["react"],
+  href: "https://www.freecodecamp.org/news/sample/",
+  external: { publisher: "freeCodeCamp" },
+};
+
+export const articlesPageFixture: ArticlesPageVM = {
+  ...base,
+  articles: [externalArticle],
+  publishers: ["freeCodeCamp"],
+};
+
+export const talksPageFixture: TalksPageVM = {
+  ...base,
+  years: [{ year: "2026", talks: talkFixtures }],
+  invite: { label: "Invite me to speak", href: "/contact" },
+};
+
+const courseCard = {
+  slug: "next-basics",
+  title: "Sample: Next.js basics",
+  summary: "Build and deploy a small app with the App Router.",
+  level: "Beginner",
+  locale: "en" as const,
+  languageLabel: "English",
+  lessonCount: 2,
+  href: "/courses/next-basics",
+};
+
+const lessons = [
+  {
+    slug: "setup",
+    title: "Setup",
+    href: "/courses/next-basics/setup",
+    hasVideo: true,
+    current: true,
+  },
+  {
+    slug: "routing",
+    title: "Routing",
+    href: "/courses/next-basics/routing",
+    hasVideo: false,
+    current: false,
+  },
+];
+
+export const coursesPageFixture: CoursesPageVM = {
+  ...base,
+  courses: [courseCard],
+  videos: { en: [videoFixtures[0]!], bn: [videoFixtures[1]!] },
+};
+
+export const coursePageFixture: CoursePageVM = {
+  ...base,
+  course: courseCard,
+  summaryHtml: "<p>Build and deploy a small app with the App Router.</p>",
+  lessons: lessons.map((l) => ({ ...l, current: false })),
+  start: { label: "Setup", href: "/courses/next-basics/setup" },
+  backHref: "/courses",
+};
+
+export const lessonPageFixture: LessonPageVM = {
+  ...base,
+  course: { label: courseCard.title, href: courseCard.href },
+  title: "Setup",
+  bodyHtml: '<h2 id="install">Install</h2><p>Run <code>pnpm create next-app</code>.</p>',
+  toc: [{ id: "install", text: "Install", depth: 2 }],
+  video: videoFixtures[0]!,
+  lessons,
+  prev: null,
+  next: { label: "Routing", href: "/courses/next-basics/routing" },
+};
+
+export const communityPageFixture: CommunityPageVM = {
+  ...base,
+  items: [
+    {
+      id: "c1",
+      org: "Sample university club",
+      role: "Mentor",
+      kind: "mentor",
+      kindLabel: "Mentoring",
+      period: "Jan 2025 – Present",
+      current: true,
+      href: null,
+    },
+  ],
+};
+
+export const awardsPageFixture: AwardsPageVM = {
+  ...base,
+  awards: [
+    {
+      id: "a1",
+      title: "UX/UI Design",
+      issuer: "ICT Division",
+      kind: "Certification",
+      date: "Sep 2018",
+      href: null,
+    },
+  ],
+};
+
+export const pressPageFixture: PressPageVM = {
+  ...base,
+  mentions: [
+    {
+      id: "p1",
+      outlet: "Sample company blog",
+      title: "Sample: meet the team",
+      href: "https://example.com/press",
+      date: "1 Feb 2026",
+      locale: "en",
+    },
+  ],
+};
+
+export const comingSoonPageFixture: ComingSoonPageVM = {
+  ...base,
+  seo: { ...seoFixture, noindex: true },
+  title: "Talks",
+  message: "Talks and workshops will be listed here. Want one at your event? Get in touch.",
+  rssHref: "/rss.xml",
+  links: [
+    { label: "Contact", href: "/contact" },
+    { label: "Blog", href: "/blog" },
   ],
 };

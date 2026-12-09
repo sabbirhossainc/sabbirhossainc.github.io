@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale, SeoVM } from "@portfolio/contracts";
-import { type Media, type SeoDefaults, SeoBuilder } from "@portfolio/portfolio-sdk";
+import { FlagService, type Media, type SeoDefaults, SeoBuilder } from "@portfolio/portfolio-sdk";
 import { sdk } from "../container";
 import { getFlags } from "../public";
 import type { MediaIndex } from "../view-models/map";
@@ -38,6 +38,15 @@ export async function resumeHref(): Promise<string | null> {
 export async function pageIsLive(key: string): Promise<boolean> {
   const flags = await getFlags();
   return flags[`page.${key}`] === "live";
+}
+
+/**
+ * How a flagged page responds to a guest (D34): render, a coming-soon page,
+ * or 404. The owner's preview arrives with sign-in (Phase 7).
+ */
+export async function pageAccess(key: string) {
+  const flags = await getFlags();
+  return FlagService.access(flags[`page.${key}`] ?? "hidden", { isOwner: false });
 }
 
 /** site + nav for a page VM. */

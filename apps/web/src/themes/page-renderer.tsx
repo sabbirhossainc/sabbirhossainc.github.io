@@ -13,6 +13,7 @@ const ANCHORS: Partial<Record<SectionKey, { id: string; label: string }>> = {
   "featured-projects": { id: "projects", label: "Projects" },
   "latest-posts": { id: "writing", label: "Writing" },
   contact: { id: "contact", label: "Contact" },
+  "latest-talks": { id: "talks", label: "Talks" },
 };
 
 function renderSection(theme: Theme, block: SectionBlock): ReactNode {

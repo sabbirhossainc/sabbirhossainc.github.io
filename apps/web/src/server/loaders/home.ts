@@ -3,7 +3,8 @@ import { HomePageVM, type Locale, type SectionBlock, type SectionKey } from "@po
 import { BlockRegistry, PageBuilder, Tags } from "@portfolio/portfolio-sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { sdk } from "../container";
-import { getSections, listPosts } from "../public";
+import { getFlags, getSections, listPosts } from "../public";
+import { talkVM, videoVM } from "../view-models/growth";
 import { labels, localePath } from "../view-models/labels";
 import {
   articleCardVM,
@@ -29,12 +30,17 @@ const KEYS: Record<string, SectionKey> = {
   "home.skills": "skills",
   "home.education": "education",
   "home.contact": "contact",
+  "home.videos_en": "videos-en",
+  "home.videos_bn": "videos-bn",
+  "home.articles": "external-articles",
+  "home.talks": "latest-talks",
 };
 
 /**
  * The home page as one parsed view model. Sections come from the database,
  * already ordered and filtered for visibility; PageBuilder drops empty ones
- * and keys with no resolver (videos, talks… until Phase 6).
+ * and keys with no resolver. The growth blocks (videos, external articles,
+ * talks) are hidden sections at launch; the owner switches them on.
  */
 export async function getHomePage(locale: Locale): Promise<HomePageVM> {
   "use cache";
@@ -51,6 +57,9 @@ export async function getHomePage(locale: Locale): Promise<HomePageVM> {
     Tags.articles,
     Tags.settings,
     Tags.media,
+    Tags.flags,
+    Tags.videos,
+    Tags.talks,
   );
 
   const [
@@ -64,6 +73,7 @@ export async function getHomePage(locale: Locale): Promise<HomePageVM> {
     featured,
     posts,
     resume,
+    flags,
   ] = await Promise.all([
     base(locale),
     getSections("/"),
@@ -75,6 +85,7 @@ export async function getHomePage(locale: Locale): Promise<HomePageVM> {
     sdk.public.projects.featured(locale),
     listPosts(locale, 3),
     resumeHref(),
+    getFlags(),
   ]);
   const media = await mediaIndex([profile.avatarId, ...featured.map((p) => p.coverId)]);
   const t = labels(locale);
@@ -98,6 +109,33 @@ export async function getHomePage(locale: Locale): Promise<HomePageVM> {
       href: localePath(locale, "/contact"),
       links: links.filter((l) => l.platform === "linkedin"),
     }));
+
+  // Growth blocks read lazily, so a hidden section costs no query.
+  const recentVideos = async (l: Locale) =>
+    (await sdk.public.growth.videos(l)).slice(0, 4).map((v) => videoVM(v, locale));
+  registry
+    .register("home.videos_en", () => recentVideos("en"))
+    .register("home.videos_bn", () => recentVideos("bn"))
+    .register("home.articles", async () => {
+      const page = await listPosts(locale, 20, 0);
+      return page.items
+        .filter((a) => a.source === "external")
+        .slice(0, 4)
+        .map((a) => articleCardVM(a, locale));
+    })
+    .register("home.talks", async () => {
+      // The block links to /talks, so it shows only while that page is live.
+      if (flags["page.talks"] !== "live") return null;
+      const talks = (await sdk.public.growth.talks()).slice(0, 3);
+      const videos = new Map(
+        (
+          await sdk.public.growth.videosByIds(
+            talks.map((x) => x.videoId).filter((i): i is string => !!i),
+          )
+        ).map((v) => [v.id, v]),
+      );
+      return talks.map((x) => talkVM(x, videos, locale));
+    });
 
   const blocks = await new PageBuilder(registry).build(sections, { locale, isOwner: false });
   const sectionBlocks = blocks.map(
