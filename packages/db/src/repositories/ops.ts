@@ -14,6 +14,8 @@ import type {
   MediaRepository,
   MessageStatus,
   MfaRepository,
+  PasskeyCredential,
+  PasskeyRecord,
   RateLimiter,
   SectionRepository,
   SettingRepository,
@@ -274,6 +276,64 @@ export class DrizzleMfaRepo implements MfaRepository {
       .where(and(eq(s.account.userId, userId), eq(s.account.providerId, "github")));
     return r?.id ?? null;
   }
+  async listPasskeys(userId: string) {
+    const rows = await this.db
+      .select()
+      .from(s.mfaPasskey)
+      .where(eq(s.mfaPasskey.userId, userId))
+      .orderBy(asc(s.mfaPasskey.createdAt), asc(s.mfaPasskey.id));
+    return rows.map(toPasskey);
+  }
+  async findPasskey(credentialId: string) {
+    const [r] = await this.db
+      .select()
+      .from(s.mfaPasskey)
+      .where(eq(s.mfaPasskey.credentialId, credentialId));
+    return r ? toPasskey(r) : null;
+  }
+  async addPasskey(userId: string, p: PasskeyCredential & { id: string; name: string }) {
+    await this.db.insert(s.mfaPasskey).values({
+      id: p.id,
+      userId,
+      credentialId: p.credentialId,
+      publicKey: p.publicKey,
+      counter: p.counter,
+      transports: JSON.stringify(p.transports),
+      name: p.name,
+    });
+  }
+  async updatePasskeyCounter(id: string, counter: number) {
+    await this.db
+      .update(s.mfaPasskey)
+      .set({ counter, updatedAt: new Date() })
+      .where(eq(s.mfaPasskey.id, id));
+  }
+  async removePasskey(userId: string, id: string) {
+    const r = await this.db
+      .delete(s.mfaPasskey)
+      .where(and(eq(s.mfaPasskey.id, id), eq(s.mfaPasskey.userId, userId)));
+    return r.rowsAffected > 0;
+  }
+}
+
+function toPasskey(r: typeof s.mfaPasskey.$inferSelect): PasskeyRecord {
+  let transports: string[] = [];
+  try {
+    const t: unknown = JSON.parse(r.transports ?? "[]");
+    if (Array.isArray(t)) transports = t.filter((x): x is string => typeof x === "string");
+  } catch {
+    // A malformed list only loses the browser hint, not the passkey.
+  }
+  return {
+    id: r.id,
+    userId: r.userId,
+    credentialId: r.credentialId,
+    publicKey: r.publicKey,
+    counter: r.counter,
+    transports,
+    name: r.name,
+    createdAt: r.createdAt,
+  };
 }
 
 export class DrizzleAuditLog implements AuditLog {

@@ -15,7 +15,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "../auth";
 import { sdk } from "../container";
-import { requireOwner } from "../guard";
+import { requireFreshOwner, requireOwner } from "../guard";
 import { renderMarkdown } from "../markdown";
 import { ENTITIES, entityApi, isEntityKey } from "./entities";
 
@@ -27,6 +27,8 @@ import { ENTITIES, entityApi, isEntityKey } from "./entities";
 
 const log = (err: unknown) => console.error("[admin]", err);
 const admin = async () => sdk.admin((await requireOwner()).owner);
+/** Deletes ask for a second factor from the last 10 minutes (D32). */
+const freshAdmin = async () => sdk.admin((await requireFreshOwner()).owner);
 
 const locale = (l: unknown): Locale => {
   if (!isLocale(l)) throw new DomainError("VALIDATION", "Unknown language");
@@ -57,7 +59,7 @@ export async function saveEntity(
 }
 
 export async function deleteEntity(key: string, id: string): Promise<ActionResult<null>> {
-  const api = await admin();
+  const api = await freshAdmin();
   return toResult(async () => {
     await entityApi(api, entity(key)).remove(id);
     return null;
@@ -152,7 +154,7 @@ export async function updateMediaAlt(id: string, alt: string): Promise<ActionRes
 }
 
 export async function deleteMedia(id: string): Promise<ActionResult<null>> {
-  const api = await admin();
+  const api = await freshAdmin();
   return toResult(async () => {
     await api.media.remove(id);
     return null;
@@ -200,7 +202,7 @@ export async function unpublishArticle(id: string, lang: string): Promise<Action
 }
 
 export async function deleteArticle(id: string): Promise<ActionResult<null>> {
-  const api = await admin();
+  const api = await freshAdmin();
   return toResult(async () => {
     await api.articles.remove(id);
     return null;

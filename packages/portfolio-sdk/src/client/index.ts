@@ -15,6 +15,7 @@ import type {
   RepoProvider,
   SecretBox,
   StorageProvider,
+  WebAuthn,
 } from "../ports/infra";
 import type {
   ArticleReader,
@@ -77,6 +78,7 @@ export interface PortfolioDeps {
   hasher: Hasher;
   box: SecretBox;
   otp: Otp;
+  webauthn: WebAuthn;
   events: EventSink;
   analytics: AnalyticsProvider[];
   repoProvider: RepoProvider;
@@ -120,6 +122,7 @@ export function createServices(deps: PortfolioDeps) {
     growth: new GrowthService({ growth: r.growth }),
     collections: new CollectionService({ ...shared, store: r.collections }),
     auditLog: r.auditLog,
+    auditWriter: deps.audit,
     analytics: new AnalyticsService({
       clock: deps.clock,
       sink: deps.events,
@@ -142,6 +145,8 @@ export function createServices(deps: PortfolioDeps) {
       hasher: deps.hasher,
       limiter: deps.limiter,
       randomCode: deps.randomCode,
+      webauthn: deps.webauthn,
+      newId: deps.newId,
     }),
   };
 }
@@ -287,6 +292,9 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
             offset: q.offset ?? 0,
             ...(q.entity ? { entity: q.entity } : {}),
           }),
+        /** For changes made outside the SDK, such as revoking a session in Better Auth. */
+        record: (action: string, entity: string, entityId: string) =>
+          x.auditWriter.record({ actorId: owner.id, action, entity, entityId }),
       },
       analytics: {
         dashboard: (

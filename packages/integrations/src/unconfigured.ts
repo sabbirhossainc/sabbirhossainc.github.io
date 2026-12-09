@@ -1,4 +1,4 @@
-import type { Otp, RepoProvider, StorageProvider } from "@portfolio/portfolio-sdk";
+import type { RepoProvider, StorageProvider } from "@portfolio/portfolio-sdk";
 import { DomainError } from "@portfolio/portfolio-sdk";
 
 /**
@@ -18,10 +18,4 @@ export const unconfiguredStorage: StorageProvider = {
 export const unconfiguredRepos: RepoProvider = {
   listRepos: async () => notYet("GitHub import", "Phase 9")(),
   getRepo: async () => notYet("GitHub import", "Phase 9")(),
-};
-
-export const unconfiguredOtp: Otp = {
-  generateSecret: notYet("TOTP", "Phase 8"),
-  verify: notYet("TOTP", "Phase 8"),
-  keyUri: notYet("TOTP", "Phase 8"),
 };

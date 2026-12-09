@@ -9,6 +9,7 @@ import {
   fakeBox,
   fakeHasher,
   fakeOtp,
+  fakeWebAuthn,
   FixedClock,
   memId,
   MemoryArticleRepo,
@@ -76,6 +77,7 @@ export function memoryDeps(opts: { now?: Date; fixture?: Fixture } = {}) {
     hasher: fakeHasher,
     box: fakeBox,
     otp: fakeOtp,
+    webauthn: fakeWebAuthn,
     pdf: textPdf,
     analytics: [],
     repoProvider: {

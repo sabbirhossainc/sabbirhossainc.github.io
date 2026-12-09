@@ -5,3 +5,5 @@ export * from "./turnstile";
 export * from "./unconfigured";
 export * from "./pdf";
 export * from "./storage";
+export * from "./otp";
+export * from "./webauthn";

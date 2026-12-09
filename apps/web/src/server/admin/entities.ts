@@ -232,6 +232,7 @@ export const ADMIN_NAV: { group: string; items: { href: string; label: string }[
       { href: "/admin/sections", label: "Sections" },
       { href: "/admin/flags", label: "Pages and flags" },
       { href: "/admin/settings", label: "Settings" },
+      { href: "/admin/security", label: "Security" },
     ],
   },
   {

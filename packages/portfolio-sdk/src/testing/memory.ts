@@ -45,6 +45,8 @@ import type {
   EventSink,
   Hasher,
   Otp,
+  WebAuthn,
+  PasskeyCredential,
   RateLimiter,
   SecretBox,
   StorageProvider,
@@ -61,6 +63,7 @@ import type {
   ListOrdering,
   MediaRepository,
   MfaRepository,
+  PasskeyRecord,
   NewArticle,
   NewProject,
   ProfileReader,
@@ -140,6 +143,7 @@ export class MemoryStore {
   backup: { id: string; userId: string; hash: string; usedAt: Date | null }[] = [];
   sessionMfa = new Map<string, { method: string; verifiedAt: Date }>();
   githubIds = new Map<string, string>();
+  passkeys: PasskeyRecord[] = [];
   testimonials: {
     base: Record<string, unknown> & { id: string; visible: boolean; sort: number };
     tr: Tr<Record<string, unknown>>[];
@@ -701,6 +705,27 @@ export class MemoryMfaRepo implements MfaRepository {
   async githubAccountId(userId: string) {
     return this.s.githubIds.get(userId) ?? null;
   }
+  async listPasskeys(userId: string) {
+    return clone(this.s.passkeys.filter((p) => p.userId === userId));
+  }
+  async findPasskey(credentialId: string) {
+    const p = this.s.passkeys.find((x) => x.credentialId === credentialId);
+    return p ? clone(p) : null;
+  }
+  async addPasskey(userId: string, p: PasskeyCredential & { id: string; name: string }) {
+    if (this.s.passkeys.some((x) => x.credentialId === p.credentialId))
+      throw new Error("UNIQUE constraint failed: mfa_passkey.credential_id");
+    this.s.passkeys.push({ ...clone(p), userId, createdAt: new Date() });
+  }
+  async updatePasskeyCounter(id: string, counter: number) {
+    const p = this.s.passkeys.find((x) => x.id === id);
+    if (p) p.counter = counter;
+  }
+  async removePasskey(userId: string, id: string) {
+    const before = this.s.passkeys.length;
+    this.s.passkeys = this.s.passkeys.filter((p) => !(p.id === id && p.userId === userId));
+    return this.s.passkeys.length < before;
+  }
 }
 
 // ---- infra doubles ----
@@ -1035,6 +1060,36 @@ export const fakeOtp: Otp = {
   generateSecret: () => "SECRET",
   verify: (_s, code) => code === "123456",
   keyUri: (s, a, i) => `otpauth://totp/${i}:${a}?secret=${s}&issuer=${i}`,
+};
+/**
+ * WebAuthn without a browser. A registration response is
+ * `{ challenge, credentialId }`; an authentication response is
+ * `{ challenge, credentialId, counter }`. Each verifies only when it echoes
+ * the expected challenge, and the counter must grow.
+ */
+export const fakeWebAuthn: WebAuthn = {
+  async registrationOptions(o) {
+    const challenge = `reg-${o.userId}-${o.exclude.length}`;
+    return { challenge, options: { challenge, exclude: o.exclude.map((e) => e.credentialId) } };
+  },
+  async verifyRegistration({ response, challenge }) {
+    const r = response as { challenge?: string; credentialId?: string };
+    if (r.challenge !== challenge || !r.credentialId) return null;
+    return { credentialId: r.credentialId, publicKey: "pk", counter: 0, transports: ["internal"] };
+  },
+  async authenticationOptions(o) {
+    const challenge = `auth-${o.allow.length}`;
+    return { challenge, options: { challenge, allow: o.allow.map((a) => a.credentialId) } };
+  },
+  responseCredentialId(response) {
+    const id = (response as { credentialId?: unknown } | null)?.credentialId;
+    return typeof id === "string" ? id : null;
+  },
+  async verifyAuthentication({ response, challenge, credential }) {
+    const r = response as { challenge?: string; counter?: number };
+    if (r.challenge !== challenge || (r.counter ?? 0) <= credential.counter) return null;
+    return { newCounter: r.counter ?? 0 };
+  },
 };
 export class MemoryEventSink implements EventSink {
   events: TrackedEvent[] = [];

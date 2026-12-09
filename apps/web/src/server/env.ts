@@ -32,11 +32,6 @@ function read() {
     OWNER_GITHUB_ID: need("OWNER_GITHUB_ID", "0"),
     /** Vercel Blob. Without it, uploads go to apps/web/.uploads (never in production). */
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
-    /**
-     * Development only: skip the second factor until Phase 8 ships enrolment.
-     * Ignored by production builds, whatever its value.
-     */
-    DEV_SKIP_MFA: process.env.NODE_ENV === "development" && process.env.ADMIN_DEV_SKIP_MFA === "1",
     PRODUCTION: prod,
   };
 }

@@ -13,9 +13,10 @@ import {
   LocalFsStorage,
   nodeHasher,
   randomBackupCode,
+  osloOtp,
   ResendEmail,
+  SimpleWebAuthn,
   TurnstileCheck,
-  unconfiguredOtp,
   unconfiguredRepos,
   unconfiguredStorage,
   unpdfText,
@@ -28,7 +29,7 @@ import { env } from "./env";
 
 /**
  * Composition root (D19): the only file that picks concrete adapters. Storage
- * (Vercel Blob), email (Resend), TOTP, GitHub and analytics providers are
+ * (Vercel Blob), email (Resend), GitHub and analytics providers are
  * swapped in here as their phases land; nothing else changes.
  */
 export function createContainer(): PortfolioDeps {
@@ -45,7 +46,8 @@ export function createContainer(): PortfolioDeps {
     limiter: new DrizzleRateLimiter(db),
     hasher: nodeHasher,
     box: new AesGcmSecretBox(env.SECRET_BOX_KEY),
-    otp: unconfiguredOtp,
+    otp: osloOtp,
+    webauthn: new SimpleWebAuthn(env.BETTER_AUTH_URL),
     pdf: unpdfText,
     events: new DrizzleEventSink(db),
     analytics: [],
