@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("desktop shell", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("header lists live pages only and the skip link targets main", async ({ page }) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" }).first();
+    for (const label of ["About", "Blog", "Projects", "Contact"]) {
+      await expect(nav.getByRole("link", { name: label })).toBeVisible();
+    }
+    // Growth pages are hidden by their flags at launch.
+    await expect(page.getByRole("link", { name: "Courses" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "More" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Skip to content" })).toHaveAttribute(
+      "href",
+      "#main",
+    );
+    await expect(page.getByRole("contentinfo")).toContainText(String(new Date().getFullYear()));
+  });
+
+  test("theme toggle switches and remembers the colour scheme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).not.toHaveClass(/dark/);
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(html).toHaveClass(/dark/);
+    await page.reload();
+    await expect(html).toHaveClass(/dark/);
+  });
+});
+
+test.describe("phone shell", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("links move to the bottom Dock", async ({ page }) => {
+    await page.goto("/");
+    const dock = page.getByRole("navigation", { name: "Main" }).last();
+    await expect(dock.getByRole("link", { name: "Home" })).toBeVisible();
+    await expect(dock.getByRole("link", { name: "Projects" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "About" })).toBeHidden();
+  });
+});
