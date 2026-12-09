@@ -134,6 +134,7 @@ export async function seed(db: Db): Promise<SeedReport> {
             deployUrl:
               pr.deployProvider && pr.deployProvider !== "none" ? (pr.liveUrl ?? null) : null,
             homepageUrl: pr.liveUrl ?? null,
+            topicsJson: data.projectStacks[pr.slug] ?? [],
             visible: pr.visible ?? true,
             sort: i,
           })

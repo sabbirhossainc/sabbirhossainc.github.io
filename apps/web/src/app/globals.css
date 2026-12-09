@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* The active UI theme's tokens and content styles (D62). */
+@import "@portfolio/ui-theme-default/theme.css";
+
+/* Workspace packages are symlinked under node_modules, which Tailwind skips. */
+@source "../../../../packages/ui/src";
+@source "../../../../packages/ui-theme-default/src";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -117,86 +123,6 @@
     to {
       background-position: 0% 0%;
     }
-  }
-}
-
-/* Colour tokens (plan: Direction). Teal carried over from v1's #085454; the
-   yellow highlight is for marks and underlines only, never body text. */
-:root {
-  --radius: 0.5rem;
-  --section-gap: 4rem;
-  --background: #fbfcfc;
-  --foreground: #0b1a19;
-  --card: #ffffff;
-  --card-foreground: #0b1a19;
-  --popover: #ffffff;
-  --popover-foreground: #0b1a19;
-  --primary: #0b6b63;
-  --primary-foreground: #fbfcfc;
-  --secondary: #eef3f2;
-  --secondary-foreground: #0b1a19;
-  --muted: #eef3f2;
-  --muted-foreground: #556b68;
-  --accent: #e3efed;
-  --accent-foreground: #0b1a19;
-  --destructive: #b42318;
-  --border: #dfe7e6;
-  --input: #dfe7e6;
-  --ring: #0b6b63;
-  --highlight: #f2b33d;
-  --chart-1: #0b6b63;
-  --chart-2: #2a9d8f;
-  --chart-3: #f2b33d;
-  --chart-4: #556b68;
-  --chart-5: #9cc9c3;
-  --sidebar: #f4f7f7;
-  --sidebar-foreground: #0b1a19;
-  --sidebar-primary: #0b6b63;
-  --sidebar-primary-foreground: #fbfcfc;
-  --sidebar-accent: #e3efed;
-  --sidebar-accent-foreground: #0b1a19;
-  --sidebar-border: #dfe7e6;
-  --sidebar-ring: #0b6b63;
-}
-
-.dark {
-  --background: #0b1212;
-  --foreground: #e8f1ef;
-  --card: #101a1a;
-  --card-foreground: #e8f1ef;
-  --popover: #101a1a;
-  --popover-foreground: #e8f1ef;
-  --primary: #34d1b8;
-  --primary-foreground: #0b1212;
-  --secondary: #162222;
-  --secondary-foreground: #e8f1ef;
-  --muted: #162222;
-  --muted-foreground: #93a8a4;
-  --accent: #1a2a29;
-  --accent-foreground: #e8f1ef;
-  --destructive: #f97066;
-  --border: #1f2e2e;
-  --input: #1f2e2e;
-  --ring: #34d1b8;
-  --highlight: #ffc745;
-  --chart-1: #34d1b8;
-  --chart-2: #7fdccc;
-  --chart-3: #ffc745;
-  --chart-4: #93a8a4;
-  --chart-5: #1f8a7a;
-  --sidebar: #0e1717;
-  --sidebar-foreground: #e8f1ef;
-  --sidebar-primary: #34d1b8;
-  --sidebar-primary-foreground: #0b1212;
-  --sidebar-accent: #1a2a29;
-  --sidebar-accent-foreground: #e8f1ef;
-  --sidebar-border: #1f2e2e;
-  --sidebar-ring: #34d1b8;
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --section-gap: 6rem;
   }
 }
 

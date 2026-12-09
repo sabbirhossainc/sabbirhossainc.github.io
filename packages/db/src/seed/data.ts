@@ -452,6 +452,22 @@ export const projects: ProjectSeed[] = [
   },
 ];
 
+/**
+ * "Built with" chips per project, from the repos read on 9 Dec 2026 (plan:
+ * Content). Stored as topics until the GitHub sync (Phase 9) adds real ones.
+ */
+export const projectStacks: Record<string, string[]> = {
+  "dua-rakaah": ["Next.js 16", "React 19", "Tailwind 4", "SQLite", "Turso", "Auth.js", "Serwist"],
+  "photo-booth": ["React 19", "Vite", "TanStack Query", "Express", "MongoDB", "Cloudinary"],
+  "cognition-x": ["Next.js 16", "Better Auth", "MongoDB", "Gemini API", "Tailwind 4"],
+  "ai-studio": ["React 19", "Vite 6", "Tailwind 4", "IndexedDB", "Pollinations API"],
+  "car-reservation-invoice": ["React 18", "Vite 5", "Zustand", "Tailwind 3"],
+  commerzoo: ["Next.js", "TypeScript", "shadcn/ui", "Docker", "CI/CD"],
+  "erp-management-dashboard": ["React", "Tailwind CSS"],
+  "flex-fast-physio": ["Next.js", "Chart.js", "Tailwind CSS"],
+  "e-commerce-app": ["React", "Redux"],
+};
+
 /** Home sections in order (sumitsaha.me structure). Off ones stay hidden (D35). */
 export const sections: ReadonlyArray<readonly [key: string, visible: boolean]> = [
   ["home.hero", true],
@@ -463,6 +479,7 @@ export const sections: ReadonlyArray<readonly [key: string, visible: boolean]> =
   ["home.posts", true],
   ["home.skills", true],
   ["home.education", true],
+  ["home.contact", true],
   ["home.videos_en", false],
   ["home.videos_bn", false],
   ["home.articles", false],

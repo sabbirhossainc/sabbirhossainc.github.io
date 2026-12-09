@@ -3,12 +3,21 @@
  * so a theme story looks like the live site.
  */
 import type {
+  AboutPageVM,
   ArticleCardVM,
+  ArticlePageVM,
+  BlogPageVM,
+  ContactPageVM,
   HomePageVM,
   NavVM,
+  NotFoundVM,
   ProjectCardVM,
+  ProjectPageVM,
+  ProjectsPageVM,
+  SearchPageVM,
   SeoVM,
   SiteSettingsVM,
+  SocialLinkVM,
 } from "./index";
 
 export const siteFixture: SiteSettingsVM = {
@@ -52,6 +61,7 @@ export const projectCardFixtures: ProjectCardVM[] = [
     source: { kind: "public", url: "https://github.com/sabbirhossainc/dua-rakaah" },
     size: "large",
     note: null,
+    noteLabel: null,
     href: "/projects/dua-rakaah",
     year: 2026,
   },
@@ -65,6 +75,7 @@ export const projectCardFixtures: ProjectCardVM[] = [
     source: { kind: "public", url: "https://github.com/sabbirhossainc/photo-booth" },
     size: "large",
     note: "The API may take up to a minute to wake.",
+    noteLabel: "Wakes in up to a minute",
     href: "/projects/photo-booth",
     year: 2025,
   },
@@ -78,6 +89,7 @@ export const projectCardFixtures: ProjectCardVM[] = [
     source: { kind: "private" },
     size: "small",
     note: null,
+    noteLabel: null,
     href: "/projects/commerzoo",
     year: 2026,
   },
@@ -179,5 +191,127 @@ export const homePageFixture: HomePageVM = {
         },
       ],
     },
+  ],
+};
+
+export const socialFixtures: SocialLinkVM[] = [
+  { platform: "github", label: "GitHub", href: "https://github.com/sabbirhossainc" },
+  { platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/sabbirhossainbio" },
+];
+
+const base = { site: siteFixture, nav: navFixture, seo: seoFixture };
+
+const bodyHtml =
+  '<h2 id="why">Why</h2><p>The old site rendered everything with JavaScript.</p>' +
+  '<h3 id="numbers">Numbers</h3><p>Mobile performance was 70.</p>' +
+  '<pre class="shiki"><code><span class="line">const x = 1;</span></code></pre>';
+const toc = [
+  { id: "why", text: "Why", depth: 2 as const },
+  { id: "numbers", text: "Numbers", depth: 3 as const },
+];
+
+export const projectPageFixture: ProjectPageVM = {
+  ...base,
+  project: projectCardFixtures[0]!,
+  bodyMd: "## Why\n\nThe old site rendered everything with JavaScript.",
+  bodyHtml,
+  toc,
+  gallery: [],
+  stars: 3,
+  backHref: "/projects",
+};
+
+export const articlePageFixture: ArticlePageVM = {
+  ...base,
+  article: articleCardFixtures[0]!,
+  bodyMd: "## Why",
+  bodyHtml,
+  toc,
+  share: [
+    {
+      network: "linkedin",
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fsabbirhossain.dev%2Fblog%2Fhello-world",
+    },
+    { network: "copy", label: "Copy link", href: "https://sabbirhossain.dev/blog/hello-world" },
+  ],
+  cover: null,
+  fallback: false,
+  backHref: "/blog",
+  newer: null,
+  older: null,
+};
+
+export const aboutPageFixture: AboutPageVM = {
+  ...base,
+  name: "Md. Sabbir Hossain",
+  headline: "Full-stack Developer",
+  avatar: null,
+  bioHtml: "<p>I build web apps end to end with React, Next.js and NestJS.</p>",
+  facts: [
+    { label: "Based in", value: "Dhaka, Bangladesh" },
+    { label: "Now", value: "Full Stack Developer at Techgeen" },
+  ],
+  knownFor: ["Cut a legacy front end's first load from 6–7 s to about 1 s."],
+  links: socialFixtures,
+  resume: null,
+  contact: { label: "Contact", href: "/contact" },
+};
+
+export const projectsPageFixture: ProjectsPageVM = {
+  ...base,
+  featured: projectCardFixtures,
+  archive: [
+    {
+      slug: "erp-solution",
+      year: 2023,
+      title: "ERP Management Dashboard",
+      summary: "Dashboard for an ERP product.",
+      stack: ["React", "Tailwind CSS"],
+      href: null,
+      liveUrl: "https://erp-master.netlify.app/",
+      source: null,
+      note: null,
+      noteLabel: null,
+    },
+  ],
+};
+
+export const blogPageFixture: BlogPageVM = {
+  ...base,
+  posts: articleCardFixtures,
+  tags: [{ label: "nextjs", href: "/blog?tag=nextjs" }],
+  activeTag: null,
+  rssHref: "/rss.xml",
+  emptyNote: "First posts on the way. Follow along with RSS.",
+};
+
+export const contactPageFixture: ContactPageVM = {
+  ...base,
+  intro: "Have a role, a project or a question? Send a message and I'll reply by email.",
+  links: socialFixtures,
+  turnstileSiteKey: "1x00000000000000000000AA",
+};
+
+export const searchPageFixture: SearchPageVM = {
+  ...base,
+  query: "next",
+  hits: [
+    {
+      kind: "project",
+      title: "Dua & Raka'ah",
+      snippet: "Duas for every moment of the day.",
+      href: "/projects/dua-rakaah",
+    },
+  ],
+  popular: [{ label: "Projects", href: "/projects" }],
+};
+
+export const notFoundFixture: NotFoundVM = {
+  site: siteFixture,
+  nav: navFixture,
+  links: [
+    { label: "Home", href: "/" },
+    { label: "Projects", href: "/projects" },
   ],
 };

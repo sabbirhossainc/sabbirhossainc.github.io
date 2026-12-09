@@ -1,4 +1,5 @@
-/** Adapters for external services. GitHub, Vercel, Netlify, Umami and Resend land in Phases 5 and 9. */
+/** Adapters for external services. GitHub, Vercel, Netlify and Umami land in Phase 9. */
 export * from "./crypto";
 export * from "./email";
+export * from "./turnstile";
 export * from "./unconfigured";

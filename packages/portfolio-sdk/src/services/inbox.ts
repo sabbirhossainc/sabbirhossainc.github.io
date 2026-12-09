@@ -53,12 +53,15 @@ export class InboxService {
       ipHash: ctx.ipHash,
     });
     if (status === "new") {
-      await this.d.email.send({
-        to: this.d.ownerEmail,
-        replyTo: v.email,
-        subject: `New message: ${v.subject || v.name}`.slice(0, 150),
-        text: `${v.name} <${v.email}>\n\n${v.body}\n\nInbox: /admin/inbox/${id}`,
-      });
+      // Best effort: the message is stored already, so a mail outage loses nothing.
+      await this.d.email
+        .send({
+          to: this.d.ownerEmail,
+          replyTo: v.email,
+          subject: `New message: ${v.subject || v.name}`.slice(0, 150),
+          text: `${v.name} <${v.email}>\n\n${v.body}\n\nInbox: /admin/inbox/${id}`,
+        })
+        .catch(() => undefined);
     }
     // Same answer either way, so bots learn nothing.
     return { received: true };

@@ -11,6 +11,8 @@ import {
   ConsoleEmail,
   nodeHasher,
   randomBackupCode,
+  ResendEmail,
+  TurnstileCheck,
   unconfiguredOtp,
   unconfiguredRepos,
   unconfiguredStorage,
@@ -33,7 +35,9 @@ export function createContainer(): PortfolioDeps {
     audit: new DrizzleAuditLog(db),
     clock: systemClock,
     storage: unconfiguredStorage,
-    email: new ConsoleEmail(),
+    email: env.RESEND_API_KEY
+      ? new ResendEmail({ apiKey: env.RESEND_API_KEY, from: env.RESEND_FROM })
+      : new ConsoleEmail(),
     limiter: new DrizzleRateLimiter(db),
     hasher: nodeHasher,
     box: new AesGcmSecretBox(env.SECRET_BOX_KEY),
@@ -50,3 +54,6 @@ export function createContainer(): PortfolioDeps {
 
 /** Built lazily, once per server instance. */
 export const sdk = createPortfolioClient(createContainer);
+
+/** Server-side Turnstile check for the contact form. */
+export const humanCheck = new TurnstileCheck(env.TURNSTILE_SECRET_KEY);
