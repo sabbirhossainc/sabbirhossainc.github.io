@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { checkOwner } from "./server/owner-check";
+import { safeNext, verifyUrl } from "./server/verify-url";
 
 const NOT_FOUND = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>404: Not found</title></head><body><h1>404</h1><p>This page could not be found.</p></body></html>`;
 
@@ -34,10 +35,11 @@ export async function proxy(req: NextRequest) {
   if (path === "/admin/verify")
     return noindex(
       c.status === "ok" && !req.nextUrl.searchParams.has("fresh")
-        ? to("/admin")
+        ? to(safeNext(req.nextUrl.searchParams.get("next")))
         : NextResponse.next(),
     );
-  if (c.status === "needs-factor") return noindex(to("/admin/verify"));
+  if (c.status === "needs-factor")
+    return noindex(to(verifyUrl("factor", path + req.nextUrl.search)));
   return noindex(NextResponse.next());
 }
 

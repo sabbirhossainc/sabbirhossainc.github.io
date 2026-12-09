@@ -360,6 +360,86 @@ describe("MFA", () => {
   });
 });
 
+describe("passkeys", () => {
+  const { userId, sessionId } = { userId: "usr_owner", sessionId: "ses_owner" };
+  const register = async (credentialId: string, name?: string) => {
+    const mfa = sdk.internal.mfa();
+    const { options, state } = await mfa.beginPasskeyRegistration(userId, sessionId, "sabbir");
+    const { challenge } = options as { challenge: string };
+    return mfa.finishPasskeyRegistration(userId, sessionId, {
+      state,
+      response: { challenge, credentialId },
+      name,
+    });
+  };
+
+  it("registers, lists, verifies and removes a passkey", async () => {
+    const mfa = sdk.internal.mfa();
+    await register("cred-a", "  Laptop  ");
+    const f = await mfa.factors(userId);
+    expect(f.passkeys.map((p) => p.name)).toEqual(["Laptop"]);
+    expect(env.audit.entries.at(-1)?.action).toBe("mfa.passkey.add");
+
+    const { options, state } = await mfa.beginPasskeyAuthentication(userId, "ses_new");
+    const { challenge } = options as { challenge: string };
+    await mfa.finishPasskeyAuthentication(userId, "ses_new", {
+      state,
+      response: { challenge, credentialId: "cred-a", counter: 1 },
+    });
+    expect(await mfa.factorStatus("ses_new")).toBe("ok");
+
+    await mfa.removePasskey(userId, f.passkeys[0]!.id);
+    expect((await mfa.factors(userId)).passkeys).toEqual([]);
+    await expect(mfa.beginPasskeyAuthentication(userId, sessionId)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  it("refuses a challenge from another session, ceremony or after it expires", async () => {
+    const mfa = sdk.internal.mfa();
+    await register("cred-b");
+    const { options, state } = await mfa.beginPasskeyAuthentication(userId, sessionId);
+    const { challenge } = options as { challenge: string };
+    const response = { challenge, credentialId: "cred-b", counter: 1 };
+    await expect(
+      mfa.finishPasskeyAuthentication(userId, "ses_other", { state, response }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    await expect(
+      mfa.finishPasskeyRegistration(userId, sessionId, { state, response }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    await expect(
+      mfa.finishPasskeyAuthentication(userId, sessionId, { state: "garbage", response }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    env.clock.advance(6 * 60_000);
+    await expect(
+      mfa.finishPasskeyAuthentication(userId, sessionId, { state, response }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    expect(await mfa.factorStatus(sessionId)).toBe("missing");
+  });
+
+  it("refuses a replayed counter and a duplicate registration", async () => {
+    const mfa = sdk.internal.mfa();
+    await register("cred-c");
+    await expect(register("cred-c")).rejects.toMatchObject({ code: "CONFLICT" });
+    const { options, state } = await mfa.beginPasskeyAuthentication(userId, sessionId);
+    const { challenge } = options as { challenge: string };
+    await expect(
+      mfa.finishPasskeyAuthentication(userId, sessionId, {
+        state,
+        response: { challenge, credentialId: "cred-c", counter: 0 },
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+
+  it("can't remove another user's passkey", async () => {
+    await register("cred-d");
+    const [p] = (await sdk.internal.mfa().factors(userId)).passkeys;
+    await expect(sdk.internal.mfa().removePasskey("usr_other", p!.id)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+});
+
 describe("project import", () => {
   it("drafts a review form from a repo", () => {
     const d = draftFromRepo({

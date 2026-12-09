@@ -70,11 +70,47 @@ export interface Hasher {
   digest(value: string, salt: string): string;
 }
 
-/** RFC 6238 TOTP. Implemented in Phase 8 with @oslojs/otp or otplib. */
+/** RFC 6238 TOTP (6 digits, 30 s), checked one step either side of `at`. */
 export interface Otp {
   generateSecret(): string;
   verify(secret: string, code: string, at: Date): boolean;
   keyUri(secret: string, account: string, issuer: string): string;
+}
+
+/** A stored passkey, as the WebAuthn adapter needs it. */
+export interface PasskeyCredential {
+  credentialId: string;
+  /** base64url of the COSE public key. */
+  publicKey: string;
+  counter: number;
+  transports: string[];
+}
+
+/**
+ * WebAuthn ceremonies (@simplewebauthn/server in production). Options and
+ * responses are opaque JSON that pass between the browser and the adapter;
+ * the relying party id and origin are fixed when the adapter is built.
+ */
+export interface WebAuthn {
+  registrationOptions(o: {
+    userId: string;
+    userName: string;
+    exclude: Pick<PasskeyCredential, "credentialId" | "transports">[];
+  }): Promise<{ options: unknown; challenge: string }>;
+  verifyRegistration(o: {
+    response: unknown;
+    challenge: string;
+  }): Promise<PasskeyCredential | null>;
+  authenticationOptions(o: {
+    allow: Pick<PasskeyCredential, "credentialId" | "transports">[];
+  }): Promise<{ options: unknown; challenge: string }>;
+  /** The credential id the browser answered with, before verification. */
+  responseCredentialId(response: unknown): string | null;
+  verifyAuthentication(o: {
+    response: unknown;
+    challenge: string;
+    credential: PasskeyCredential;
+  }): Promise<{ newCounter: number } | null>;
 }
 
 // ---- analytics (strategy: one provider per source) ----

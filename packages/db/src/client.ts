@@ -9,15 +9,16 @@ export interface DbEnv {
 }
 
 export function createDb(env: DbEnv) {
-  const client = createClient(
-    env.authToken ? { url: env.url, authToken: env.authToken } : { url: env.url },
-  );
-  // Local files only: wait for a lock instead of failing at once when two
-  // requests write together, and let readers run beside a writer.
-  if (env.url.startsWith("file:"))
-    void client
-      .executeMultiple("PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;")
-      .catch(() => {});
+  const local = env.url.startsWith("file:");
+  const client = createClient({
+    url: env.url,
+    ...(env.authToken ? { authToken: env.authToken } : {}),
+    // Local files only: every pooled connection (transactions get their own)
+    // waits up to 5 s for a lock instead of failing at once with SQLITE_BUSY.
+    ...(local ? { timeout: 5000 } : {}),
+  });
+  // WAL is a property of the file, so setting it once lets readers run beside a writer.
+  if (local) void client.execute("PRAGMA journal_mode = WAL").catch(() => {});
   return drizzle(client, { schema });
 }
 

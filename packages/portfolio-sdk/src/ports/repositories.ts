@@ -39,6 +39,7 @@ import type {
 import type { CollectionKind, CollectionRow } from "../domain/collections";
 import type { Locale, Localized } from "../domain/locale";
 import type { ExperienceInput, MediaInput, ProfileInput } from "../schemas";
+import type { PasskeyCredential } from "./infra";
 
 export interface ProfileReader {
   get(opts: ReadOpts): Promise<Localized<Profile> | null>;
@@ -181,6 +182,19 @@ export interface MfaRepository {
   ): Promise<void>;
   sessionFactor(sessionId: string): Promise<{ method: string; verifiedAt: Date } | null>;
   githubAccountId(userId: string): Promise<string | null>;
+  /** Oldest first. */
+  listPasskeys(userId: string): Promise<PasskeyRecord[]>;
+  findPasskey(credentialId: string): Promise<PasskeyRecord | null>;
+  addPasskey(userId: string, p: PasskeyCredential & { id: string; name: string }): Promise<void>;
+  updatePasskeyCounter(id: string, counter: number): Promise<void>;
+  /** False when the passkey isn't this user's. */
+  removePasskey(userId: string, id: string): Promise<boolean>;
+}
+export interface PasskeyRecord extends PasskeyCredential {
+  id: string;
+  userId: string;
+  name: string;
+  createdAt: Date;
 }
 
 /**

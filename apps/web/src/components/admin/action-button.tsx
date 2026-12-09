@@ -31,6 +31,7 @@ export function ActionButton({
       onClick={() =>
         start(async () => {
           const r = await action();
+          if (!r) return;
           if (!r.ok) return void toast.error(r.message);
           toast.success(success);
           router.refresh();

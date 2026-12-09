@@ -38,6 +38,8 @@ export function ConfirmButton({
         onClick={() =>
           start(async () => {
             const r = await action();
+            // A redirect (e.g. to re-verify) resolves to nothing; the router is already moving.
+            if (!r) return;
             if (!r.ok) return void toast.error(r.message);
             toast.success("Done");
             if (after) router.push(after);

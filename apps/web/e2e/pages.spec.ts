@@ -27,8 +27,14 @@ test("home renders sections from the database in order, hidden ones skipped", as
 test("Photo Booth shows the wake-up badge with its tooltip", async ({ page }) => {
   await page.goto("/projects");
   const badge = page.getByRole("button", { name: "Wakes in up to a minute" }).first();
-  await badge.hover();
-  await expect(page.getByRole("tooltip")).toContainText("up to a minute to wake");
+  // Under load the first hover can land before hydration attaches the tooltip; hover again.
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await badge.hover();
+    await expect(page.getByRole("tooltip")).toContainText("up to a minute to wake", {
+      timeout: 1000,
+    });
+  }).toPass({ timeout: 10_000 });
 });
 
 test("projects archive and a case study", async ({ page }) => {

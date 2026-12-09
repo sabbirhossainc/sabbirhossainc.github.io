@@ -5,7 +5,7 @@ import { env } from "./env";
 export type OwnerCheck =
   | { status: "signed-out" }
   | { status: "not-owner" }
-  | { status: "needs-factor"; userId: string; sessionId: string; email: string }
+  | { status: "needs-factor"; userId: string; sessionId: string; email: string; name: string }
   | { status: "ok"; userId: string; sessionId: string; email: string; name: string };
 
 /**
@@ -23,8 +23,13 @@ export async function checkOwner(
   const githubId = await mfa.githubAccountId(s.user.id);
   if (!githubId || githubId !== env.OWNER_GITHUB_ID || env.OWNER_GITHUB_ID === "0")
     return { status: "not-owner" };
-  const who = { userId: s.user.id, sessionId: s.session.id, email: s.user.email };
-  if (!env.DEV_SKIP_MFA && (await mfa.factorStatus(s.session.id, opts)) !== "ok")
+  const who = {
+    userId: s.user.id,
+    sessionId: s.session.id,
+    email: s.user.email,
+    name: s.user.name,
+  };
+  if ((await mfa.factorStatus(s.session.id, opts)) !== "ok")
     return { status: "needs-factor", ...who };
-  return { status: "ok", ...who, name: s.user.name };
+  return { status: "ok", ...who };
 }

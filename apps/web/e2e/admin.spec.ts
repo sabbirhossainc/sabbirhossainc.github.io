@@ -1,78 +1,16 @@
-import { createHmac, randomUUID } from "node:crypto";
-import path from "node:path";
-import { expect, type Page, test } from "@playwright/test";
-import { E2E_AUTH_SECRET, E2E_OWNER_GITHUB_ID } from "../playwright.config";
+import { expect, test } from "@playwright/test";
+import { E2E_OWNER_GITHUB_ID } from "../playwright.config";
+import { cleanUp, makeSession as session, signIn, withDb } from "./admin-session";
 
-/**
- * Sessions are written straight into local.db and signed the way Better Auth
- * signs its cookie, so the guard is tested without a real GitHub round trip.
- */
-// Loaded at runtime: Playwright's TypeScript loader can't resolve node:sqlite imports.
-const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
-const DB_FILE = path.resolve(__dirname, "../../../packages/db/local.db");
-/** A short-lived connection, so the app server is never kept waiting on a lock. */
-function withDb<T>(fn: (db: InstanceType<typeof DatabaseSync>) => T): T {
-  const db = new DatabaseSync(DB_FILE);
-  try {
-    db.exec("PRAGMA busy_timeout = 5000");
-    return fn(db);
-  } finally {
-    db.close();
-  }
-}
-const made: string[] = [];
+const makeSession = (o: Parameters<typeof session>[0]) => session(o).cookie;
 
 // One writer at a time on the shared local.db.
 test.describe.configure({ mode: "serial" });
 
-function makeSession(opts: { githubId: string; factor: boolean }) {
-  return withDb((db) => insertSession(db, opts));
-}
-
-function insertSession(
-  db: InstanceType<typeof DatabaseSync>,
-  opts: { githubId: string; factor: boolean },
-) {
-  const id = randomUUID();
-  const now = Date.now();
-  const token = `tok-${id}`;
-  db.prepare(
-    "INSERT INTO user (id, name, email, email_verified, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?)",
-  ).run(`usr-${id}`, "E2E", `${id}@e2e.test`, now, now);
-  db.prepare(
-    "INSERT INTO account (id, account_id, provider_id, user_id, created_at, updated_at) VALUES (?, ?, 'github', ?, ?, ?)",
-  ).run(`acc-${id}`, opts.githubId, `usr-${id}`, now, now);
-  db.prepare(
-    "INSERT INTO session (id, expires_at, token, created_at, updated_at, user_id) VALUES (?, ?, ?, ?, ?, ?)",
-  ).run(`ses-${id}`, now + 3_600_000, token, now, now, `usr-${id}`);
-  if (opts.factor)
-    db.prepare(
-      "INSERT INTO session_mfa (session_id, method, verified_at) VALUES (?, 'totp', ?)",
-    ).run(`ses-${id}`, now);
-  made.push(`usr-${id}`);
-  const sig = createHmac("sha256", E2E_AUTH_SECRET).update(token).digest("base64");
-  return encodeURIComponent(`${token}.${sig}`);
-}
-
-async function signIn(page: Page, value: string) {
-  await page.context().addCookies([
-    {
-      name: "better-auth.session_token",
-      value,
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-}
-
-test.afterAll(() =>
-  withDb((db) => {
-    for (const u of made) db.prepare("DELETE FROM user WHERE id = ?").run(u);
-    db.prepare("DELETE FROM talk WHERE event = 'E2E meetup'").run();
-  }),
-);
+test.afterAll(() => {
+  cleanUp();
+  withDb((db) => db.prepare("DELETE FROM talk WHERE event = 'E2E meetup'").run());
+});
 
 const ADMIN_PATHS = [
   "/admin",
@@ -86,6 +24,7 @@ const ADMIN_PATHS = [
   "/admin/flags",
   "/admin/settings",
   "/admin/audit",
+  "/admin/security",
   "/admin/verify",
   "/admin/sign-in",
 ];
@@ -122,7 +61,7 @@ test("a GitHub account that isn't the owner's gets 404 everywhere, actions inclu
 test("the owner without a second factor is held at the verify page", async ({ page }) => {
   await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: false }));
   await page.goto("/admin/projects");
-  await expect(page).toHaveURL(/\/admin\/verify$/);
+  await expect(page).toHaveURL(/\/admin\/verify\?next=%2Fadmin%2Fprojects$/);
   await expect(page.getByRole("heading", { name: "Second factor" })).toBeVisible();
 });
 

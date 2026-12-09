@@ -518,6 +518,31 @@ export function describeRepositoryContract(name: string, factory: () => Promise<
         expect(await r.mfa.githubAccountId(userId)).toBe(githubId);
         expect(await r.mfa.githubAccountId("usr_other")).toBeNull();
       });
+
+      it("stores passkeys per user, with counters and transports", async () => {
+        expect(await r.mfa.listPasskeys(userId)).toEqual([]);
+        const cred = { credentialId: "cred-1", publicKey: "pk1", counter: 0, transports: ["usb"] };
+        await r.mfa.addPasskey(userId, { ...cred, id: "pk_1", name: "YubiKey" });
+        await r.mfa.addPasskey(userId, {
+          ...cred,
+          credentialId: "cred-2",
+          id: "pk_2",
+          name: "Laptop",
+          transports: [],
+        });
+        await expect(
+          r.mfa.addPasskey(userId, { ...cred, id: "pk_3", name: "Duplicate" }),
+        ).rejects.toThrow();
+        const list = await r.mfa.listPasskeys(userId);
+        expect(list.map((p) => p.name)).toEqual(["YubiKey", "Laptop"]);
+        expect(list[0]).toMatchObject({ ...cred, id: "pk_1", userId });
+        await r.mfa.updatePasskeyCounter("pk_1", 7);
+        expect(await r.mfa.findPasskey("cred-1")).toMatchObject({ counter: 7, userId });
+        expect(await r.mfa.findPasskey("missing")).toBeNull();
+        expect(await r.mfa.removePasskey("usr_other", "pk_1")).toBe(false);
+        expect(await r.mfa.removePasskey(userId, "pk_1")).toBe(true);
+        expect((await r.mfa.listPasskeys(userId)).map((p) => p.id)).toEqual(["pk_2"]);
+      });
     });
 
     describe("growth", () => {
