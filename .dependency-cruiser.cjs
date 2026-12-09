@@ -96,7 +96,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: ["\.next/", "/node_modules/", "/dist/", "drizzle/meta"] },
+    exclude: { path: ["\.next/", "/node_modules/", "/dist/", "/dist-stories/", "drizzle/meta"] },
     tsPreCompilationDeps: true,
     combinedDependencies: false,
     tsConfig: { fileName: "apps/web/tsconfig.json" },

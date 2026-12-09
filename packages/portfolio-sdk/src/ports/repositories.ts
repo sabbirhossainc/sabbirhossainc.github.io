@@ -27,6 +27,15 @@ import type {
   SkillGroup,
   SocialLink,
 } from "../domain/entities";
+import type {
+  Award,
+  CommunityRole,
+  Course,
+  Lesson,
+  PressMention,
+  Talk,
+  Video,
+} from "../domain/growth";
 import type { Locale, Localized } from "../domain/locale";
 import type { ExperienceInput, MediaInput, ProfileInput } from "../schemas";
 
@@ -171,4 +180,27 @@ export interface MfaRepository {
   ): Promise<void>;
   sessionFactor(sessionId: string): Promise<{ method: string; verifiedAt: Date } | null>;
   githubAccountId(userId: string): Promise<string | null>;
+}
+
+/**
+ * Growth pages (talks, videos, courses, recognition, community). Public reads
+ * return visible rows only; ordering is documented per method.
+ */
+export interface GrowthReader {
+  /** Newest first; `locale` narrows to one language's videos. */
+  videos(o: { locale?: Locale; includeHidden?: boolean }): Promise<Video[]>;
+  findVideos(ids: string[]): Promise<Video[]>;
+  /** Newest date first. */
+  talks(o: { includeHidden?: boolean }): Promise<Talk[]>;
+  /** By sort. */
+  courses(o: { includeHidden?: boolean }): Promise<Course[]>;
+  courseBySlug(slug: string, o: { includeHidden?: boolean }): Promise<Course | null>;
+  /** One course's lessons by sort. */
+  lessons(courseId: string, o: { includeHidden?: boolean }): Promise<Lesson[]>;
+  /** Newest date first. */
+  awards(o: { includeHidden?: boolean }): Promise<Award[]>;
+  /** Newest date first. */
+  press(o: { includeHidden?: boolean }): Promise<PressMention[]>;
+  /** Current roles first, then newest start. */
+  community(o: { includeHidden?: boolean }): Promise<CommunityRole[]>;
 }

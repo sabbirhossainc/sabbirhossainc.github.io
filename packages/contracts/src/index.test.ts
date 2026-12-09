@@ -20,6 +20,25 @@ describe("contracts", () => {
     c.ContactPageVM.parse(f.contactPageFixture);
     c.SearchPageVM.parse(f.searchPageFixture);
     c.NotFoundVM.parse(f.notFoundFixture);
+    c.ArticlesPageVM.parse(f.articlesPageFixture);
+    c.TalksPageVM.parse(f.talksPageFixture);
+    c.CoursesPageVM.parse(f.coursesPageFixture);
+    c.CoursePageVM.parse(f.coursePageFixture);
+    c.LessonPageVM.parse(f.lessonPageFixture);
+    c.CommunityPageVM.parse(f.communityPageFixture);
+    c.AwardsPageVM.parse(f.awardsPageFixture);
+    c.PressPageVM.parse(f.pressPageFixture);
+    c.ComingSoonPageVM.parse(f.comingSoonPageFixture);
+  });
+
+  it("parses the 1.2.0 home sections", () => {
+    c.SectionBlock.parse({ key: "videos-en", title: null, vm: f.videoFixtures });
+    c.SectionBlock.parse({ key: "latest-talks", title: "Talks", vm: f.talkFixtures });
+    c.SectionBlock.parse({
+      key: "external-articles",
+      title: null,
+      vm: f.articlesPageFixture.articles,
+    });
   });
 
   it("rejects a section whose VM does not match its key", () => {

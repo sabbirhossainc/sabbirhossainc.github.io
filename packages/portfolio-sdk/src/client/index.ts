@@ -17,6 +17,7 @@ import type {
   ArticleReader,
   ArticleWriter,
   FlagRepository,
+  GrowthReader,
   InboxRepository,
   ListOrdering,
   MediaRepository,
@@ -31,6 +32,7 @@ import type {
 import { AnalyticsService } from "../services/analytics";
 import { ArticleService } from "../services/article";
 import { FlagService } from "../services/flag";
+import { GrowthService } from "../services/growth";
 import { InboxService } from "../services/inbox";
 import { MediaService } from "../services/media";
 import { MfaService } from "../services/mfa";
@@ -55,6 +57,7 @@ export interface PortfolioDeps {
     media: MediaRepository;
     inbox: InboxRepository;
     mfa: MfaRepository;
+    growth: GrowthReader;
   };
   cache: CacheInvalidator;
   audit: AuditLog;
@@ -101,6 +104,7 @@ export function createServices(deps: PortfolioDeps) {
       ownerEmail: deps.ownerEmail,
     }),
     search: new SearchService({ projects, articles }),
+    growth: new GrowthService({ growth: r.growth }),
     analytics: new AnalyticsService({
       clock: deps.clock,
       sink: deps.events,
@@ -165,6 +169,17 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
     },
     media: { byIds: (ids: string[]) => s().media.byIds(ids) },
     search: (...a: Parameters<Services["search"]["search"]>) => s().search.search(...a),
+    growth: {
+      videos: (locale?: "en" | "bn") => s().growth.videos(locale),
+      videosByIds: (ids: string[]) => s().growth.videosByIds(ids),
+      talks: () => s().growth.talks(),
+      courses: () => s().growth.courses(),
+      course: (slug: string) => s().growth.course(slug),
+      lesson: (course: string, lesson: string) => s().growth.lesson(course, lesson),
+      awards: () => s().growth.awards(),
+      press: () => s().growth.press(),
+      community: () => s().growth.community(),
+    },
     inbox: { submit: (...a: Parameters<Services["inbox"]["submit"]>) => s().inbox.submit(...a) },
     analytics: {
       track: (...a: Parameters<Services["analytics"]["track"]>) => s().analytics.track(...a),

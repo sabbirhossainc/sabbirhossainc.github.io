@@ -519,5 +519,57 @@ export function describeRepositoryContract(name: string, factory: () => Promise<
         expect(await r.mfa.githubAccountId("usr_other")).toBeNull();
       });
     });
+
+    describe("growth", () => {
+      it("lists visible videos newest first, by language", async () => {
+        expect((await r.growth.videos({})).map((v) => v.id)).toEqual([
+          "vid_en2",
+          "vid_bn1",
+          "vid_en1",
+        ]);
+        expect((await r.growth.videos({ locale: "en" })).map((v) => v.id)).toEqual([
+          "vid_en2",
+          "vid_en1",
+        ]);
+        expect(await r.growth.videos({ includeHidden: true })).toHaveLength(4);
+        expect((await r.growth.findVideos(["vid_en1", "nope"])).map((v) => v.id)).toEqual([
+          "vid_en1",
+        ]);
+        expect((await r.growth.videos({}))[0]?.publishedAt).toBeInstanceOf(Date);
+      });
+
+      it("lists talks, awards and press newest first, hidden ones only for the admin", async () => {
+        expect((await r.growth.talks({})).map((t) => t.id)).toEqual(["tlk_2", "tlk_1"]);
+        expect((await r.growth.talks({ includeHidden: true }))[0]?.id).toBe("tlk_hid");
+        expect((await r.growth.awards({})).map((a) => a.id)).toEqual(["awd_2", "awd_1"]);
+        expect((await r.growth.press({})).map((p) => p.id)).toEqual(["prs_1"]);
+        expect(await r.growth.talks({})).toContainEqual(
+          expect.objectContaining({
+            id: "tlk_1",
+            videoId: "vid_en1",
+            slidesUrl: "https://example.com/slides",
+          }),
+        );
+      });
+
+      it("reads courses by sort and lessons in order", async () => {
+        expect((await r.growth.courses({})).map((c) => c.slug)).toEqual([
+          "draft-course",
+          "next-basics",
+        ]);
+        const c = await r.growth.courseBySlug("next-basics", {});
+        expect(c).toMatchObject({ id: "crs_1", status: "published", locale: "en" });
+        expect(await r.growth.courseBySlug("missing", {})).toBeNull();
+        expect((await r.growth.lessons("crs_1", {})).map((l) => l.slug)).toEqual([
+          "setup",
+          "routing",
+        ]);
+        expect(await r.growth.lessons("crs_1", { includeHidden: true })).toHaveLength(3);
+      });
+
+      it("lists current community roles first", async () => {
+        expect((await r.growth.community({})).map((c) => c.id)).toEqual(["com_2", "com_1"]);
+      });
+    });
   });
 }

@@ -7,11 +7,15 @@
  * 1.1.0 (Phase 5, additive): page VMs for about, projects, blog, contact,
  * search and 404; rendered article and case-study HTML with a table of
  * contents; ProjectCardVM.noteLabel for the wake-up badge.
+ *
+ * 1.2.0 (Phase 6, additive): growth VMs (videos, talks, courses and lessons,
+ * awards, press, community), their pages, the coming-soon page, and four home
+ * sections: English videos, Bangla videos, external articles, latest talks.
  */
 import { z } from "zod";
 
 export const CONTRACTS_MAJOR = 1 as const;
-export const CONTRACTS_VERSION = "1.1.0";
+export const CONTRACTS_VERSION = "1.2.0";
 
 export const Locale = z.enum(["en", "bn"]);
 export type Locale = z.infer<typeof Locale>;
@@ -192,6 +196,31 @@ export const ContactVM = z.object({
 });
 export type ContactVM = z.infer<typeof ContactVM>;
 
+export const VideoVM = z.object({
+  id: z.string(),
+  title: z.string(),
+  href: Url,
+  platform: z.string(),
+  locale: Locale,
+  /** Formatted, or null when the date is unknown. */
+  date: z.string().nullable(),
+});
+export type VideoVM = z.infer<typeof VideoVM>;
+
+export const TalkVM = z.object({
+  id: z.string(),
+  title: z.string(),
+  event: z.string(),
+  role: z.string(),
+  date: z.string(),
+  dateIso: z.string(),
+  year: z.string(),
+  href: Url.nullable(),
+  slides: Url.nullable(),
+  video: VideoVM.nullable(),
+});
+export type TalkVM = z.infer<typeof TalkVM>;
+
 /** Section key → VM. A theme renders a section from its VM alone. */
 export const SectionVMSchemas = {
   hero: HeroVM,
@@ -204,6 +233,10 @@ export const SectionVMSchemas = {
   skills: z.array(SkillGroupVM),
   education: z.array(EducationVM),
   contact: ContactVM,
+  "videos-en": z.array(VideoVM),
+  "videos-bn": z.array(VideoVM),
+  "external-articles": z.array(ArticleCardVM),
+  "latest-talks": z.array(TalkVM),
 } as const;
 
 export type SectionVMs = {
@@ -226,6 +259,10 @@ export const SectionBlock = z.discriminatedUnion("key", [
   block("skills", SectionVMSchemas.skills),
   block("education", SectionVMSchemas.education),
   block("contact", SectionVMSchemas.contact),
+  block("videos-en", SectionVMSchemas["videos-en"]),
+  block("videos-bn", SectionVMSchemas["videos-bn"]),
+  block("external-articles", SectionVMSchemas["external-articles"]),
+  block("latest-talks", SectionVMSchemas["latest-talks"]),
 ]);
 export type SectionBlock = z.infer<typeof SectionBlock>;
 
@@ -364,6 +401,127 @@ export const NotFoundVM = z.object({
   links: z.array(LinkVM),
 });
 export type NotFoundVM = z.infer<typeof NotFoundVM>;
+
+// ---- growth pages (1.2.0) ----
+
+/** External writing on other publications (freeCodeCamp, dev.to…). */
+export const ArticlesPageVM = z.object({
+  ...PageBase,
+  articles: z.array(ArticleCardVM),
+  publishers: z.array(z.string()),
+});
+export type ArticlesPageVM = z.infer<typeof ArticlesPageVM>;
+
+export const TalksPageVM = z.object({
+  ...PageBase,
+  /** Grouped by year, newest first. */
+  years: z.array(z.object({ year: z.string(), talks: z.array(TalkVM) })),
+  invite: LinkVM,
+});
+export type TalksPageVM = z.infer<typeof TalksPageVM>;
+
+export const CourseCardVM = z.object({
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  level: z.string(),
+  locale: Locale,
+  /** e.g. "English" or "বাংলা", for the badge. */
+  languageLabel: z.string(),
+  lessonCount: z.number().int().nonnegative(),
+  href: Url,
+});
+export type CourseCardVM = z.infer<typeof CourseCardVM>;
+
+export const LessonLinkVM = z.object({
+  slug: z.string(),
+  title: z.string(),
+  href: Url,
+  hasVideo: z.boolean(),
+  current: z.boolean(),
+});
+export type LessonLinkVM = z.infer<typeof LessonLinkVM>;
+
+export const CoursesPageVM = z.object({
+  ...PageBase,
+  courses: z.array(CourseCardVM),
+  videos: z.object({ en: z.array(VideoVM), bn: z.array(VideoVM) }),
+});
+export type CoursesPageVM = z.infer<typeof CoursesPageVM>;
+
+export const CoursePageVM = z.object({
+  ...PageBase,
+  course: CourseCardVM,
+  summaryHtml: z.string(),
+  lessons: z.array(LessonLinkVM),
+  start: LinkVM.nullable(),
+  backHref: Url,
+});
+export type CoursePageVM = z.infer<typeof CoursePageVM>;
+
+export const LessonPageVM = z.object({
+  ...PageBase,
+  course: LinkVM,
+  title: z.string(),
+  bodyHtml: z.string(),
+  toc: z.array(TocItemVM),
+  video: VideoVM.nullable(),
+  lessons: z.array(LessonLinkVM),
+  prev: LinkVM.nullable(),
+  next: LinkVM.nullable(),
+});
+export type LessonPageVM = z.infer<typeof LessonPageVM>;
+
+export const CommunityItemVM = z.object({
+  id: z.string(),
+  org: z.string(),
+  role: z.string(),
+  kind: z.enum(["contribution", "organiser", "mentor", "jury"]),
+  kindLabel: z.string(),
+  period: z.string(),
+  current: z.boolean(),
+  href: Url.nullable(),
+});
+export type CommunityItemVM = z.infer<typeof CommunityItemVM>;
+
+export const CommunityPageVM = z.object({ ...PageBase, items: z.array(CommunityItemVM) });
+export type CommunityPageVM = z.infer<typeof CommunityPageVM>;
+
+export const AwardVM = z.object({
+  id: z.string(),
+  title: z.string(),
+  issuer: z.string(),
+  kind: z.string(),
+  date: z.string(),
+  href: Url.nullable(),
+});
+export type AwardVM = z.infer<typeof AwardVM>;
+
+export const AwardsPageVM = z.object({ ...PageBase, awards: z.array(AwardVM) });
+export type AwardsPageVM = z.infer<typeof AwardsPageVM>;
+
+export const PressVM = z.object({
+  id: z.string(),
+  outlet: z.string(),
+  title: z.string(),
+  href: Url,
+  date: z.string(),
+  locale: Locale,
+});
+export type PressVM = z.infer<typeof PressVM>;
+
+export const PressPageVM = z.object({ ...PageBase, mentions: z.array(PressVM) });
+export type PressPageVM = z.infer<typeof PressPageVM>;
+
+/** A flagged page in the "coming soon" state: short, noindex, footer-linked only. */
+export const ComingSoonPageVM = z.object({
+  ...PageBase,
+  title: z.string(),
+  message: z.string(),
+  rssHref: Url,
+  links: z.array(LinkVM),
+});
+export type ComingSoonPageVM = z.infer<typeof ComingSoonPageVM>;
 
 /** What the contact form's server action accepts back. */
 export type ContactResult = ActionResult<{ received: true }>;
