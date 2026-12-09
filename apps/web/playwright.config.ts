@@ -15,5 +15,11 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Throwaway values so the production build can start against local.db.
+    env: {
+      SECRET_BOX_KEY: process.env.SECRET_BOX_KEY ?? "ZTJlLW9ubHktc2VjcmV0LWJveC1rZXktMzItYnl0ZXM=",
+      ANALYTICS_SECRET: process.env.ANALYTICS_SECRET ?? "e2e-analytics-secret",
+      OWNER_EMAIL: process.env.OWNER_EMAIL ?? "owner@localhost",
+    },
   },
 });
