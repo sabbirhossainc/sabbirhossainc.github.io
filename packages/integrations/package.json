@@ -13,6 +13,10 @@
   "devDependencies": {
     "@portfolio/config": "workspace:*",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@types/node": "^22"
+  },
+  "dependencies": {
+    "@portfolio/portfolio-sdk": "workspace:*"
   }
 }
