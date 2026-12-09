@@ -10,8 +10,9 @@ const notYet = (what: string, phase: string) => () => {
 };
 
 export const unconfiguredStorage: StorageProvider = {
-  put: async () => notYet("Media storage", "Vercel Blob, Phase 7")(),
-  remove: async () => notYet("Media storage", "Vercel Blob, Phase 7")(),
+  put: async () => notYet("Media storage", "set BLOB_READ_WRITE_TOKEN")(),
+  remove: async () => notYet("Media storage", "set BLOB_READ_WRITE_TOKEN")(),
+  read: async () => null,
 };
 
 export const unconfiguredRepos: RepoProvider = {

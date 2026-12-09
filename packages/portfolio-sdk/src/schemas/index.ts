@@ -12,6 +12,9 @@ import {
   SOCIAL_PLATFORMS,
 } from "../domain/entities";
 import { LOCALES } from "../domain/locale";
+import { containsPhone } from "./phone";
+
+export { containsPhone } from "./phone";
 
 const slug = z
   .string()
@@ -23,12 +26,6 @@ const httpUrl = z.url({ protocol: /^https?$/ });
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM");
 const optionalUrl = httpUrl.nullable().default(null);
 
-/**
- * Text that can't be a phone number. The site has no phone anywhere (D56),
- * so free-text fields the public sees refuse one.
- */
-const PHONE = /(?:\+?88)?0?1[3-9]\d{2}[\s-]?\d{3}[\s-]?\d{3}\b|\+\d[\d\s-]{8,}\d/;
-export const containsPhone = (s: string) => PHONE.test(s);
 const publicText = (max: number) =>
   z
     .string()
@@ -161,7 +158,8 @@ export type ReorderInput = z.infer<typeof ReorderInput>;
 
 export const MediaInput = z.object({
   storageKey: z.string().min(1),
-  url: httpUrl,
+  /** Absolute (Vercel Blob) or root-relative (local uploads in development). */
+  url: z.union([httpUrl, z.string().regex(/^\/(?!\/)\S+$/, "Absolute URL or root path")]),
   mime: z.string().regex(/^(image\/(png|jpeg|webp|avif|gif|svg\+xml)|application\/pdf)$/),
   bytes: z
     .number()
@@ -209,3 +207,5 @@ export type SearchInput = z.infer<typeof SearchInput>;
 
 export const TotpCode = z.string().regex(/^\d{6}$/, "Six digits");
 export const BackupCode = z.string().regex(/^[a-z0-9]{5}-[a-z0-9]{5}$/i, "Format xxxxx-xxxxx");
+
+export * from "./collections";

@@ -12,11 +12,13 @@
   },
   "devDependencies": {
     "@portfolio/config": "workspace:*",
+    "@types/node": "^22",
     "typescript": "^5",
-    "vitest": "^5.1.2",
-    "@types/node": "^22"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@portfolio/portfolio-sdk": "workspace:*"
+    "@portfolio/portfolio-sdk": "workspace:*",
+    "@vercel/blob": "^2.9.0",
+    "unpdf": "^3.0.0"
   }
 }

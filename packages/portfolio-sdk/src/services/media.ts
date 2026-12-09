@@ -80,6 +80,14 @@ export class MediaService {
     }
   }
 
+  /** The stored bytes of one media row. */
+  async read(id: string): Promise<{ media: Media; body: Uint8Array; mime: string } | null> {
+    const m = await this.d.media.findById(id);
+    if (!m) return null;
+    const o = await this.d.storage.read(m.storageKey);
+    return o ? { media: m, ...o } : null;
+  }
+
   async updateAlt(owner: Owner, id: string, alt: string): Promise<void> {
     const clean = alt.trim();
     if (!clean) throw new DomainError("VALIDATION", "Alt text is required", { alt: ["Required"] });

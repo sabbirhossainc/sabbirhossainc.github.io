@@ -210,6 +210,14 @@ export const LIST_KINDS = [
   "skill",
   "project",
   "article",
+  "testimonial",
+  "video",
+  "talk",
+  "course",
+  "lesson",
+  "award",
+  "press",
+  "community",
 ] as const;
 export type ListKind = (typeof LIST_KINDS)[number];
 

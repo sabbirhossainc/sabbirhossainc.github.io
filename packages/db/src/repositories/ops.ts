@@ -56,6 +56,14 @@ const LISTS: Record<ListKind | "section", { table: Orderable; id: SQLiteColumn }
   skill: { table: s.skill, id: s.skill.id },
   project: { table: s.project, id: s.project.id },
   article: { table: s.article, id: s.article.id },
+  testimonial: { table: s.testimonial, id: s.testimonial.id },
+  video: { table: s.video, id: s.video.id },
+  talk: { table: s.talk, id: s.talk.id },
+  course: { table: s.course, id: s.course.id },
+  lesson: { table: s.lesson, id: s.lesson.id },
+  award: { table: s.award, id: s.award.id },
+  press: { table: s.pressMention, id: s.pressMention.id },
+  community: { table: s.communityRole, id: s.communityRole.id },
 };
 
 export class DrizzleSectionRepo implements SectionRepository, ListOrdering {

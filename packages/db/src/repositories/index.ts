@@ -5,6 +5,7 @@
 import type { PortfolioDeps } from "@portfolio/portfolio-sdk";
 import type { Db } from "../client";
 import { DrizzleArticleRepo } from "./article";
+import { DrizzleAuditReader, DrizzleCollectionRepo } from "./collection";
 import { DrizzleGrowthRepo } from "./growth";
 import {
   DrizzleFlagRepo,
@@ -18,6 +19,7 @@ import { DrizzleProfileRepo } from "./profile";
 import { DrizzleProjectRepo } from "./project";
 
 export { DrizzleArticleRepo } from "./article";
+export { DrizzleAuditReader, DrizzleCollectionRepo } from "./collection";
 export { DrizzleGrowthRepo } from "./growth";
 export * from "./ops";
 export { DrizzleProfileRepo } from "./profile";
@@ -37,5 +39,7 @@ export function drizzleRepos(db: Db): PortfolioDeps["repos"] {
     inbox: new DrizzleInboxRepo(db),
     mfa: new DrizzleMfaRepo(db),
     growth: new DrizzleGrowthRepo(db),
+    collections: new DrizzleCollectionRepo(db),
+    auditLog: new DrizzleAuditReader(db),
   };
 }

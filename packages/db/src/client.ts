@@ -12,6 +12,12 @@ export function createDb(env: DbEnv) {
   const client = createClient(
     env.authToken ? { url: env.url, authToken: env.authToken } : { url: env.url },
   );
+  // Local files only: wait for a lock instead of failing at once when two
+  // requests write together, and let readers run beside a writer.
+  if (env.url.startsWith("file:"))
+    void client
+      .executeMultiple("PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;")
+      .catch(() => {});
   return drizzle(client, { schema });
 }
 
