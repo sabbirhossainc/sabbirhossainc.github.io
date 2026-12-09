@@ -1,2 +1,3 @@
-/** Drizzle schema, migrations and the libSQL client land here in Phase 2 (D17). */
-export {};
+export * as schema from "./schema";
+export { createDb, dbEnvFromProcess, type Db, type DbEnv } from "./client";
+export { seed } from "./seed";
