@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../src/theme.css";
+@source "../src";
+@source "../../ui/src";
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --font-heading: ui-monospace, monospace;
+  --font-sans: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-highlight: var(--highlight);
+  --container-site: 75rem;
+  --container-prose: 68ch;
+}

@@ -16,6 +16,12 @@ function read() {
     SECRET_BOX_KEY: need("SECRET_BOX_KEY", "ZGV2LW9ubHktc2VjcmV0LWJveC1rZXktMzItYnl0ZXM="),
     ANALYTICS_SECRET: need("ANALYTICS_SECRET", "dev-analytics-secret"),
     OWNER_EMAIL: need("OWNER_EMAIL", "owner@localhost"),
+    /** Cloudflare Turnstile. Dev uses Cloudflare's always-pass test keys. */
+    TURNSTILE_SITE_KEY: need("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "1x00000000000000000000AA"),
+    TURNSTILE_SECRET_KEY: need("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA"),
+    /** Without a key, owner emails are printed to the log instead of sent. */
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_FROM: process.env.RESEND_FROM ?? "sabbirhossain.dev <contact@sabbirhossain.dev>",
   };
 }
 

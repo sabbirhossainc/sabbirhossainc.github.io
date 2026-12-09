@@ -180,8 +180,8 @@ export const ContactInput = z.object({
   email: z.email().max(200),
   subject: z.string().trim().max(150).default(""),
   body: z.string().trim().min(10, "A little more, please").max(5000),
-  /** Honeypot: people leave it empty. */
-  website: z.string().max(0).optional().default(""),
+  /** Honeypot: people leave it empty; anything here marks the message as spam. */
+  website: z.string().max(500).optional().default(""),
   /** When the form was rendered, for the minimum fill time. */
   startedAt: z.coerce.number().int().positive(),
 });

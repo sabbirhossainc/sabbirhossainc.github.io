@@ -1,0 +1,117 @@
+import type { ProjectCardVM } from "@portfolio/contracts";
+import { Badge } from "@portfolio/ui/components/badge";
+import { MagicCard } from "@portfolio/ui/components/magic-card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@portfolio/ui/components/tooltip";
+import { cn } from "@portfolio/ui/lib/utils";
+import { ArrowUpRight, Lock } from "lucide-react";
+import Link from "next/link";
+import { external } from "../primitives/external";
+import { SocialIcon } from "../primitives/social-icon";
+
+/** Live link with the wake-up badge beside it when the project has a note (D54). */
+export function ProjectLinks({
+  liveUrl,
+  source,
+  note,
+  noteLabel,
+  title,
+}: Pick<ProjectCardVM, "liveUrl" | "source" | "note" | "noteLabel" | "title">) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+      {liveUrl ? (
+        <a
+          href={liveUrl}
+          {...external}
+          className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+        >
+          Live<span className="sr-only"> demo of {title}</span>
+          <ArrowUpRight aria-hidden className="size-3.5" />
+        </a>
+      ) : null}
+      {note && noteLabel ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button type="button" className="cursor-help">
+              <Badge variant="outline" className="border-highlight/70">
+                {noteLabel}
+              </Badge>
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{note}</TooltipContent>
+        </Tooltip>
+      ) : null}
+      {source?.kind === "public" ? (
+        <a
+          href={source.url}
+          {...external}
+          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+        >
+          <SocialIcon platform="github" className="size-3.5" />
+          Source<span className="sr-only"> of {title}</span>
+        </a>
+      ) : null}
+      {source?.kind === "private" ? (
+        <span className="inline-flex items-center gap-1 text-muted-foreground">
+          <Lock aria-hidden className="size-3.5" />
+          Private repo
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Bento tile: Magic Card glow, Safari-style frame, title, stack and links. */
+export function ProjectCard({ vm, className }: { vm: ProjectCardVM; className?: string }) {
+  const large = vm.size === "large";
+  return (
+    <MagicCard className={cn("rounded-xl", className)} gradientSize={220}>
+      <article className="flex h-full flex-col gap-3 p-4">
+        <div
+          className={cn(
+            "overflow-hidden rounded-md border bg-muted",
+            large ? "aspect-[16/10]" : "aspect-[16/9]",
+          )}
+        >
+          <div className="flex h-5 items-center gap-1 border-b bg-background/60 px-2" aria-hidden>
+            <span className="size-1.5 rounded-full bg-muted-foreground/40" />
+            <span className="size-1.5 rounded-full bg-muted-foreground/40" />
+            <span className="size-1.5 rounded-full bg-muted-foreground/40" />
+          </div>
+          {vm.cover ? (
+            <img
+              src={vm.cover.src}
+              alt={vm.cover.alt}
+              width={vm.cover.width ?? undefined}
+              height={vm.cover.height ?? undefined}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-top"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,color-mix(in_oklab,var(--primary)_22%,transparent),transparent_60%)] p-4 text-center font-heading text-sm text-muted-foreground">
+              {vm.title}
+            </div>
+          )}
+        </div>
+        <h3 className="font-heading text-base font-semibold leading-6">
+          <Link href={vm.href} className="hover:text-primary">
+            {vm.title}
+          </Link>
+        </h3>
+        <p className="text-sm text-muted-foreground">{vm.summary}</p>
+        {vm.stack.length > 0 ? (
+          <ul aria-label="Built with" className="flex flex-wrap gap-1.5">
+            {vm.stack.slice(0, large ? 6 : 4).map((s) => (
+              <li key={s}>
+                <Badge variant="secondary">{s}</Badge>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="mt-auto pt-1">
+          <ProjectLinks {...vm} />
+        </div>
+      </article>
+    </MagicCard>
+  );
+}

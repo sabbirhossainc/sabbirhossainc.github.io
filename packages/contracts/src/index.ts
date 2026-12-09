@@ -3,10 +3,15 @@
  * Every view model (VM) is a Zod schema plus its inferred type. VMs are
  * display-ready: localised, dates formatted, URLs absolute, notes resolved.
  * A breaking change to any VM means contracts 2.0 and a migration note.
+ *
+ * 1.1.0 (Phase 5, additive): page VMs for about, projects, blog, contact,
+ * search and 404; rendered article and case-study HTML with a table of
+ * contents; ProjectCardVM.noteLabel for the wake-up badge.
  */
 import { z } from "zod";
 
 export const CONTRACTS_MAJOR = 1 as const;
+export const CONTRACTS_VERSION = "1.1.0";
 
 export const Locale = z.enum(["en", "bn"]);
 export type Locale = z.infer<typeof Locale>;
@@ -158,8 +163,10 @@ export const ProjectCardVM = z.object({
     ])
     .nullable(),
   size: z.enum(["large", "small"]),
-  /** e.g. Photo Booth's "API may take up to a minute to wake" (D54). */
+  /** e.g. Photo Booth's "API may take up to a minute to wake" (D54); the badge tooltip. */
   note: z.string().nullable(),
+  /** Short badge text shown beside the Live link when there is a note. */
+  noteLabel: z.string().nullable(),
   href: Url,
   year: z.number().int().nullable(),
 });
@@ -230,25 +237,133 @@ export const HomePageVM = z.object({
 });
 export type HomePageVM = z.infer<typeof HomePageVM>;
 
+/** One heading in a rendered body, for the "On this page" list. */
+export const TocItemVM = z.object({
+  id: z.string(),
+  text: z.string(),
+  depth: z.union([z.literal(2), z.literal(3)]),
+});
+export type TocItemVM = z.infer<typeof TocItemVM>;
+
+const PageBase = { site: SiteSettingsVM, nav: NavVM, seo: SeoVM };
+
 export const ProjectPageVM = z.object({
-  site: SiteSettingsVM,
-  nav: NavVM,
-  seo: SeoVM,
+  ...PageBase,
   project: ProjectCardVM,
   bodyMd: z.string(),
+  /** Sanitised HTML rendered on the server from bodyMd (code highlighted). */
+  bodyHtml: z.string(),
+  toc: z.array(TocItemVM),
   gallery: z.array(ImageVM),
   stars: z.number().int().nonnegative(),
+  backHref: Url,
 });
 export type ProjectPageVM = z.infer<typeof ProjectPageVM>;
 
+export const ShareLinkVM = z.object({
+  network: z.enum(["linkedin", "x", "facebook", "copy"]),
+  label: z.string(),
+  href: Url,
+});
+export type ShareLinkVM = z.infer<typeof ShareLinkVM>;
+
 export const ArticlePageVM = z.object({
-  site: SiteSettingsVM,
-  nav: NavVM,
-  seo: SeoVM,
+  ...PageBase,
   article: ArticleCardVM,
   bodyMd: z.string(),
+  bodyHtml: z.string(),
+  toc: z.array(TocItemVM),
+  share: z.array(ShareLinkVM),
   cover: ImageVM.nullable(),
   /** True when the body is shown in English because no translation exists. */
   fallback: z.boolean(),
+  backHref: Url,
+  newer: LinkVM.nullable(),
+  older: LinkVM.nullable(),
 });
 export type ArticlePageVM = z.infer<typeof ArticlePageVM>;
+
+export const FactVM = z.object({ label: z.string(), value: z.string() });
+export type FactVM = z.infer<typeof FactVM>;
+
+export const AboutPageVM = z.object({
+  ...PageBase,
+  name: z.string(),
+  headline: z.string(),
+  avatar: ImageVM.nullable(),
+  bioHtml: z.string(),
+  facts: z.array(FactVM),
+  knownFor: z.array(z.string()),
+  links: z.array(SocialLinkVM),
+  resume: LinkVM.nullable(),
+  contact: LinkVM,
+});
+export type AboutPageVM = z.infer<typeof AboutPageVM>;
+
+/** A row of the /projects archive. Projects without a case study link to their demo. */
+export const ArchiveRowVM = z.object({
+  slug: z.string(),
+  year: z.number().int().nullable(),
+  title: z.string(),
+  summary: z.string(),
+  stack: z.array(z.string()),
+  href: Url.nullable(),
+  liveUrl: Url.nullable(),
+  source: ProjectCardVM.shape.source,
+  note: z.string().nullable(),
+  noteLabel: z.string().nullable(),
+});
+export type ArchiveRowVM = z.infer<typeof ArchiveRowVM>;
+
+export const ProjectsPageVM = z.object({
+  ...PageBase,
+  featured: z.array(ProjectCardVM),
+  archive: z.array(ArchiveRowVM),
+});
+export type ProjectsPageVM = z.infer<typeof ProjectsPageVM>;
+
+export const BlogPageVM = z.object({
+  ...PageBase,
+  posts: z.array(ArticleCardVM),
+  tags: z.array(LinkVM),
+  activeTag: z.string().nullable(),
+  rssHref: Url,
+  /** Shown under the list while there are fewer than three posts. */
+  emptyNote: z.string().nullable(),
+});
+export type BlogPageVM = z.infer<typeof BlogPageVM>;
+
+export const ContactPageVM = z.object({
+  ...PageBase,
+  intro: z.string(),
+  links: z.array(SocialLinkVM),
+  /** Null when Turnstile isn't configured; the form then can't be sent. */
+  turnstileSiteKey: z.string().nullable(),
+});
+export type ContactPageVM = z.infer<typeof ContactPageVM>;
+
+export const SearchHitVM = z.object({
+  kind: z.enum(["project", "article"]),
+  title: z.string(),
+  snippet: z.string(),
+  href: Url,
+});
+export type SearchHitVM = z.infer<typeof SearchHitVM>;
+
+export const SearchPageVM = z.object({
+  ...PageBase,
+  query: z.string(),
+  hits: z.array(SearchHitVM),
+  popular: z.array(LinkVM),
+});
+export type SearchPageVM = z.infer<typeof SearchPageVM>;
+
+export const NotFoundVM = z.object({
+  site: SiteSettingsVM,
+  nav: NavVM,
+  links: z.array(LinkVM),
+});
+export type NotFoundVM = z.infer<typeof NotFoundVM>;
+
+/** What the contact form's server action accepts back. */
+export type ContactResult = ActionResult<{ received: true }>;

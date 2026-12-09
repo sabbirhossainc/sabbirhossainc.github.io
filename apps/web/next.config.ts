@@ -1,5 +1,27 @@
 import type { NextConfig } from "next";
 
+const dev = process.env.NODE_ENV !== "production";
+const TURNSTILE = "https://challenges.cloudflare.com";
+
+/**
+ * Baseline Content Security Policy. Turnstile needs its script and iframe
+ * host. Phase 11 tightens script-src with per-request nonces; until then
+ * Next.js's inline bootstrap scripts need 'unsafe-inline'.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE}${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self'",
+  `connect-src 'self' ${TURNSTILE}${dev ? " ws:" : ""}`,
+  `frame-src ${TURNSTILE}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -9,7 +31,22 @@ const nextConfig: NextConfig = {
     "@portfolio/contracts",
     "@portfolio/db",
     "@portfolio/integrations",
+    "@portfolio/ui",
+    "@portfolio/ui-theme-default",
   ],
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

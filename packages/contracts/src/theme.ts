@@ -3,13 +3,74 @@
  * main entry so view models stay framework-free (D62).
  */
 import type { ComponentType, ReactNode } from "react";
-import type { CONTRACTS_MAJOR, NavVM, SectionKey, SectionVMs, SiteSettingsVM } from "./index";
+import type {
+  AboutPageVM,
+  ArticlePageVM,
+  BlogPageVM,
+  CONTRACTS_MAJOR,
+  ContactPageVM,
+  ContactResult,
+  NavVM,
+  NotFoundVM,
+  ProjectPageVM,
+  ProjectsPageVM,
+  SearchHitVM,
+  SearchPageVM,
+  SectionKey,
+  SectionVMs,
+  SiteSettingsVM,
+} from "./index";
+
+/**
+ * Server actions handed to a theme as props. A theme never imports the app,
+ * so interactive pieces receive these instead.
+ */
+export interface ThemeActions {
+  /** ⌘K and search-as-you-type; debounce, one call at a time. */
+  search: (query: string) => Promise<SearchHitVM[]>;
+  /** The contact form; `useActionState` shape. */
+  contact: (prev: ContactResult | null, form: FormData) => Promise<ContactResult>;
+}
+
+export interface LayoutProps {
+  nav: NavVM;
+  site: SiteSettingsVM;
+  actions: Pick<ThemeActions, "search">;
+  children: ReactNode;
+}
+
+/** The home page frame: `lead` sits in the sticky left column on desktop. */
+export interface HomeLayoutProps {
+  lead: ReactNode;
+  /** In-page links for the left column, from the sections actually rendered. */
+  toc: { id: string; label: string }[];
+  children: ReactNode;
+}
+
+export type SectionComponent<K extends SectionKey> = ComponentType<{
+  vm: SectionVMs[K];
+  title: string | null;
+}>;
+
+export interface ThemePages {
+  About: ComponentType<{ vm: AboutPageVM }>;
+  Projects: ComponentType<{ vm: ProjectsPageVM }>;
+  Project: ComponentType<{ vm: ProjectPageVM }>;
+  Blog: ComponentType<{ vm: BlogPageVM }>;
+  Article: ComponentType<{ vm: ArticlePageVM }>;
+  Contact: ComponentType<{ vm: ContactPageVM; action: ThemeActions["contact"] }>;
+  Search: ComponentType<{ vm: SearchPageVM }>;
+  NotFound: ComponentType<{ vm: NotFoundVM }>;
+}
 
 export interface Theme {
   id: string;
   /** The contract major this theme was built against. */
   contracts: typeof CONTRACTS_MAJOR;
-  Layout: ComponentType<{ nav: NavVM; site: SiteSettingsVM; children: ReactNode }>;
+  Layout: ComponentType<LayoutProps>;
+  HomeLayout: ComponentType<HomeLayoutProps>;
   /** Missing sections fall back to the default theme, or are skipped. */
-  sections: { [K in SectionKey]?: ComponentType<{ vm: SectionVMs[K]; title: string | null }> };
+  sections: { [K in SectionKey]?: SectionComponent<K> };
+  /** Missing pages fall back to the default theme. */
+  pages: Partial<ThemePages>;
 }
