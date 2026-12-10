@@ -8,9 +8,15 @@ const UMAMI = process.env.UMAMI_URL ?? "https://stats.sabbirhossain.dev";
 const VERCEL_SCRIPTS = "https://va.vercel-scripts.com";
 
 /**
- * Baseline Content Security Policy. Turnstile needs its script and iframe
- * host. Phase 11 tightens script-src with per-request nonces; until then
- * Next.js's inline bootstrap scripts need 'unsafe-inline'.
+ * Content Security Policy for the public site. Next.js streams its React
+ * payload and the theme bootstrap as inline scripts, and SRI hashes don't
+ * cover those. A nonce would cover them but forces every page to render
+ * dynamically (no static shell, no CDN cache, no PPR), which would undo the
+ * caching the performance targets rely on. So public pages keep
+ * 'unsafe-inline' for scripts; the risk is bounded because stored Markdown is
+ * sanitised, JSON-LD escapes "<", and nothing user-supplied reaches a script.
+ * /admin is dynamic and owner-only, so src/proxy.ts gives it a strict
+ * nonce-based policy instead (see server/csp.ts).
  */
 const csp = [
   "default-src 'self'",
@@ -41,13 +47,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Every path, /admin included.
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // HTTPS only for two years, subdomains included (stats. is on Vercel too).
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
+      },
+      {
+        // /admin gets its own policy from the proxy.
+        source: "/((?!admin).*)",
+        headers: [{ key: "Content-Security-Policy", value: csp }],
       },
     ];
   },

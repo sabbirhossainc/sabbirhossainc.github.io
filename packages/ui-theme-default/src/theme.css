@@ -168,3 +168,40 @@
   color: var(--shiki-dark);
   background-color: var(--shiki-dark-bg, transparent);
 }
+
+/*
+ * Blur Fade, once per block (plan: Motion rules), in CSS only. The markup is
+ * visible without JavaScript and before hydration, so the largest paint isn't
+ * held back by the client bundle. Where scroll-driven animations exist, a block
+ * reveals as it enters the viewport (blocks already on screen are simply
+ * shown); elsewhere it plays once on load.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+.reveal {
+  animation: reveal 0.4s ease-out both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+    animation-delay: 0s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}

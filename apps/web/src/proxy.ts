@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { adminCsp } from "./server/csp";
 import { checkOwner } from "./server/owner-check";
 import { safeNext, verifyUrl } from "./server/verify-url";
 
@@ -14,6 +15,11 @@ export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const c = await checkOwner(req.headers);
   const to = (p: string) => NextResponse.redirect(new URL(p, req.url));
+  const next = () => {
+    const res = NextResponse.next();
+    res.headers.set("Content-Security-Policy", adminCsp(process.env.NODE_ENV === "development"));
+    return res;
+  };
   const noindex = (res: NextResponse) => {
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
     res.headers.set("Cache-Control", "private, no-store");
@@ -29,18 +35,17 @@ export async function proxy(req: NextRequest) {
         "Cache-Control": "private, no-store",
       },
     });
-  if (path === "/admin/sign-in")
-    return noindex(c.status === "ok" ? to("/admin") : NextResponse.next());
+  if (path === "/admin/sign-in") return noindex(c.status === "ok" ? to("/admin") : next());
   if (c.status === "signed-out") return noindex(to("/admin/sign-in"));
   if (path === "/admin/verify")
     return noindex(
       c.status === "ok" && !req.nextUrl.searchParams.has("fresh")
         ? to(safeNext(req.nextUrl.searchParams.get("next")))
-        : NextResponse.next(),
+        : next(),
     );
   if (c.status === "needs-factor")
     return noindex(to(verifyUrl("factor", path + req.nextUrl.search)));
-  return noindex(NextResponse.next());
+  return noindex(next());
 }
 
 export const config = {

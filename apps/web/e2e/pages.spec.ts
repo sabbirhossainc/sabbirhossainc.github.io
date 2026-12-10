@@ -62,7 +62,7 @@ test("search page and ⌘K find a project", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Results" })).toContainText("Photo Booth");
   await page.goto("/");
   const input = page.getByPlaceholder("Search projects and posts…");
-  await page.getByRole("button", { name: "Search (Ctrl K)" }).click();
+  await page.getByRole("button", { name: "Search ⌘K" }).click();
   await expect(input).toBeVisible();
   await input.fill("dua");
   await page.getByRole("option", { name: /Dua & Raka'ah/ }).click();

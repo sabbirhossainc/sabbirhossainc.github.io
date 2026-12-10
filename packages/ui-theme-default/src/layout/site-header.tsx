@@ -23,7 +23,7 @@ export function SiteHeader({
         <Link
           href={localePath(site.locale, "/")}
           className="font-heading text-base font-bold tracking-tight"
-          aria-label={`${site.siteName}, home`}
+          aria-label={`SH, ${site.siteName}, home`}
         >
           SH
         </Link>

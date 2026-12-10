@@ -1,8 +1,4 @@
-"use client";
-
-import { useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
-import { BlurFade } from "@portfolio/ui/components/blur-fade";
+import type { CSSProperties, ReactNode } from "react";
 
 type Props = {
   children: ReactNode;
@@ -12,22 +8,17 @@ type Props = {
 
 /**
  * Blur Fade once per block (plan: Motion rules): 8px rise, 6px blur, 0.4 s,
- * 0.04 s stagger, never replays. Under reduced motion it renders plainly.
+ * 0.04 s stagger, never replays. Pure CSS (see theme.css): the content is in
+ * the HTML and visible before JavaScript runs, and reduced motion removes the
+ * animation entirely.
  */
 export function Reveal({ children, className, index = 0 }: Props) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
   return (
-    <BlurFade
-      inView
-      direction="up"
-      offset={8}
-      blur="6px"
-      duration={0.4}
-      delay={index * 0.04}
-      className={className}
+    <div
+      className={className ? `reveal ${className}` : "reveal"}
+      style={{ "--reveal-delay": `${(0.04 + index * 0.04).toFixed(2)}s` } as CSSProperties}
     >
       {children}
-    </BlurFade>
+    </div>
   );
 }
