@@ -1,7 +1,7 @@
 name: CI
 
 # Every pull request into v2 or main. The job names below are the required
-# checks in .github/rulesets: checks, migrations, stories, e2e, pr-title.
+# checks in .github/rulesets: checks, migrations, stories, e2e, lighthouse, pr-title.
 on:
   pull_request:
     branches: [v2, main]
@@ -93,6 +93,43 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
           retention-days: 7
+          if-no-files-found: ignore
+
+  lighthouse:
+    # Lighthouse on the production build: accessibility, best practices and SEO
+    # must stay at 100, layout shift under 0.05, performance above a floor that
+    # ratchets up toward the plan's targets (see docs/runbooks/quality.md).
+    needs: [checks, migrations]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Throwaway values so the production build can start against a local file.
+      SECRET_BOX_KEY: ZTJlLW9ubHktc2VjcmV0LWJveC1rZXktMzItYnl0ZXM=
+      ANALYTICS_SECRET: ci-analytics-secret
+      OWNER_EMAIL: owner@localhost
+      BETTER_AUTH_SECRET: ci-better-auth-secret-0123456789abcdefghij
+      BETTER_AUTH_URL: http://localhost:3200
+      GITHUB_CLIENT_ID: ci-client-id
+      GITHUB_CLIENT_SECRET: ci-client-secret
+      OWNER_GITHUB_ID: "424242"
+      CRON_SECRET: ci-cron-secret
+      E2E: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Migrate and seed the local database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+      - run: pnpm --filter @portfolio/web build
+      - name: Lighthouse CI (3 runs per page, mobile profile)
+        run: npx --yes @lhci/cli@0.15.x autorun --config=lighthouserc.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+          retention-days: 14
           if-no-files-found: ignore
 
   pr-title:

@@ -81,7 +81,8 @@ export function CommandMenu({
           "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs text-muted-foreground hover:text-foreground",
           className,
         )}
-        aria-label="Search (Ctrl K)"
+        aria-label="Search ⌘K"
+        aria-keyshortcuts="Control+K Meta+K"
       >
         <Search aria-hidden className="size-3.5" />
         <kbd className="font-sans">⌘K</kbd>
