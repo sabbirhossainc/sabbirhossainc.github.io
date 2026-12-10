@@ -8,6 +8,16 @@ an `X-Robots-Tag` header in `vercel.json`), and the orphan branch
 
 ## Before you start (gate)
 
+Owner-reported done on 10 Dec 2026: new v2 Vercel project (Root Directory `apps/web`, Production Branch `v2`,
+Production env vars, Blob store), Turso database and tokens, Resend domain, GitHub environments and secrets,
+age key pair (`BACKUP_AGE_RECIPIENT` set; private key kept in the git-ignored `.backup/` and a second copy
+elsewhere). Still to confirm in practice: a green first pull request and a successful Deploy production run.
+
+**Default branch:** a manual workflow only appears in the Actions tab if its file is on the default branch, and
+`main` (v1) has no workflows. Before step 2, set Settings → General → Default branch to `v2` (Pages still
+publishes `main` or `pages-redirect` explicitly, so it is unaffected). After the `v2` → `main` merge (step 5),
+switch the default branch back to `main`.
+
 - [ ] Phase 10 setup done (`docs/runbooks/ci-cd.md`): Vercel project (Root Directory `apps/web`), Turso
       production database, GitHub environments and secrets, `SITE_URL=https://sabbirhossain.dev`.
 - [ ] Vercel env vars set for Production: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`/`_SECRET`
@@ -52,7 +62,7 @@ git push -u origin pages-redirect       # harmless until Pages uses it
 
 ## 2. Go live from v2 (b10a)
 
-1. Push `v2` if it is not already up to date.
+1. Push `v2` if it is not already up to date, and check the default branch is `v2` (see the gate above).
 2. Actions → **Deploy production** → Run workflow → branch `v2`, tick **seed**. Approve the `production`
    environment. It migrates Turso, seeds (including the Bangla rows), builds, deploys and smoke tests.
 3. Sign in at `https://sabbirhossain.dev/admin`: GitHub, then enrol TOTP, save backup codes.
@@ -82,7 +92,8 @@ there and do not rename the repo. Check `https://sabbirhossainc.github.io/`, a d
 3. Then: remove `release-as` from `release-please-config.json`; run `.github/scripts/apply-rulesets.sh main`
    (edit `.github/rulesets/main.json` to squash only afterwards and run it again); add `lighthouse` to the
    required checks if it is missing.
-4. Tidy: `git switch main && git pull --ff-only && git tag -l "v*"` shows `v1.0.0` and `v2.0.0`.
+4. Settings → General → Default branch → back to `main`.
+5. Tidy: `git switch main && git pull --ff-only && git tag -l "v*"` shows `v1.0.0` and `v2.0.0`.
 
 ## 6. After launch
 
