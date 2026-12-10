@@ -1,6 +1,7 @@
 import type { Db } from "../client";
 import * as s from "../schema";
 import * as data from "./data";
+import * as bn from "./data-bn";
 
 export interface SeedReport {
   inserted: number;
@@ -43,6 +44,18 @@ export async function seed(db: Db): Promise<SeedReport> {
 
     count(
       await tx
+        .insert(s.profileI18n)
+        .values({
+          id: p.id,
+          locale: "bn",
+          ...bn.profileBn,
+          knownForJson: [...bn.profileBn.knownFor],
+        })
+        .onConflictDoNothing(),
+    );
+
+    count(
+      await tx
         .insert(s.socialLink)
         .values(data.socialLinks.map((l, i) => ({ ...l, sort: i })))
         .onConflictDoNothing(),
@@ -69,6 +82,22 @@ export async function seed(db: Db): Promise<SeedReport> {
           })
           .onConflictDoNothing(),
       );
+      const b = bn.experienceBn[e.id];
+      if (b)
+        count(
+          await tx
+            .insert(s.experienceI18n)
+            .values({
+              id: e.id,
+              locale: "bn",
+              company: b.company ?? null,
+              role: b.role ?? null,
+              location: b.location ?? "",
+              bulletsJson: b.bullets ?? [],
+              note: b.note ?? "",
+            })
+            .onConflictDoNothing(),
+        );
     }
 
     for (const [i, e] of data.education.entries()) {
@@ -92,6 +121,14 @@ export async function seed(db: Db): Promise<SeedReport> {
           .values({ id: e.id, locale: "en", ...e.en })
           .onConflictDoNothing(),
       );
+      const b = bn.educationBn[e.id];
+      if (b)
+        count(
+          await tx
+            .insert(s.educationI18n)
+            .values({ id: e.id, locale: "bn", ...b })
+            .onConflictDoNothing(),
+        );
     }
 
     for (const [gi, [key, name, skills]] of data.skillGroups.entries()) {
@@ -105,6 +142,14 @@ export async function seed(db: Db): Promise<SeedReport> {
           .values({ id: groupId, locale: "en", name })
           .onConflictDoNothing(),
       );
+      const bnName = bn.skillGroupNamesBn[key];
+      if (bnName)
+        count(
+          await tx
+            .insert(s.skillGroupI18n)
+            .values({ id: groupId, locale: "bn", name: bnName })
+            .onConflictDoNothing(),
+        );
       count(
         await tx
           .insert(s.skill)
@@ -146,6 +191,14 @@ export async function seed(db: Db): Promise<SeedReport> {
           .values({ id, locale: "en", title: pr.title, summary: pr.summary, note: pr.note ?? "" })
           .onConflictDoNothing(),
       );
+      const b = bn.projectsBn[pr.slug];
+      if (b)
+        count(
+          await tx
+            .insert(s.projectI18n)
+            .values({ id, locale: "bn", title: b.title, summary: b.summary, note: b.note ?? "" })
+            .onConflictDoNothing(),
+        );
     }
 
     count(

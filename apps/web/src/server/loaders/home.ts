@@ -16,7 +16,7 @@ import {
   skillGroupVM,
   socialVM,
 } from "../view-models/map";
-import { base, mediaIndex, resumeHref, seo } from "./site";
+import { base, mediaIndex, resumeHref, seo, withBangla } from "./site";
 
 /** Database section keys → contract section keys. */
 const KEYS: Record<string, SectionKey> = {
@@ -91,6 +91,7 @@ export async function getHomePage(locale: Locale): Promise<HomePageVM> {
   const t = labels(locale);
   const current = currentRole(experience);
   const links = socials.map(socialVM);
+  const bnProfile = locale === "bn" ? profile : await sdk.public.profile.get("bn");
 
   const registry = new BlockRegistry()
     .register("home.hero", async () => heroVM(profile, current, media, resume, locale))
@@ -144,13 +145,16 @@ export async function getHomePage(locale: Locale): Promise<HomePageVM> {
 
   return HomePageVM.parse({
     ...shell,
-    seo: await seo(locale, (s) =>
-      s.type("profile").person({
-        name: profile.name,
-        jobTitle: profile.headline,
-        sameAs: socials.map((l) => l.url),
-        worksFor: current?.company ?? null,
-      }),
+    seo: await seo(
+      locale,
+      (s) =>
+        s.type("profile").person({
+          name: profile.name,
+          jobTitle: profile.headline,
+          sameAs: socials.map((l) => l.url),
+          worksFor: current?.company ?? null,
+        }),
+      { translated: withBangla(!bnProfile.fallback), fallback: profile.fallback },
     ),
     sections: sectionBlocks,
   });

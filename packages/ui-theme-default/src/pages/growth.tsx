@@ -12,6 +12,7 @@ import { OutLink, TalkList } from "../primitives/lists";
 import { PageFrame } from "../primitives/page";
 import { Reveal } from "../primitives/reveal";
 import { ArticleList } from "../sections/article-list";
+import { ui } from "../strings";
 
 /** Shown if a live page has nothing in it yet (the owner turned it on early). */
 function Empty({ children }: { children: string }) {
@@ -21,31 +22,26 @@ function Empty({ children }: { children: string }) {
 }
 
 export function ArticlesPage({ vm }: { vm: ArticlesPageVM }) {
+  const t = ui(vm.site.locale);
   return (
-    <PageFrame
-      title="Articles"
-      lede={
-        vm.publishers.length
-          ? `Writing published elsewhere: ${vm.publishers.join(", ")}.`
-          : "Writing published on other sites."
-      }
-    >
+    <PageFrame title={t.articles} lede={t.articlesLede(vm.publishers)}>
       {vm.articles.length ? (
-        <ArticleList posts={vm.articles} />
+        <ArticleList posts={vm.articles} locale={vm.site.locale} />
       ) : (
-        <Empty>No external articles yet.</Empty>
+        <Empty>{t.noArticles}</Empty>
       )}
     </PageFrame>
   );
 }
 
 export function TalksPage({ vm }: { vm: TalksPageVM }) {
+  const t = ui(vm.site.locale);
   return (
     <PageFrame
-      title="Talks"
+      title={t.talks}
       lede={
         <>
-          Talks, workshops and interviews.{" "}
+          {t.talksLede}{" "}
           <Link href={vm.invite.href} className="text-primary hover:underline">
             {vm.invite.label}
           </Link>
@@ -60,20 +56,21 @@ export function TalksPage({ vm }: { vm: TalksPageVM }) {
               <h2 id={`y-${y.year}`} className="mb-4 font-heading text-lg font-semibold">
                 {y.year}
               </h2>
-              <TalkList talks={y.talks} />
+              <TalkList talks={y.talks} locale={vm.site.locale} />
             </section>
           ))}
         </div>
       ) : (
-        <Empty>No talks yet.</Empty>
+        <Empty>{t.noTalks}</Empty>
       )}
     </PageFrame>
   );
 }
 
 export function CommunityPage({ vm }: { vm: CommunityPageVM }) {
+  const t = ui(vm.site.locale);
   return (
-    <PageFrame title="Community" lede="Open-source contributions, organising and mentoring.">
+    <PageFrame title={t.community} lede={t.communityLede}>
       {vm.items.length ? (
         <ul className="flex flex-col divide-y">
           {vm.items.map((c) => (
@@ -85,13 +82,13 @@ export function CommunityPage({ vm }: { vm: CommunityPageVM }) {
               </h2>
               <div className="flex gap-2">
                 <Badge variant="outline">{c.kindLabel}</Badge>
-                {c.current ? <Badge>Current</Badge> : null}
+                {c.current ? <Badge>{t.current}</Badge> : null}
               </div>
             </li>
           ))}
         </ul>
       ) : (
-        <Empty>Nothing listed yet.</Empty>
+        <Empty>{t.nothingYet}</Empty>
       )}
     </PageFrame>
   );
@@ -103,8 +100,9 @@ function CardGrid({ children }: { children: React.ReactNode }) {
 }
 
 export function AwardsPage({ vm }: { vm: AwardsPageVM }) {
+  const t = ui(vm.site.locale);
   return (
-    <PageFrame title="Awards" lede="Awards, recognition and certifications." wide>
+    <PageFrame title={t.awards} lede={t.awardsLede} wide>
       {vm.awards.length ? (
         <Reveal>
           <CardGrid>
@@ -126,15 +124,16 @@ export function AwardsPage({ vm }: { vm: AwardsPageVM }) {
           </CardGrid>
         </Reveal>
       ) : (
-        <Empty>Nothing listed yet.</Empty>
+        <Empty>{t.nothingYet}</Empty>
       )}
     </PageFrame>
   );
 }
 
 export function PressPage({ vm }: { vm: PressPageVM }) {
+  const t = ui(vm.site.locale);
   return (
-    <PageFrame title="Press" lede="Mentions and features." wide>
+    <PageFrame title={t.press} lede={t.pressLede} wide>
       {vm.mentions.length ? (
         <Reveal>
           <CardGrid>
@@ -155,7 +154,7 @@ export function PressPage({ vm }: { vm: PressPageVM }) {
           </CardGrid>
         </Reveal>
       ) : (
-        <Empty>Nothing listed yet.</Empty>
+        <Empty>{t.nothingYet}</Empty>
       )}
     </PageFrame>
   );

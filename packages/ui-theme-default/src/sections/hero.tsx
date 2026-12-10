@@ -4,7 +4,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@portfolio/ui/components/av
 import { Button } from "@portfolio/ui/components/button";
 import { MapPin } from "lucide-react";
 import Link from "next/link";
+import type { Locale } from "@portfolio/contracts";
 import { PageTitle } from "../primitives/section";
+import { ui } from "../strings";
 
 const initials = (name: string) =>
   name
@@ -15,9 +17,10 @@ const initials = (name: string) =>
     .slice(0, 2);
 
 /** Left column on desktop: who, what role, where now, and the two actions. */
-export function Hero({ vm }: { vm: HeroVM; title: string | null }) {
+export function Hero({ vm, locale }: { vm: HeroVM; title: string | null; locale: Locale }) {
+  const t = ui(locale);
   return (
-    <div className="flex flex-col gap-4">
+    <div lang={vm.lang} className="flex flex-col gap-4">
       {vm.avatar ? (
         <Avatar className="size-20 lg:hidden">
           <AvatarImage src={vm.avatar.src} alt={vm.avatar.alt} />
@@ -27,7 +30,7 @@ export function Hero({ vm }: { vm: HeroVM; title: string | null }) {
       <PageTitle>{vm.name}</PageTitle>
       <p className="font-heading text-lg font-semibold text-primary">
         {vm.headline}
-        {vm.company ? <span className="text-foreground"> at {vm.company}</span> : null}
+        {vm.company ? <span className="text-foreground">{t.atCompany(vm.company)}</span> : null}
       </p>
       <p className="max-w-[44ch] text-muted-foreground">{vm.tagline}</p>
       <p className="text-sm">{vm.stackLine}</p>
@@ -37,7 +40,7 @@ export function Hero({ vm }: { vm: HeroVM; title: string | null }) {
       </p>
       {vm.openToWork ? (
         <p className="w-fit rounded-full border px-3 py-1 text-xs">
-          <AnimatedShinyText>Open to opportunities</AnimatedShinyText>
+          <AnimatedShinyText>{t.openToWork}</AnimatedShinyText>
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2 pt-1">

@@ -1,7 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getSitemapEntries } from "@/server/loaders/sitemap";
+import { getSitemapEntries, SITEMAP_LOCALES } from "@/server/loaders/sitemap";
 
-/** Live pages, published posts and case studies only (see the loader). */
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return getSitemapEntries();
+/** /sitemap/en.xml and /sitemap/bn.xml: one per language, each entry with its hreflang twin. */
+export function generateSitemaps() {
+  return SITEMAP_LOCALES.map((id) => ({ id }));
+}
+
+export default async function sitemap(props: {
+  id: Promise<string>;
+}): Promise<MetadataRoute.Sitemap> {
+  const id = await props.id;
+  return getSitemapEntries(id === "bn" ? "bn" : "en");
 }

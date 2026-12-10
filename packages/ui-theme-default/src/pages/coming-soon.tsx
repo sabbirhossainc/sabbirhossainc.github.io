@@ -4,9 +4,11 @@ import { FlickeringGrid } from "@portfolio/ui/components/flickering-grid";
 import { Rss } from "lucide-react";
 import Link from "next/link";
 import { Container, PageTitle } from "../primitives/section";
+import { ui } from "../strings";
 
 /** The "coming soon" state of a flagged page: short, noindex, linked from the footer only. */
 export function ComingSoonPage({ vm }: { vm: ComingSoonPageVM }) {
+  const t = ui(vm.site.locale);
   return (
     <Container className="relative isolate overflow-hidden py-24 lg:py-32">
       <FlickeringGrid
@@ -19,7 +21,7 @@ export function ComingSoonPage({ vm }: { vm: ComingSoonPageVM }) {
         flickerChance={0.08}
       />
       <div className="mx-auto flex max-w-prose flex-col items-center gap-5 text-center">
-        <AnimatedShinyText className="text-sm">Coming soon</AnimatedShinyText>
+        <AnimatedShinyText className="text-sm">{t.comingSoon}</AnimatedShinyText>
         <PageTitle>{vm.title}</PageTitle>
         <p className="text-muted-foreground">{vm.message}</p>
         <div className="flex flex-wrap justify-center gap-4 text-sm">
@@ -29,7 +31,7 @@ export function ComingSoonPage({ vm }: { vm: ComingSoonPageVM }) {
             </Link>
           ))}
           <a href={vm.rssHref} className="inline-flex items-center gap-1.5 hover:text-primary">
-            <Rss aria-hidden className="size-3.5" /> RSS
+            <Rss aria-hidden className="size-3.5" /> {t.rss}
           </a>
         </div>
       </div>

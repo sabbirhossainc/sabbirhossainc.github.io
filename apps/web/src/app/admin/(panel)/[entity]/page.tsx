@@ -5,6 +5,7 @@ import { cell, LocaleTabs, langOf, PageHeader } from "@/components/admin/page-he
 import { SortableList } from "@/components/admin/sortable-list";
 import { entityApi, fieldsFor } from "@/server/admin/entities";
 import { entityOr404, referencesFor } from "@/server/admin/load";
+import { STATUS_LABEL, statusesFor, type TranslatableKind } from "@/server/admin/translation";
 import { sdk } from "@/server/container";
 import { requireOwner } from "@/server/guard";
 
@@ -24,6 +25,10 @@ export default async function EntityList(props: PageProps<"/admin/[entity]">) {
     ? ((typeof sp.parent === "string" ? sp.parent : parentOptions[0]?.value) ?? null)
     : null;
   const rows = await entityApi(api, e).list(lang, parentId);
+  const kind = (["experience", "projects", "education", "skill-groups"] as const).find(
+    (k) => k === key,
+  ) as TranslatableKind | undefined;
+  const status = e.i18n && lang === "bn" && kind ? await statusesFor(kind) : null;
   const labels = Object.fromEntries(fieldsFor(e).map((f) => [f.name, f.label]));
   const refLabel = (name: string, v: unknown) =>
     refs[name]?.find((o) => o.value === v)?.label ?? cell(v);
@@ -68,7 +73,11 @@ export default async function EntityList(props: PageProps<"/admin/[entity]">) {
           id: r.id,
           visible: r.visible,
           href: `/admin/${key}/${r.id}?${q({ lang })}`,
-          ...(r.fallback ? { note: "not translated yet" } : {}),
+          ...(status
+            ? { note: STATUS_LABEL[status.get(r.id) ?? "missing"] }
+            : r.fallback
+              ? { note: "not translated yet" }
+              : {}),
           cells: e.columns.map((c) => refLabel(c, r[c])),
         }))}
       />

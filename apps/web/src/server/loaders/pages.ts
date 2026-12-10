@@ -29,7 +29,7 @@ import {
   shareLinks,
   socialVM,
 } from "../view-models/map";
-import { base, mediaIndex, pageIsLive, resumeHref, seo, seoDefaults } from "./site";
+import { base, mediaIndex, pageIsLive, resumeHref, seo, seoDefaults, withBangla } from "./site";
 
 /** NOT_FOUND from the SDK becomes null, so the route can call notFound(). */
 async function orNull<T>(p: Promise<T>): Promise<T | null> {
@@ -79,11 +79,14 @@ export async function getAboutPage(locale: Locale): Promise<AboutPageVM | null> 
     degree ? { label: t.factEducation, value: `${degree.title}, ${degree.org}` } : null,
   ].filter((f): f is { label: string; value: string } => f !== null && !!f.value);
   const bio = await renderMarkdown(profile.bioMd);
+  const bnProfile = locale === "bn" ? profile : await sdk.public.profile.get("bn");
 
   return AboutPageVM.parse({
     ...shell,
-    seo: await seo(locale, (s) =>
-      s.path("/about").title(t.about).description(profile.tagline).type("profile"),
+    seo: await seo(
+      locale,
+      (s) => s.path("/about").title(t.about).description(profile.tagline).type("profile"),
+      { translated: withBangla(!bnProfile.fallback), fallback: profile.fallback },
     ),
     name: profile.name,
     headline: profile.headline,
@@ -113,10 +116,7 @@ export async function getProjectsPage(locale: Locale): Promise<ProjectsPageVM | 
   return ProjectsPageVM.parse({
     ...shell,
     seo: await seo(locale, (s) =>
-      s
-        .path("/projects")
-        .title(labels(locale).projects)
-        .description("Featured case studies and an archive of every project, with live demos."),
+      s.path("/projects").title(labels(locale).projects).description(labels(locale).projectsLede),
     ),
     featured: featured.map((p) => projectCardVM(p, media, locale)),
     archive: rest.map((p) => archiveRowVM(p, locale)),
@@ -142,14 +142,18 @@ export async function getProjectPage(slug: string, locale: Locale): Promise<Proj
   const [shell, media] = await Promise.all([base(locale), mediaIndex([p.coverId])]);
   const body = await renderMarkdown(p.bodyMd);
   const card = projectCardVM(p, media, locale);
+  const bnProject = locale === "bn" ? p : await orNull(sdk.public.projects.bySlug(slug, "bn"));
   return ProjectPageVM.parse({
     ...shell,
-    seo: await seo(locale, (s) =>
-      s
-        .path(`/projects/${slug}`)
-        .title(p.title)
-        .description(p.summary)
-        .image(card.cover?.src ?? null),
+    seo: await seo(
+      locale,
+      (s) =>
+        s
+          .path(`/projects/${slug}`)
+          .title(p.title)
+          .description(p.summary)
+          .image(card.cover?.src ?? null),
+      { translated: withBangla(!!bnProject && !bnProject.fallback), fallback: p.fallback },
     ),
     project: card,
     bodyMd: p.bodyMd,
@@ -179,7 +183,7 @@ export async function getBlogPage(locale: Locale, tag: string | null): Promise<B
       s
         .path("/blog")
         .title(labels(locale).blog)
-        .description("Notes on building web apps with React, Next.js, Node.js and NestJS.")
+        .description(labels(locale).blogLede)
         .noindex(tag !== null),
     ),
     posts: own.map((a) => articleCardVM(a, locale)),
@@ -221,21 +225,30 @@ export async function getArticlePage(slug: string, locale: Locale): Promise<Arti
   const link = (x: (typeof own)[number] | undefined) =>
     x ? { label: x.title, href: localePath(locale, `/blog/${x.slug}`) } : null;
   const cover = image(media, a.coverId);
+  const other: Locale = locale === "bn" ? "en" : "bn";
+  const otherRow = await orNull(sdk.public.articles.bySlug(slug, other));
+  const translated: Locale[] = [
+    ...(a.fallback ? [] : [locale]),
+    ...(otherRow && !otherRow.fallback ? [other] : []),
+  ];
   const url = `${defaults.url.replace(/\/$/, "")}${localePath(locale, `/blog/${slug}`)}`;
   return ArticlePageVM.parse({
     ...shell,
-    seo: await seo(locale, (s) =>
-      s
-        .path(`/blog/${slug}`)
-        .title(a.title)
-        .description(a.excerpt)
-        .image(cover?.src ?? null)
-        .noindex(a.fallback)
-        .article({
-          headline: a.title,
-          datePublished: a.publishedAt ?? new Date(0),
-          author: defaults.siteName,
-        }),
+    seo: await seo(
+      locale,
+      (s) =>
+        s
+          .path(`/blog/${slug}`)
+          .title(a.title)
+          .description(a.excerpt)
+          .image(cover?.src ?? null)
+          .noindex(a.fallback)
+          .article({
+            headline: a.title,
+            datePublished: a.publishedAt ?? new Date(0),
+            author: defaults.siteName,
+          }),
+      { translated, fallback: a.fallback },
     ),
     article: articleCardVM(a, locale),
     bodyMd: a.bodyMd,
@@ -280,7 +293,7 @@ export async function getSearchPage(locale: Locale, query: string): Promise<Sear
   ]);
   return SearchPageVM.parse({
     ...shell,
-    seo: await seo(locale, (s) => s.path("/search").title("Search").noindex()),
+    seo: await seo(locale, (s) => s.path("/search").title(labels(locale).search).noindex()),
     query: q,
     hits: hits.map((h) => searchHitVM(h, locale)),
     popular: [

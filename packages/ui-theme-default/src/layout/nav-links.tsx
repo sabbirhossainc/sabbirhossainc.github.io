@@ -1,6 +1,6 @@
 "use client";
 
-import type { NavVM } from "@portfolio/contracts";
+import type { Locale, NavVM } from "@portfolio/contracts";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,24 +11,31 @@ import {
   DropdownMenuTrigger,
 } from "@portfolio/ui/components/dropdown-menu";
 import { cn } from "@portfolio/ui/lib/utils";
+import { ui } from "../strings";
 
 type Item = NavVM["primary"][number];
 
 const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 
-function PreviewDot({ item }: { item: Item }) {
+function PreviewDot({ item, locale }: { item: Item; locale: Locale }) {
+  const t = ui(locale);
   return item.preview ? (
     <span
       className="ml-1 rounded-sm bg-highlight/30 px-1 text-[0.625rem] uppercase"
-      title="Preview: only you can see this"
+      title={t.previewTitle}
     >
-      preview
+      {t.preview}
     </span>
   ) : null;
 }
 
-export function NavLinks({ primary, more }: Pick<NavVM, "primary" | "more">) {
+export function NavLinks({
+  primary,
+  more,
+  locale,
+}: Pick<NavVM, "primary" | "more"> & { locale: Locale }) {
   const path = usePathname();
+  const t = ui(locale);
   const link = "rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-primary";
   return (
     <ul className="flex items-center gap-1">
@@ -40,7 +47,7 @@ export function NavLinks({ primary, more }: Pick<NavVM, "primary" | "more">) {
             className={cn(link, isActive(path, item.href) ? "text-primary" : "text-foreground")}
           >
             {item.label}
-            <PreviewDot item={item} />
+            <PreviewDot item={item} locale={locale} />
           </Link>
         </li>
       ))}
@@ -48,7 +55,7 @@ export function NavLinks({ primary, more }: Pick<NavVM, "primary" | "more">) {
         <li>
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(link, "inline-flex items-center gap-1")}>
-              More <ChevronDown aria-hidden className="size-3.5" />
+              {t.more} <ChevronDown aria-hidden className="size-3.5" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {more.map((item) => (
@@ -58,7 +65,7 @@ export function NavLinks({ primary, more }: Pick<NavVM, "primary" | "more">) {
                     aria-current={isActive(path, item.href) ? "page" : undefined}
                   >
                     {item.label}
-                    <PreviewDot item={item} />
+                    <PreviewDot item={item} locale={locale} />
                   </Link>
                 </DropdownMenuItem>
               ))}

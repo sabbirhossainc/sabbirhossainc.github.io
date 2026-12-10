@@ -11,8 +11,9 @@ export const HomePage: Story = () => {
     const C = defaultTheme.sections[b.key] as React.ComponentType<{
       vm: unknown;
       title: string | null;
+      locale: "en" | "bn";
     }>;
-    return <C key={b.key} vm={b.vm} title={b.title} />;
+    return <C key={b.key} vm={b.vm} title={b.title} locale="en" />;
   };
   return (
     <HomeLayout
@@ -21,6 +22,7 @@ export const HomePage: Story = () => {
         { id: "experience", label: "Experience" },
         { id: "projects", label: "Projects" },
       ]}
+      locale="en"
     >
       {blocks.filter((b) => b.key !== "hero").map(render)}
     </HomeLayout>
@@ -28,7 +30,9 @@ export const HomePage: Story = () => {
 };
 
 const Featured = defaultTheme.sections["featured-projects"];
-export const FeaturedProjects: Story = () => <Featured vm={projectCardFixtures} title={null} />;
+export const FeaturedProjects: Story = () => (
+  <Featured vm={projectCardFixtures} title={null} locale="en" />
+);
 
 const { VideosEn, LatestTalks, ExternalArticles } = {
   VideosEn: defaultTheme.sections["videos-en"],
@@ -38,8 +42,8 @@ const { VideosEn, LatestTalks, ExternalArticles } = {
 /** The home blocks that stay off at launch (sample content). */
 export const GrowthSections: Story = () => (
   <div className="mx-auto max-w-2xl px-4">
-    <VideosEn vm={f.videoFixtures} title={null} />
-    <ExternalArticles vm={f.articlesPageFixture.articles} title={null} />
-    <LatestTalks vm={f.talkFixtures} title={null} />
+    <VideosEn vm={f.videoFixtures} title={null} locale="en" />
+    <ExternalArticles vm={f.articlesPageFixture.articles} title={null} locale="en" />
+    <LatestTalks vm={f.talkFixtures} title={null} locale="en" />
   </div>
 );

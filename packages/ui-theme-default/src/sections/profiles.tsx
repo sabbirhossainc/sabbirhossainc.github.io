@@ -1,10 +1,12 @@
 import type { ProfilesVM } from "@portfolio/contracts";
+import type { Locale } from "@portfolio/contracts";
+import { ui } from "../strings";
 import { external } from "../primitives/external";
 import { SocialIcon } from "../primitives/social-icon";
 
-export function Profiles({ vm }: { vm: ProfilesVM; title: string | null }) {
+export function Profiles({ vm, locale }: { vm: ProfilesVM; title: string | null; locale: Locale }) {
   return (
-    <ul aria-label="Profiles" className="flex flex-wrap items-center gap-1">
+    <ul aria-label={ui(locale).profiles} className="flex flex-wrap items-center gap-1">
       {vm.links.map((l) => (
         <li key={l.href}>
           <a

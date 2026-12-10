@@ -1,3 +1,4 @@
+import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV !== "production";
@@ -74,4 +75,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// i18n/request.ts reads the locale from the [locale] root param (D45).
+export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);

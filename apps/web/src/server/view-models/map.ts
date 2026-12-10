@@ -32,6 +32,10 @@ import { formatDate, formatPeriod, labels, localePath } from "./labels";
 
 export type MediaIndex = ReadonlyMap<string, Media>;
 
+/** `lang` for a VM: only set when a Bangla page shows English text (the fallback). */
+const langOf = (x: { fallback: boolean; locale: Locale }): { lang?: Locale } =>
+  x.fallback ? { lang: x.locale } : {};
+
 export function image(media: MediaIndex, id: string | null): ImageVM | null {
   const m = id ? media.get(id) : undefined;
   return m ? { src: m.url, alt: m.alt, width: m.width, height: m.height } : null;
@@ -52,6 +56,7 @@ export function heroVM(
 ): HeroVM {
   const t = labels(locale);
   return {
+    ...langOf(p),
     name: p.name,
     headline: p.headline,
     company: current?.company ?? null,
@@ -71,6 +76,7 @@ export const currentRole = (rows: Localized<Experience>[]) =>
 
 export function experienceVM(e: Localized<Experience>, locale: Locale): ExperienceItemVM {
   return {
+    ...langOf(e),
     id: e.id,
     kind: e.kind,
     period: formatPeriod(e.start, e.end, locale),
@@ -87,6 +93,7 @@ export function experienceVM(e: Localized<Experience>, locale: Locale): Experien
 
 export function educationVM(e: Localized<Education>, locale: Locale): EducationVM {
   return {
+    ...langOf(e),
     id: e.id,
     kind: e.kind,
     title: e.title,
@@ -98,6 +105,7 @@ export function educationVM(e: Localized<Education>, locale: Locale): EducationV
 }
 
 export const skillGroupVM = (g: Localized<SkillGroup>): SkillGroupVM => ({
+  ...langOf(g),
   id: g.id,
   name: g.name,
   skills: g.skills.map((s) => s.name),
@@ -123,6 +131,7 @@ export function projectCardVM(
   locale: Locale,
 ): ProjectCardVM {
   return {
+    ...langOf(p),
     slug: p.slug,
     title: p.title,
     summary: p.summary,
@@ -143,6 +152,7 @@ export const hasCaseStudy = (p: Project) => p.featuredRank !== null || p.bodyMd.
 
 export function archiveRowVM(p: Localized<Project>, locale: Locale): ArchiveRowVM {
   return {
+    ...langOf(p),
     slug: p.slug,
     year: p.year,
     title: p.title,
@@ -159,6 +169,7 @@ export function articleCardVM(a: Localized<ArticleSummary>, locale: Locale): Art
   const date = a.publishedAt ?? new Date(0);
   const external = a.source === "external" && a.externalUrl;
   return {
+    ...langOf(a),
     slug: a.slug,
     title: a.title,
     excerpt: a.excerpt,

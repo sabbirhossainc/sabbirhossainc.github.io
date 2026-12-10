@@ -1,5 +1,8 @@
+import { Button } from "@portfolio/ui/components/button";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
+import { markSkimmedAction } from "@/server/admin/translation-actions";
+import { coverage, STATUS_LABEL, type TranslationStatus } from "@/server/admin/translation";
 import { sdk } from "@/server/container";
 import { requireOwner } from "@/server/guard";
 
@@ -19,6 +22,7 @@ export default async function Dashboard() {
     api.analytics.dashboard("own", week).catch(() => null),
     api.integrations.list(),
   ]);
+  const bn = await coverage();
   const expiring = tokens.filter((t) => t.expiringSoon);
   const stats = [
     { label: "New messages", value: unread, href: "/admin/inbox" },
@@ -74,6 +78,28 @@ export default async function Dashboard() {
           </Link>
         ))}
       </dl>
+      <section aria-labelledby="bn-cov" className="mb-8 rounded-lg border p-4">
+        <h2 id="bn-cov" className="mb-1 font-semibold">
+          Bangla coverage: {bn.percentDone}% done
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          {bn.total} translatable items. Done means you have skimmed it.
+        </p>
+        <ul className="mb-3 flex flex-wrap gap-2 text-sm">
+          {(Object.keys(STATUS_LABEL) as TranslationStatus[]).map((k) => (
+            <li key={k} className="rounded-full border px-3 py-0.5">
+              {STATUS_LABEL[k]}: <span className="tabular-nums">{bn.counts[k]}</span>
+            </li>
+          ))}
+        </ul>
+        {bn.skimmed ? null : (
+          <form action={markSkimmedAction}>
+            <Button type="submit" variant="outline" size="sm">
+              I have skimmed the Bangla
+            </Button>
+          </form>
+        )}
+      </section>
       <h2 className="mb-2 font-semibold">Recent changes</h2>
       {audit.items.length ? (
         <ul className="grid gap-1 text-sm">

@@ -1,6 +1,6 @@
 "use client";
 
-import type { NavVM, SearchHitVM } from "@portfolio/contracts";
+import type { Locale, NavVM, SearchHitVM } from "@portfolio/contracts";
 import type { ThemeActions } from "@portfolio/contracts/theme";
 import {
   Command,
@@ -15,6 +15,7 @@ import { cn } from "@portfolio/ui/lib/utils";
 import { FileText, FolderGit2, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { ui } from "../strings";
 
 /**
  * ⌘K: pages from the nav, plus search as you type through the search action.
@@ -25,13 +26,16 @@ export function CommandMenu({
   nav,
   search,
   searchHref,
+  locale,
   className,
 }: {
   nav: NavVM;
   search: ThemeActions["search"];
   searchHref: string;
+  locale: Locale;
   className?: string;
 }) {
+  const t = ui(locale);
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -81,7 +85,7 @@ export function CommandMenu({
           "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs text-muted-foreground hover:text-foreground",
           className,
         )}
-        aria-label="Search ⌘K"
+        aria-label={t.searchShortcut}
         aria-keyshortcuts="Control+K Meta+K"
       >
         <Search aria-hidden className="size-3.5" />
@@ -90,19 +94,15 @@ export function CommandMenu({
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
-        title="Search the site"
-        description="Find pages, projects and posts"
+        title={t.searchTitle}
+        description={t.searchDesc}
       >
         <Command shouldFilter={false}>
-          <CommandInput
-            placeholder="Search projects and posts…"
-            value={query}
-            onValueChange={setQuery}
-          />
+          <CommandInput placeholder={t.searchPlaceholder} value={query} onValueChange={setQuery} />
           <CommandList>
-            <CommandEmpty>{pending ? "Searching…" : "No results."}</CommandEmpty>
+            <CommandEmpty>{pending ? t.searching : t.noResults}</CommandEmpty>
             {shown.length > 0 ? (
-              <CommandGroup heading="Results">
+              <CommandGroup heading={t.results}>
                 {shown.map((h) => (
                   <CommandItem
                     key={h.href}
@@ -115,7 +115,7 @@ export function CommandMenu({
                 ))}
               </CommandGroup>
             ) : null}
-            <CommandGroup heading="Pages">
+            <CommandGroup heading={t.pages}>
               {pages.map((p) => (
                 <CommandItem key={p.key} value={`page ${p.label}`} onSelect={() => go(p.href)}>
                   {p.label}
@@ -127,7 +127,7 @@ export function CommandMenu({
                   onSelect={() => go(`${searchHref}?q=${encodeURIComponent(query.trim())}`)}
                 >
                   <Search aria-hidden />
-                  Search all for “{query.trim()}”
+                  {t.searchAllFor(query.trim())}
                 </CommandItem>
               ) : null}
             </CommandGroup>

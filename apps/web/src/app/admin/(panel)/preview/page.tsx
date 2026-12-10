@@ -17,7 +17,7 @@ export default async function Preview(props: PageProps<"/admin/preview">) {
   return (
     <div className="rounded-lg border">
       <p className="border-b p-2 text-xs text-muted-foreground">Previewing theme “{theme.id}”</p>
-      <Layout site={site} nav={nav} actions={{ search: searchSite }}>
+      <Layout site={site} nav={nav} actions={{ search: searchSite.bind(null, "en") }}>
         <PageRenderer vm={vm} theme={theme} />
       </Layout>
     </div>

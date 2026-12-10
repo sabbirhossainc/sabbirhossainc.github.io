@@ -3,6 +3,7 @@ import type { ThemeActions } from "@portfolio/contracts/theme";
 import { PageFrame } from "../primitives/page";
 import { Section } from "../primitives/section";
 import { Profiles } from "../sections/profiles";
+import { ui } from "../strings";
 import { ContactForm } from "./contact-form";
 
 export function ContactPage({
@@ -12,12 +13,13 @@ export function ContactPage({
   vm: ContactPageVM;
   action: ThemeActions["contact"];
 }) {
+  const t = ui(vm.site.locale);
   return (
-    <PageFrame title="Contact" lede={vm.intro}>
-      <ContactForm action={action} siteKey={vm.turnstileSiteKey} />
+    <PageFrame title={t.contact} lede={vm.intro}>
+      <ContactForm action={action} siteKey={vm.turnstileSiteKey} locale={vm.site.locale} />
       {vm.links.length > 0 ? (
-        <Section id="elsewhere" title="Or find me on">
-          <Profiles vm={{ links: vm.links }} title={null} />
+        <Section id="elsewhere" title={t.findMeOn}>
+          <Profiles vm={{ links: vm.links }} title={null} locale={vm.site.locale} />
         </Section>
       ) : null}
     </PageFrame>

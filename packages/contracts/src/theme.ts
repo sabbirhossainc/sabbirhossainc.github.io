@@ -19,6 +19,7 @@ import type {
   CONTRACTS_MAJOR,
   ContactPageVM,
   ContactResult,
+  Locale,
   NavVM,
   NotFoundVM,
   ProjectPageVM,
@@ -41,10 +42,22 @@ export interface ThemeActions {
   contact: (prev: ContactResult | null, form: FormData) => Promise<ContactResult>;
 }
 
+/**
+ * Places the app fills with its own components, so a theme never imports the
+ * app (1.3.0). A theme renders what it is given and may ignore a slot.
+ */
+export interface LayoutSlots {
+  /** The language switcher, at the end of the header. */
+  headerEnd?: ReactNode;
+  /** A thin notice above the header, such as the "also in Bangla" hint. */
+  banner?: ReactNode;
+}
+
 export interface LayoutProps {
   nav: NavVM;
   site: SiteSettingsVM;
   actions: Pick<ThemeActions, "search">;
+  slots?: LayoutSlots;
   children: ReactNode;
 }
 
@@ -53,12 +66,15 @@ export interface HomeLayoutProps {
   lead: ReactNode;
   /** In-page links for the left column, from the sections actually rendered. */
   toc: { id: string; label: string }[];
+  locale: Locale;
   children: ReactNode;
 }
 
 export type SectionComponent<K extends SectionKey> = ComponentType<{
   vm: SectionVMs[K];
   title: string | null;
+  /** The page's language, for the interface text a section adds around its VM. */
+  locale: Locale;
 }>;
 
 export interface ThemePages {

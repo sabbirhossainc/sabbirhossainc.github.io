@@ -11,11 +11,14 @@
  * 1.2.0 (Phase 6, additive): growth VMs (videos, talks, courses and lessons,
  * awards, press, community), their pages, the coming-soon page, and four home
  * sections: English videos, Bangla videos, external articles, latest talks.
+ *
+ * 1.3.0 (Phase 12, additive): optional `lang` on item VMs whose text can be an
+ * English fallback inside /bn; LayoutProps.slots (language switcher, banner).
  */
 import { z } from "zod";
 
 export const CONTRACTS_MAJOR = 1 as const;
-export const CONTRACTS_VERSION = "1.2.0";
+export const CONTRACTS_VERSION = "1.3.0";
 
 export const Locale = z.enum(["en", "bn"]);
 export type Locale = z.infer<typeof Locale>;
@@ -96,6 +99,8 @@ export const SeoVM = z.object({
 export type SeoVM = z.infer<typeof SeoVM>;
 
 export const HeroVM = z.object({
+  /** Set when the text is an English fallback inside /bn, so it is marked lang="en". */
+  lang: Locale.optional(),
   name: z.string(),
   headline: z.string(),
   company: z.string().nullable(),
@@ -119,6 +124,8 @@ export const AboutVM = z.object({ bodyMd: z.string() });
 export type AboutVM = z.infer<typeof AboutVM>;
 
 export const ExperienceItemVM = z.object({
+  /** Set when the text is an English fallback inside /bn, so it is marked lang="en". */
+  lang: Locale.optional(),
   id: z.string(),
   kind: z.enum(["job", "internship", "freelance", "career_gap"]),
   /** Formatted for the page's locale, e.g. "Jan 2026 – Present". */
@@ -135,6 +142,8 @@ export const ExperienceItemVM = z.object({
 export type ExperienceItemVM = z.infer<typeof ExperienceItemVM>;
 
 export const EducationVM = z.object({
+  /** Set when the text is an English fallback inside /bn, so it is marked lang="en". */
+  lang: Locale.optional(),
   id: z.string(),
   kind: z.enum(["degree", "certification"]),
   title: z.string(),
@@ -147,6 +156,8 @@ export const EducationVM = z.object({
 export type EducationVM = z.infer<typeof EducationVM>;
 
 export const SkillGroupVM = z.object({
+  /** Set when the text is an English fallback inside /bn, so it is marked lang="en". */
+  lang: Locale.optional(),
   id: z.string(),
   name: z.string(),
   skills: z.array(z.string()),
@@ -154,6 +165,8 @@ export const SkillGroupVM = z.object({
 export type SkillGroupVM = z.infer<typeof SkillGroupVM>;
 
 export const ProjectCardVM = z.object({
+  /** Set when the text is an English fallback inside /bn, so it is marked lang="en". */
+  lang: Locale.optional(),
   slug: z.string(),
   title: z.string(),
   summary: z.string(),
@@ -177,6 +190,8 @@ export const ProjectCardVM = z.object({
 export type ProjectCardVM = z.infer<typeof ProjectCardVM>;
 
 export const ArticleCardVM = z.object({
+  /** Set when the text is an English fallback inside /bn, so it is marked lang="en". */
+  lang: Locale.optional(),
   slug: z.string(),
   title: z.string(),
   excerpt: z.string(),
@@ -339,6 +354,8 @@ export type AboutPageVM = z.infer<typeof AboutPageVM>;
 
 /** A row of the /projects archive. Projects without a case study link to their demo. */
 export const ArchiveRowVM = z.object({
+  /** Set when the text is an English fallback inside /bn, so it is marked lang="en". */
+  lang: Locale.optional(),
   slug: z.string(),
   year: z.number().int().nullable(),
   title: z.string(),

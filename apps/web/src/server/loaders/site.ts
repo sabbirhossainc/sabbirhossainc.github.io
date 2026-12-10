@@ -18,9 +18,30 @@ export async function seoDefaults(): Promise<SeoDefaults> {
   return (await sdk.public.settings.get("seo.defaults")) ?? FALLBACK_SEO;
 }
 
-export async function seo(locale: Locale, build: (b: SeoBuilder) => SeoBuilder): Promise<SeoVM> {
-  return build(new SeoBuilder(await seoDefaults()).locale(locale)).build();
+/** Locales whose site is live: English, plus Bangla once locale.bn is live. */
+export async function liveLocales(): Promise<Locale[]> {
+  return (await getFlags())["locale.bn"] === "live" ? ["en", "bn"] : ["en"];
 }
+
+/**
+ * Builds a page's SeoVM. hreflang lists only locales that are live and, when
+ * given, really have this page (`translated`); an English fallback inside /bn
+ * and the whole preview state are noindex (D42, D46).
+ */
+export async function seo(
+  locale: Locale,
+  build: (b: SeoBuilder) => SeoBuilder,
+  opts: { translated?: Locale[]; fallback?: boolean } = {},
+): Promise<SeoVM> {
+  const live = await liveLocales();
+  const translated = (opts.translated ?? live).filter((l) => live.includes(l) || l === locale);
+  const b = build(new SeoBuilder(await seoDefaults()).locale(locale, translated));
+  if (locale !== "en" && (!live.includes(locale) || opts.fallback)) b.noindex();
+  return b.build();
+}
+
+/** English always; Bangla when its text exists (a real row, not the English fallback). */
+export const withBangla = (hasBangla: boolean): Locale[] => (hasBangla ? ["en", "bn"] : ["en"]);
 
 export async function mediaIndex(ids: (string | null | undefined)[]): Promise<MediaIndex> {
   const want = ids.filter((i): i is string => !!i);
