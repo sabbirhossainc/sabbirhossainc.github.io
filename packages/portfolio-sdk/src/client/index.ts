@@ -3,12 +3,15 @@ import type { Locale } from "../domain/locale";
 import type { Owner } from "../domain/owner";
 import type {
   AnalyticsProvider,
+  AnalyticsStore,
   AuditLog,
   CacheInvalidator,
   Clock,
+  DeployProviderFactory,
   EmailProvider,
   EventSink,
   Hasher,
+  ImageFetcher,
   Otp,
   PdfText,
   RateLimiter,
@@ -25,6 +28,7 @@ import type {
   FlagRepository,
   GrowthReader,
   InboxRepository,
+  IntegrationTokenRepository,
   ListOrdering,
   MediaRepository,
   MfaRepository,
@@ -41,6 +45,7 @@ import { CollectionService } from "../services/collection";
 import { FlagService } from "../services/flag";
 import { GrowthService } from "../services/growth";
 import { InboxService } from "../services/inbox";
+import { DeployService, IntegrationService } from "../services/integration";
 import { MediaService } from "../services/media";
 import { MfaService } from "../services/mfa";
 import { ProfileService } from "../services/profile";
@@ -68,6 +73,7 @@ export interface PortfolioDeps {
     growth: GrowthReader;
     collections: CollectionRepository;
     auditLog: AuditReader;
+    integrationTokens: IntegrationTokenRepository;
   };
   cache: CacheInvalidator;
   audit: AuditLog;
@@ -81,7 +87,10 @@ export interface PortfolioDeps {
   webauthn: WebAuthn;
   events: EventSink;
   analytics: AnalyticsProvider[];
+  analyticsStore: AnalyticsStore;
+  deployProviders: DeployProviderFactory;
   repoProvider: RepoProvider;
+  imageFetcher: ImageFetcher;
   pdf: PdfText;
   newId: () => string;
   randomCode: () => string;
@@ -102,10 +111,18 @@ export function createServices(deps: PortfolioDeps) {
     storage: deps.storage,
     newId: deps.newId,
   });
+  const integrations = new IntegrationService({
+    ...shared,
+    tokens: r.integrationTokens,
+    box: deps.box,
+    deploy: deps.deployProviders,
+  });
   return {
     profile,
     projects,
     articles,
+    integrations,
+    deploy: new DeployService({ ...shared, integrations, reader: r.projects, writer: r.projects }),
     flags: new FlagService({ ...shared, flags: r.flags }),
     sections: new SectionService({ ...shared, sections: r.sections, ordering: r.ordering }),
     settings,
@@ -126,6 +143,7 @@ export function createServices(deps: PortfolioDeps) {
     analytics: new AnalyticsService({
       clock: deps.clock,
       sink: deps.events,
+      store: deps.analyticsStore,
       hasher: deps.hasher,
       secret: deps.analyticsSecret,
       providers: deps.analytics,
@@ -135,6 +153,8 @@ export function createServices(deps: PortfolioDeps) {
       repos: deps.repoProvider,
       reader: r.projects,
       writer: r.projects,
+      images: deps.imageFetcher,
+      media,
     }),
     mfa: new MfaService({
       clock: deps.clock,
@@ -235,10 +255,12 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
         remove: (id: string) => x.projects.remove(owner, id),
       },
       imports: {
-        listRepos: (token: string, page?: number) => x.imports.listRepos(owner, token, page),
-        preview: (token: string, fullName: string) => x.imports.preview(owner, token, fullName),
-        sync: (token: string, id: string) => x.imports.sync(owner, token, id),
-        syncAll: (token: string) => x.imports.syncAll(owner, token),
+        listRepos: (token: string | null, page?: number) => x.imports.listRepos(owner, token, page),
+        preview: (token: string | null, fullName: string) =>
+          x.imports.preview(owner, token, fullName),
+        importImage: (url: string, alt: string) => x.imports.importImage(owner, url, alt),
+        sync: (token: string | null, id: string) => x.imports.sync(owner, token, id),
+        syncAll: (token: string | null) => x.imports.syncAll(owner, token),
       },
       articles: {
         list: (l: "en" | "bn") => x.articles.listAll(l),
@@ -297,10 +319,22 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
           x.auditWriter.record({ actorId: owner.id, action, entity, entityId }),
       },
       analytics: {
+        sources: () => x.analytics.sources(),
         dashboard: (
           source: "own" | "umami",
           r: Parameters<Services["analytics"]["dashboard"]>[2],
         ) => x.analytics.dashboard(owner, source, r),
+        activity: (r: Parameters<Services["analytics"]["activity"]>[1]) =>
+          x.analytics.activity(owner, r),
+      },
+      integrations: {
+        list: () => x.integrations.list(),
+        add: (raw: unknown) => x.integrations.add(owner, raw),
+        remove: (provider: "vercel" | "netlify") => x.integrations.remove(owner, provider),
+      },
+      deploy: {
+        refresh: (projectId: string) => x.deploy.refresh(owner, projectId),
+        refreshAll: () => x.deploy.refreshAll(owner),
       },
     };
   };
@@ -311,7 +345,9 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
     /** Signed cron routes only. */
     system: {
       publishDue: () => s().articles.publishDue(),
-      syncAll: (token: string) => s().imports.syncAll(null, token),
+      syncAll: (token: string | null) => s().imports.syncAll(null, token),
+      refreshDeploys: () => s().deploy.refreshAll(null),
+      analyticsMaintenance: () => s().analytics.maintenance(),
     },
     /** For requireOwner() and the MFA screens; not for pages. */
     internal: { mfa: () => s().mfa },

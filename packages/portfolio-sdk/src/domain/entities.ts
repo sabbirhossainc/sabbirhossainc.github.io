@@ -110,6 +110,9 @@ export interface Project extends Listable {
   syncEnabled: boolean;
   deployProvider: DeployProviderId;
   deployUrl: string | null;
+  deployProjectId: string | null;
+  deployState: string | null;
+  lastDeployedAt: Date | null;
   title: string;
   summary: string;
   bodyMd: string;

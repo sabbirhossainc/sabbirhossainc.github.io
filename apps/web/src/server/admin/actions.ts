@@ -14,7 +14,7 @@ import {
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "../auth";
-import { sdk } from "../container";
+import { githubToken, sdk } from "../container";
 import { requireFreshOwner, requireOwner } from "../guard";
 import { renderMarkdown } from "../markdown";
 import { ENTITIES, entityApi, isEntityKey } from "./entities";
@@ -218,4 +218,97 @@ export async function previewMarkdown(md: string): Promise<ActionResult<{ html: 
 export async function signOut(): Promise<void> {
   await auth.api.signOut({ headers: await headers() });
   redirect("/admin/sign-in");
+}
+
+// ---- GitHub import, sync and deploy status (Phase 9) ----
+
+/** Sync results as one line for the toast. */
+const summarise = (r: string[] | "not-modified") =>
+  r === "not-modified" ? "Already up to date" : r.length ? `Updated ${r.join(", ")}` : "Synced";
+
+/**
+ * Creates the project from the review form, then syncs once so stars, topics,
+ * languages and the README etag are filled, and checks its deploy. The sync
+ * and deploy steps are best effort: a failure there never loses the project.
+ */
+export async function importProject(
+  values: Record<string, unknown>,
+): Promise<ActionResult<{ id: string }>> {
+  const api = await admin();
+  return toResult(async () => {
+    const id = await api.projects.create({ ...values, locale: "en", origin: "github" });
+    try {
+      await api.imports.sync(await githubToken(), id);
+      await api.deploy.refresh(id);
+    } catch (err) {
+      log(err);
+    }
+    return { id };
+  }, log);
+}
+
+export async function importCoverImage(
+  url: string,
+  alt: string,
+): Promise<ActionResult<{ mediaId: string }>> {
+  const api = await admin();
+  return toResult(async () => ({ mediaId: await api.imports.importImage(url, alt) }), log);
+}
+
+export async function syncProject(id: string): Promise<ActionResult<string>> {
+  const api = await admin();
+  return toResult(async () => {
+    const r = await api.imports.sync(await githubToken(), id);
+    await api.deploy.refresh(id).catch(log);
+    return summarise(r);
+  }, log);
+}
+
+export async function syncAllProjects(): Promise<ActionResult<string>> {
+  const api = await admin();
+  return toResult(async () => {
+    const out = await api.imports.syncAll(await githubToken());
+    await api.deploy.refreshAll().catch(log);
+    const n = Object.values(out);
+    const failed = n.filter((x) => x === "error").length;
+    return `${n.length} projects checked${failed ? `, ${failed} failed` : ""}`;
+  }, log);
+}
+
+export async function refreshDeploy(id: string): Promise<ActionResult<string>> {
+  const api = await admin();
+  return toResult(async () => {
+    const state = await api.deploy.refresh(id);
+    return state ?? "No deploy found. Add the token under Integrations first.";
+  }, log);
+}
+
+/** Pasting or removing a Vercel or Netlify token asks for a fresh second factor (D32). */
+export async function saveIntegrationToken(
+  raw: Record<string, unknown>,
+): Promise<ActionResult<null>> {
+  const api = await freshAdmin();
+  return toResult(async () => {
+    await api.integrations.add(raw);
+    return null;
+  }, log);
+}
+
+export async function removeIntegrationToken(provider: string): Promise<ActionResult<null>> {
+  const api = await freshAdmin();
+  return toResult(async () => {
+    if (provider !== "vercel" && provider !== "netlify")
+      throw new DomainError("VALIDATION", "Unknown provider");
+    await api.integrations.remove(provider);
+    return null;
+  }, log);
+}
+
+/** Hands a field back to the GitHub sync (D41). */
+export async function unlockProjectField(id: string, field: string): Promise<ActionResult<null>> {
+  const api = await admin();
+  return toResult(async () => {
+    await api.projects.unlockField(id, field);
+    return null;
+  }, log);
 }

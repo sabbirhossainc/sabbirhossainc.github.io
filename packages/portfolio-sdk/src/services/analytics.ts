@@ -1,11 +1,13 @@
 import { DomainError } from "../domain/errors";
 import type { Owner } from "../domain/owner";
-import type { AnalyticsProvider, EventSink, Hasher, Range } from "../ports/infra";
+import type { AnalyticsProvider, AnalyticsStore, EventSink, Hasher, Range } from "../ports/infra";
 import { TrackEventInput } from "../schemas";
 import type { Shared } from "./shared";
 
 const BOT =
   /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|uptime|curl|wget|python-requests|axios|node-fetch/i;
+
+export const RETAIN_DAYS = 90;
 
 export interface RequestContext {
   ip: string;
@@ -36,6 +38,7 @@ export class AnalyticsService {
   constructor(
     private d: Pick<Shared, "clock"> & {
       sink: EventSink;
+      store: AnalyticsStore;
       hasher: Hasher;
       secret: string;
       providers: AnalyticsProvider[];
@@ -86,15 +89,42 @@ export class AnalyticsService {
     return p;
   }
 
+  /** Which sources have an adapter, so the dashboard can show only working switches. */
+  sources(): ("own" | "umami")[] {
+    return this.d.providers.map((p) => p.id);
+  }
+
   async dashboard(_owner: Owner, source: "own" | "umami", r: Range) {
     const p = this.provider(source);
-    const [summary, series, pages, referrers, active] = await Promise.all([
+    const [summary, series, pages, referrers, countries, devices, active] = await Promise.all([
       p.summary(r),
       p.series(r, "day"),
       p.top(r, "path", 10),
       p.top(r, "referrer", 10),
+      p.top(r, "country", 8),
+      p.top(r, "device", 5),
       p.activeNow(),
     ]);
-    return { source, summary, series, pages, referrers, active };
+    return { source, summary, series, pages, referrers, countries, devices, active };
+  }
+
+  /** Reads, résumé downloads, contact sends: only our own events know these. */
+  activity(_owner: Owner, r: Range) {
+    return this.d.store.activity(r);
+  }
+
+  /**
+   * Nightly job: rolls up the last two UTC days (so a late event still lands),
+   * then drops raw events older than 90 days (D50). Safe to run twice.
+   */
+  async maintenance(): Promise<{ days: string[]; rows: number; pruned: number }> {
+    const now = this.d.clock.now();
+    const days = [1, 2].map((n) =>
+      new Date(now.getTime() - n * 86_400_000).toISOString().slice(0, 10),
+    );
+    let rows = 0;
+    for (const day of days) rows += await this.d.store.rollup(day);
+    const pruned = await this.d.store.prune(new Date(now.getTime() - RETAIN_DAYS * 86_400_000));
+    return { days, rows, pruned };
   }
 }

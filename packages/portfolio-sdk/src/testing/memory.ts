@@ -37,13 +37,16 @@ import {
 } from "../domain/locale";
 import type {
   AuditEntry,
+  AnalyticsStore,
   AuditLog,
   CacheInvalidator,
   Clock,
+  DeployProviderFactory,
   EmailMessage,
   EmailProvider,
   EventSink,
   Hasher,
+  ImageFetcher,
   Otp,
   WebAuthn,
   PasskeyCredential,
@@ -52,6 +55,7 @@ import type {
   StorageProvider,
   TrackedEvent,
   PdfText,
+  Range,
 } from "../ports/infra";
 import type {
   ArticleReader,
@@ -60,6 +64,8 @@ import type {
   FlagRepository,
   GrowthReader,
   InboxRepository,
+  IntegrationTokenRepository,
+  IntegrationTokenRow,
   ListOrdering,
   MediaRepository,
   MfaRepository,
@@ -81,6 +87,7 @@ import {
   type CollectionRow,
 } from "../domain/collections";
 import type { AuditReader, AuditRecord, CollectionRepository } from "../ports/repositories";
+import { DomainError } from "../domain/errors";
 import type { Fixture } from "./fixture";
 
 type Tr<T> = T & { locale: Locale; visible: boolean };
@@ -1097,3 +1104,83 @@ export class MemoryEventSink implements EventSink {
     this.events.push(e);
   }
 }
+
+export class MemoryIntegrationTokenRepo implements IntegrationTokenRepository {
+  rows: IntegrationTokenRow[] = [];
+  constructor(private clock: Clock) {}
+  async list() {
+    return this.rows.map((r) => ({ ...r }));
+  }
+  async byProvider(provider: "vercel" | "netlify") {
+    const r = this.rows.find((x) => x.provider === provider);
+    return r ? { ...r } : null;
+  }
+  async save(row: Omit<IntegrationTokenRow, "createdAt" | "lastUsedAt">) {
+    this.rows = this.rows.filter((x) => x.provider !== row.provider);
+    this.rows.push({ ...row, createdAt: this.clock.now(), lastUsedAt: null });
+  }
+  async touch(id: string, at: Date) {
+    const r = this.rows.find((x) => x.id === id);
+    if (r) r.lastUsedAt = at;
+  }
+  async remove(id: string) {
+    this.rows = this.rows.filter((x) => x.id !== id);
+  }
+}
+
+/** Counts events per day and path, like the Drizzle store does with SQL. */
+export class MemoryAnalyticsStore implements AnalyticsStore {
+  daily = new Map<string, { views: number; visitors: number; reads: number }>();
+  constructor(private sink: MemoryEventSink) {}
+  async rollup(day: string) {
+    for (const k of [...this.daily.keys()]) if (k.startsWith(`${day}|`)) this.daily.delete(k);
+    const byPath = new Map<string, TrackedEvent[]>();
+    for (const e of this.sink.events) {
+      if (e.at.toISOString().slice(0, 10) !== day) continue;
+      byPath.set(e.path, [...(byPath.get(e.path) ?? []), e]);
+    }
+    for (const [path, list] of byPath)
+      this.daily.set(`${day}|${path}`, {
+        views: list.filter((e) => e.type === "pageview").length,
+        visitors: new Set(list.map((e) => e.visitorHash)).size,
+        reads: list.filter((e) => e.type === "read").length,
+      });
+    return byPath.size;
+  }
+  async prune(before: Date) {
+    const n = this.sink.events.length;
+    this.sink.events = this.sink.events.filter((e) => e.at >= before);
+    return n - this.sink.events.length;
+  }
+  async activity(r: Range) {
+    const out = { pageview: 0, read: 0, contact_submit: 0, resume_download: 0, outbound: 0 };
+    for (const e of this.sink.events) if (e.at >= r.from && e.at <= r.to) out[e.type]++;
+    return out;
+  }
+}
+
+/** A deploy provider that answers from a table, for service tests. */
+export function fakeDeployProviders(opts: { valid?: string } = {}): DeployProviderFactory {
+  return (id, token) => ({
+    id,
+    async check() {
+      if (opts.valid && token !== opts.valid) throw new DomainError("VALIDATION", "Token refused");
+    },
+    async findByRepo(fullName) {
+      return fullName ? { provider: id, projectId: `${id}-site` } : null;
+    },
+    async latest() {
+      return {
+        url: `https://${id}.example.com`,
+        state: "ready",
+        deployedAt: new Date("2026-12-01"),
+      };
+    },
+  });
+}
+export const fakeImages: ImageFetcher = {
+  fetch: async (url) =>
+    url.startsWith("https://raw.githubusercontent.com/")
+      ? { body: new Uint8Array([1, 2, 3]), mime: "image/png" }
+      : null,
+};

@@ -2,14 +2,20 @@ import "server-only";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { createDb, type Db, schema } from "@portfolio/db";
 import {
+  DrizzleAnalyticsStore,
   DrizzleAuditLog,
   DrizzleEventSink,
+  DrizzleOwnAnalytics,
   DrizzleRateLimiter,
   drizzleRepos,
+  githubAccessTokenEnc,
 } from "@portfolio/db/repositories";
 import {
   AesGcmSecretBox,
   ConsoleEmail,
+  deployProviders,
+  GitHubImageFetcher,
+  GitHubRepoProvider,
   LocalFsStorage,
   nodeHasher,
   randomBackupCode,
@@ -17,12 +23,13 @@ import {
   ResendEmail,
   SimpleWebAuthn,
   TurnstileCheck,
-  unconfiguredRepos,
+  UmamiAnalytics,
   unconfiguredStorage,
   unpdfText,
   VercelBlobStorage,
 } from "@portfolio/integrations";
 import { createPortfolioClient, systemClock, type PortfolioDeps } from "@portfolio/portfolio-sdk";
+import { symmetricDecrypt } from "better-auth/crypto";
 import { ulid } from "ulid";
 import { NextCacheInvalidator } from "./cache";
 import { env } from "./env";
@@ -50,13 +57,31 @@ export function createContainer(): PortfolioDeps {
     webauthn: new SimpleWebAuthn(env.BETTER_AUTH_URL),
     pdf: unpdfText,
     events: new DrizzleEventSink(db),
-    analytics: [],
-    repoProvider: unconfiguredRepos,
+    analytics: analyticsSources(db),
+    analyticsStore: new DrizzleAnalyticsStore(db),
+    deployProviders: deployProviders(),
+    repoProvider: new GitHubRepoProvider(env.GITHUB_OWNER_LOGIN),
+    imageFetcher: new GitHubImageFetcher(),
     newId: ulid,
     randomCode: randomBackupCode,
     ownerEmail: env.OWNER_EMAIL,
     analyticsSecret: env.ANALYTICS_SECRET,
   };
+}
+
+/** Own events always; Umami only once its website id and API user are configured. */
+function analyticsSources(db: Db) {
+  const own = new DrizzleOwnAnalytics(db);
+  if (!env.UMAMI_WEBSITE_ID || !env.UMAMI_API_USERNAME || !env.UMAMI_API_PASSWORD) return [own];
+  return [
+    own,
+    new UmamiAnalytics({
+      baseUrl: env.UMAMI_URL,
+      websiteId: env.UMAMI_WEBSITE_ID,
+      username: env.UMAMI_API_USERNAME,
+      password: env.UMAMI_API_PASSWORD,
+    }),
+  ];
 }
 
 /** One database client per server instance, shared by the SDK and Better Auth. */
@@ -93,3 +118,19 @@ export const sdk = createPortfolioClient(createContainer);
 
 /** Server-side Turnstile check for the contact form. */
 export const humanCheck = new TurnstileCheck(env.TURNSTILE_SECRET_KEY);
+
+/**
+ * The owner's GitHub OAuth token, for the import and the daily sync. Read from
+ * Better Auth's account row (stored encrypted, D39) and decrypted here, so
+ * cron jobs work without a browser session. Null when the owner hasn't signed
+ * in yet; the GitHub adapter then falls back to the public API.
+ */
+export async function githubToken(): Promise<string | null> {
+  const sealed = await githubAccessTokenEnc(getDb(), env.OWNER_GITHUB_ID);
+  if (!sealed) return null;
+  try {
+    return await symmetricDecrypt({ key: env.BETTER_AUTH_SECRET, data: sealed });
+  } catch {
+    return null;
+  }
+}

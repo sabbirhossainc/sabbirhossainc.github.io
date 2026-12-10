@@ -4,6 +4,7 @@ export * from "./collection";
 export * from "./flag";
 export * from "./growth";
 export * from "./inbox";
+export * from "./integration";
 export * from "./media";
 export * from "./mfa";
 export * from "./profile";

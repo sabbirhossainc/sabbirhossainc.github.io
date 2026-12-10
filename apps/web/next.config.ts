@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const dev = process.env.NODE_ENV !== "production";
 const TURNSTILE = "https://challenges.cloudflare.com";
+// Umami (D52). Vercel Web Analytics and Speed Insights load their script from
+// va.vercel-scripts.com and post back to this origin.
+const UMAMI = process.env.UMAMI_URL ?? "https://stats.sabbirhossain.dev";
+const VERCEL_SCRIPTS = "https://va.vercel-scripts.com";
 
 /**
  * Baseline Content Security Policy. Turnstile needs its script and iframe
@@ -10,11 +14,11 @@ const TURNSTILE = "https://challenges.cloudflare.com";
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${TURNSTILE}${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE} ${UMAMI} ${VERCEL_SCRIPTS}${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
-  `connect-src 'self' ${TURNSTILE}${dev ? " ws:" : ""}`,
+  `connect-src 'self' ${TURNSTILE} ${UMAMI}${dev ? " ws:" : ""}`,
   `frame-src ${TURNSTILE}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",

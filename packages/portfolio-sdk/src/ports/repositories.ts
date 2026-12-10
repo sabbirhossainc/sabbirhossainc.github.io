@@ -251,3 +251,23 @@ export interface AuditRecord {
 export interface AuditReader {
   list(q: { limit: number; offset: number; entity?: string }): Promise<Page<AuditRecord>>;
 }
+
+/** A stored Vercel or Netlify token. The sealed token never leaves the service. */
+export interface IntegrationTokenRow {
+  id: string;
+  provider: "vercel" | "netlify";
+  tokenEnc: string;
+  last4: string;
+  scopeNote: string;
+  expiresAt: Date | null;
+  lastUsedAt: Date | null;
+  createdAt: Date;
+}
+export interface IntegrationTokenRepository {
+  list(): Promise<IntegrationTokenRow[]>;
+  byProvider(provider: "vercel" | "netlify"): Promise<IntegrationTokenRow | null>;
+  /** One token per provider: saving replaces the old one. */
+  save(row: Omit<IntegrationTokenRow, "createdAt" | "lastUsedAt">): Promise<void>;
+  touch(id: string, at: Date): Promise<void>;
+  remove(id: string): Promise<void>;
+}

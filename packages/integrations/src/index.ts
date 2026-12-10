@@ -1,4 +1,4 @@
-/** Adapters for external services. GitHub, Vercel, Netlify and Umami land in Phase 9. */
+/** Adapters for external services. */
 export * from "./crypto";
 export * from "./email";
 export * from "./turnstile";
@@ -7,3 +7,6 @@ export * from "./pdf";
 export * from "./storage";
 export * from "./otp";
 export * from "./webauthn";
+export * from "./deploy";
+export * from "./github";
+export * from "./umami";
