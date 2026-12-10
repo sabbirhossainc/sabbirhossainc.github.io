@@ -85,6 +85,9 @@ released, delete the `release-as` line**, or every later release PR will propose
 
 ### 5. Branch rulesets
 
+The first pull request into `v2` is the first run of every workflow; fix whatever it reports before
+applying the rulesets.
+
 ```sh
 gh auth login                                # as the repository owner
 .github/scripts/apply-rulesets.sh v2         # now, once CI has run once on a PR
