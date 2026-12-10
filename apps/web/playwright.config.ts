@@ -31,6 +31,8 @@ export default defineConfig({
       GITHUB_CLIENT_ID: "e2e-client-id",
       GITHUB_CLIENT_SECRET: "e2e-client-secret",
       OWNER_GITHUB_ID: E2E_OWNER_GITHUB_ID,
+      // Signed cron routes (Phase 9).
+      CRON_SECRET: "e2e-cron-secret",
       // Uploads go to apps/web/.uploads instead of Vercel Blob.
       E2E: "1",
     },

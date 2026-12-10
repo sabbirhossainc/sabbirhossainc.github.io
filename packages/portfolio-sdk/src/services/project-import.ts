@@ -1,8 +1,9 @@
 import { DomainError, notFound } from "../domain/errors";
 import type { Owner } from "../domain/owner";
-import type { RepoDetail, RepoProvider, RepoSummary } from "../ports/infra";
+import type { ImageFetcher, RepoDetail, RepoProvider, RepoSummary } from "../ports/infra";
 import type { ProjectReader, ProjectWriter } from "../ports/repositories";
 import type { ProjectInput } from "../schemas";
+import type { MediaService } from "./media";
 import { afterWrite, type Shared, Tags } from "./shared";
 
 export interface RepoListItem extends RepoSummary {
@@ -56,10 +57,16 @@ export function draftFromRepo(repo: RepoDetail): ProjectInput {
  */
 export class ProjectImportService {
   constructor(
-    private d: Shared & { repos: RepoProvider; reader: ProjectReader; writer: ProjectWriter },
+    private d: Shared & {
+      repos: RepoProvider;
+      reader: ProjectReader;
+      writer: ProjectWriter;
+      images: ImageFetcher;
+      media: MediaService;
+    },
   ) {}
 
-  async listRepos(_owner: Owner, token: string, page = 1): Promise<RepoListItem[]> {
+  async listRepos(_owner: Owner, token: string | null, page = 1): Promise<RepoListItem[]> {
     const repos = await this.d.repos.listRepos(token, page);
     return Promise.all(
       repos.map(async (r) => ({
@@ -69,16 +76,39 @@ export class ProjectImportService {
     );
   }
 
-  async preview(_owner: Owner, token: string, fullName: string): Promise<ProjectInput> {
+  /** The pre-filled form, plus candidate cover images the owner can pick from. */
+  async preview(
+    _owner: Owner,
+    token: string | null,
+    fullName: string,
+  ): Promise<{ draft: ProjectInput; images: string[]; stack: string[] }> {
     const res = await this.d.repos.getRepo(token, fullName);
     if (res === "not-modified") throw new DomainError("CONFLICT", "Unexpected cache answer");
-    return draftFromRepo(res.repo);
+    const { repo } = res;
+    return {
+      draft: draftFromRepo(repo),
+      images: repo.images,
+      stack: [...new Set([...Object.keys(repo.languages), ...repo.topics, ...repo.dependencies])],
+    };
+  }
+
+  /** Copies a chosen image into media storage; never hot-linked (D41). Returns the media id. */
+  async importImage(owner: Owner, url: string, alt: string): Promise<string> {
+    const img = await this.d.images.fetch(url);
+    if (!img) throw new DomainError("VALIDATION", "That image can't be imported");
+    const name = new URL(url).pathname.split("/").pop() || "cover";
+    const m = await this.d.media.upload(
+      owner,
+      { name, mime: img.mime, body: img.body, alt },
+      "github_import",
+    );
+    return m.id;
   }
 
   /** Syncs one project. Returns what changed, or "not-modified". */
   async sync(
     owner: Owner | null,
-    token: string,
+    token: string | null,
     projectId: string,
   ): Promise<string[] | "not-modified"> {
     const cur = await this.d.reader.findById(projectId, { locale: "en", includeHidden: true });
@@ -141,7 +171,7 @@ export class ProjectImportService {
 
   async syncAll(
     owner: Owner | null,
-    token: string,
+    token: string | null,
   ): Promise<Record<string, string[] | "not-modified" | "error">> {
     const all = await this.d.reader.list({ locale: "en", includeHidden: true });
     const out: Record<string, string[] | "not-modified" | "error"> = {};

@@ -99,6 +99,8 @@ export const ProjectInput = z
     featuredRank: z.number().int().min(1).max(5).nullable().default(null),
     status: z.enum(PUBLISH_STATUS).default("published"),
     deployProvider: z.enum(["vercel", "netlify", "none"]).default("none"),
+    /** Set by the GitHub import when a cover is copied to media; the form leaves it alone. */
+    coverId: z.string().min(1).nullable().optional(),
     visible: z.boolean().default(true),
   })
   .refine((v) => !(v.repoPrivate && v.sourceUrl), {
@@ -204,6 +206,15 @@ export const SearchInput = z.object({
   limit: z.number().int().min(1).max(50).default(10),
 });
 export type SearchInput = z.infer<typeof SearchInput>;
+
+export const IntegrationTokenInput = z.object({
+  provider: z.enum(["vercel", "netlify"]),
+  token: z.string().trim().min(8).max(500),
+  scopeNote: z.string().trim().max(200).default(""),
+  /** The expiry the owner chose at the provider, for the 14-day warning. */
+  expiresAt: z.coerce.date().nullable().default(null),
+});
+export type IntegrationTokenInput = z.infer<typeof IntegrationTokenInput>;
 
 export const TotpCode = z.string().regex(/^\d{6}$/, "Six digits");
 export const BackupCode = z.string().regex(/^[a-z0-9]{5}-[a-z0-9]{5}$/i, "Format xxxxx-xxxxx");

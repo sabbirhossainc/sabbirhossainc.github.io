@@ -7,20 +7,30 @@ export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const api = sdk.admin((await requireOwner()).owner);
-  const [unread, articles, projects, sections, flags, audit] = await Promise.all([
+  const to = new Date();
+  const week = { from: new Date(to.getTime() - 7 * 86_400_000), to, tz: "UTC" };
+  const [unread, articles, projects, sections, flags, audit, visits, tokens] = await Promise.all([
     api.inbox.unreadCount(),
     api.articles.list("en"),
     api.projects.list("en"),
     api.sections.list("/"),
     api.flags.list(),
     api.audit.list({ limit: 8 }),
+    api.analytics.dashboard("own", week).catch(() => null),
+    api.integrations.list(),
   ]);
+  const expiring = tokens.filter((t) => t.expiringSoon);
   const stats = [
     { label: "New messages", value: unread, href: "/admin/inbox" },
     {
       label: "Draft posts",
       value: articles.filter((a) => a.status !== "published").length,
       href: "/admin/articles",
+    },
+    {
+      label: "Visitors, 7 days",
+      value: visits?.summary.visitors ?? 0,
+      href: "/admin/analytics?days=7",
     },
     { label: "Projects", value: projects.length, href: "/admin/projects" },
     {
@@ -38,9 +48,25 @@ export default async function Dashboard() {
     <>
       <PageHeader
         title="Dashboard"
-        description="Visitor analytics join this page with the analytics phase."
+        description="Latest activity. Full numbers are under Analytics."
       />
-      <dl className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5">
+      {expiring.map((t) => (
+        <p
+          key={t.provider}
+          role="alert"
+          className="mb-4 rounded-md border border-destructive/50 p-3 text-sm text-destructive"
+        >
+          Your {t.provider === "vercel" ? "Vercel" : "Netlify"} token{" "}
+          {t.daysLeft! < 0
+            ? "has expired"
+            : `expires in ${t.daysLeft} day${t.daysLeft === 1 ? "" : "s"}`}
+          .{" "}
+          <Link href="/admin/integrations" className="underline underline-offset-4">
+            Replace it
+          </Link>
+        </p>
+      ))}
+      <dl className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-6">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="rounded-lg border p-4 hover:bg-muted">
             <dt className="text-xs text-muted-foreground">{s.label}</dt>

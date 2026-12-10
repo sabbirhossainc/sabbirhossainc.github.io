@@ -67,6 +67,7 @@ export const ENTITIES = {
     sortable: true,
     columns: ["title", "year", "featuredRank", "status", "origin"],
     overrides: {
+      coverId: { hidden: true },
       featuredRank: { label: "Featured rank (1–5)", help: "Empty = archive only" },
       repoPrivate: { label: "Private repo", help: "Shows “Private repo” and no GitHub link" },
       sourceRepo: { label: "GitHub repo", help: "owner/name; empty for a manual project" },
@@ -231,6 +232,8 @@ export const ADMIN_NAV: { group: string; items: { href: string; label: string }[
       { href: "/admin/inbox", label: "Inbox" },
       { href: "/admin/sections", label: "Sections" },
       { href: "/admin/flags", label: "Pages and flags" },
+      { href: "/admin/analytics", label: "Analytics" },
+      { href: "/admin/integrations", label: "Integrations" },
       { href: "/admin/settings", label: "Settings" },
       { href: "/admin/security", label: "Security" },
     ],

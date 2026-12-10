@@ -29,6 +29,10 @@ import {
   MemorySectionRepo,
   MemorySettingRepo,
   MemoryStorage,
+  MemoryAnalyticsStore,
+  MemoryIntegrationTokenRepo,
+  fakeDeployProviders,
+  fakeImages,
   MemoryStore,
   textPdf,
   RecordingCache,
@@ -53,6 +57,7 @@ export function memoryRepos(
     growth: new MemoryGrowthRepo(s),
     collections: new MemoryCollectionRepo(s),
     auditLog: new MemoryAuditReader(s),
+    integrationTokens: new MemoryIntegrationTokenRepo(systemClock),
   };
 }
 
@@ -70,9 +75,11 @@ export function memoryDeps(opts: { now?: Date; fixture?: Fixture } = {}) {
     limiter: new MemoryRateLimiter(clock),
     events: new MemoryEventSink(),
   };
+  const tokens = new MemoryIntegrationTokenRepo(clock);
+  const analyticsStore = new MemoryAnalyticsStore(doubles.events);
   let n = 0;
   const deps: PortfolioDeps = {
-    repos: memoryRepos(opts.fixture, store),
+    repos: { ...memoryRepos(opts.fixture, store), integrationTokens: tokens },
     ...doubles,
     hasher: fakeHasher,
     box: fakeBox,
@@ -80,6 +87,9 @@ export function memoryDeps(opts: { now?: Date; fixture?: Fixture } = {}) {
     webauthn: fakeWebAuthn,
     pdf: textPdf,
     analytics: [],
+    analyticsStore,
+    deployProviders: fakeDeployProviders(),
+    imageFetcher: fakeImages,
     repoProvider: {
       listRepos: async () => [],
       getRepo: async () => "not-modified",
@@ -89,5 +99,5 @@ export function memoryDeps(opts: { now?: Date; fixture?: Fixture } = {}) {
     ownerEmail: "owner@example.com",
     analyticsSecret: "test-secret",
   };
-  return { deps, ...doubles };
+  return { deps, tokens, analyticsStore, ...doubles };
 }

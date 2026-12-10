@@ -20,17 +20,7 @@ type Row = typeof s.project.$inferSelect;
 type Tr = typeof s.projectI18n.$inferSelect;
 
 export function toProjectBase(r: Row): ProjectBase {
-  const {
-    languagesJson,
-    topicsJson,
-    lockedFieldsJson,
-    createdAt: _c,
-    updatedAt: _u,
-    deployProjectId: _dp,
-    deployState: _ds,
-    lastDeployedAt: _ld,
-    ...rest
-  } = r;
+  const { languagesJson, topicsJson, lockedFieldsJson, createdAt: _c, updatedAt: _u, ...rest } = r;
   return { ...rest, languages: languagesJson, topics: topicsJson, lockedFields: lockedFieldsJson };
 }
 

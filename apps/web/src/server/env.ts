@@ -32,6 +32,15 @@ function read() {
     OWNER_GITHUB_ID: need("OWNER_GITHUB_ID", "0"),
     /** Vercel Blob. Without it, uploads go to apps/web/.uploads (never in production). */
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    /** GitHub login whose public repos the import lists when no token is available. */
+    GITHUB_OWNER_LOGIN: process.env.GITHUB_OWNER_LOGIN ?? "sabbirhossainc",
+    /** Bearer secret for /api/cron/*; GitHub Actions sends it. Empty = cron routes answer 404. */
+    CRON_SECRET: process.env.CRON_SECRET ?? "",
+    /** Umami (D52). All four set = the Umami source and its script switch on. */
+    UMAMI_URL: process.env.UMAMI_URL ?? "https://stats.sabbirhossain.dev",
+    UMAMI_WEBSITE_ID: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "",
+    UMAMI_API_USERNAME: process.env.UMAMI_API_USERNAME ?? "",
+    UMAMI_API_PASSWORD: process.env.UMAMI_API_PASSWORD ?? "",
     PRODUCTION: prod,
   };
 }

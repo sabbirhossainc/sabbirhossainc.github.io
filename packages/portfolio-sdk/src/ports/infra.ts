@@ -159,15 +159,25 @@ export interface RepoDetail extends RepoSummary {
   languages: Record<string, number>;
   readmeMd: string | null;
   dependencies: string[];
+  /** Candidate cover images: README images and GitHub's Open Graph card, absolute URLs. */
+  images: string[];
   createdAt: Date;
 }
 export interface RepoProvider {
-  listRepos(token: string, page: number): Promise<RepoSummary[]>;
+  listRepos(token: string | null, page: number): Promise<RepoSummary[]>;
   getRepo(
-    token: string,
+    token: string | null,
     fullName: string,
     etag?: string | null,
   ): Promise<{ repo: RepoDetail; etag: string | null } | "not-modified">;
+}
+
+/**
+ * Fetches an image for import. Only GitHub's own hosts are allowed (SSRF
+ * guard, threat model); size and type are limited. Null when refused.
+ */
+export interface ImageFetcher {
+  fetch(url: string): Promise<{ body: Uint8Array; mime: string } | null>;
 }
 
 export interface DeployTarget {
@@ -181,6 +191,21 @@ export interface DeployInfo {
 }
 export interface DeployProvider {
   readonly id: "vercel" | "netlify";
+  /** One read call that proves the token works; throws a DomainError when it doesn't. */
+  check(): Promise<void>;
   findByRepo(fullName: string): Promise<DeployTarget | null>;
+  /** Only ever GET requests (D40). */
   latest(target: DeployTarget): Promise<DeployInfo>;
+}
+/** Builds a provider around a token the owner pasted; wired in the composition root. */
+export type DeployProviderFactory = (id: "vercel" | "netlify", token: string) => DeployProvider;
+
+/** Rolls events up and prunes them; the cron route and tests call it. */
+export interface AnalyticsStore {
+  /** Replaces the rollup rows for one UTC day ("2026-12-09") from the raw events. */
+  rollup(day: string): Promise<number>;
+  /** Deletes raw events older than `before`; returns how many. */
+  prune(before: Date): Promise<number>;
+  /** Reads, shares and other event counts in a range, for the activity tiles. */
+  activity(r: Range): Promise<Record<TrackedEvent["type"], number>>;
 }

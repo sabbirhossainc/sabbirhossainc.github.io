@@ -457,6 +457,7 @@ describe("project import", () => {
       languages: {},
       readmeMd: "# Photo Booth",
       dependencies: [],
+      images: [],
       createdAt: new Date("2025-03-01"),
     });
     expect(d).toMatchObject({
@@ -486,6 +487,7 @@ describe("project import", () => {
         languages: { TypeScript: 1 },
         readmeMd: "# CX",
         dependencies: [],
+        images: [],
         createdAt: FIXTURE_NOW,
       },
     });
