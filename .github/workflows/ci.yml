@@ -5,6 +5,8 @@ name: CI
 on:
   pull_request:
     branches: [v2, main]
+    # "edited" re-runs pr-title when only the title changes.
+    types: [opened, edited, synchronize, reopened]
   workflow_dispatch:
 
 concurrency:
