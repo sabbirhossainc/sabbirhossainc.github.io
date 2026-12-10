@@ -1,0 +1,30 @@
+{
+  "name": "sabbirhossain-dev",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "e2e": "turbo run e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @portfolio/db db:generate",
+    "db:check": "pnpm --filter @portfolio/db db:check",
+    "db:migrate": "pnpm --filter @portfolio/db db:migrate",
+    "db:seed": "pnpm --filter @portfolio/db db:seed",
+    "db:dump": "pnpm --filter @portfolio/db db:dump",
+    "deps:check": "depcruise packages apps/web/src --config .dependency-cruiser.cjs"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14"
+  }
+}

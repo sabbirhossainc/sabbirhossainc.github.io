@@ -1,0 +1,61 @@
+name: Umami backup
+
+# Weekly encrypted dump of the Umami database on Neon (D52). The dump goes over
+# the DIRECT connection (pg_dump can't use the pooler) and is encrypted with an
+# age public key before it leaves the runner, so the artifact is useless
+# without the private key, which lives only with the owner. Kept 90 days.
+# Restore it once into a Neon branch to prove it works: docs/runbooks/umami-backup.md
+
+on:
+  schedule:
+    - cron: "17 3 * * 0" # Sundays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: umami-backup
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Environment secrets are only readable by a job that names the environment.
+    environment: umami-backup
+    steps:
+      - name: Install PostgreSQL 17 client and age
+        # The runner's default client is older than Neon's server; pg_dump refuses that.
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y curl ca-certificates age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Dump and encrypt
+        env:
+          # Secrets of the "umami-backup" environment: the direct (non-pooled)
+          # Neon connection string, and an age PUBLIC key (starts with "age1").
+          UMAMI_DIRECT_DATABASE_URL: ${{ secrets.UMAMI_DIRECT_DATABASE_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$UMAMI_DIRECT_DATABASE_URL" || { echo "UMAMI_DIRECT_DATABASE_URL is not set"; exit 1; }
+          case "$AGE_PUBLIC_KEY" in age1*) ;; *) echo "AGE_PUBLIC_KEY must be an age public key"; exit 1;; esac
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          # Custom format is compressed and restorable table by table with pg_restore.
+          pg_dump --format=custom --no-owner --no-privileges "$UMAMI_DIRECT_DATABASE_URL" \
+            | age --recipient "$AGE_PUBLIC_KEY" --output "umami-$stamp.dump.age"
+          # An empty or truncated dump must fail the job, not look like a backup.
+          size="$(stat -c %s "umami-$stamp.dump.age")"
+          echo "Encrypted dump: $size bytes"
+          test "$size" -gt 1024
+
+      - name: Keep for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: umami-backup
+          path: umami-*.dump.age
+          retention-days: 90
+          if-no-files-found: error

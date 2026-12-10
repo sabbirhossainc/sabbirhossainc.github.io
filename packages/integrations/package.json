@@ -1,0 +1,27 @@
+{
+  "name": "@portfolio/integrations",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@portfolio/config": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@oslojs/encoding": "^1.1.0",
+    "@oslojs/otp": "^1.1.0",
+    "@portfolio/portfolio-sdk": "workspace:*",
+    "@simplewebauthn/server": "^14.2.0",
+    "@vercel/blob": "^2.9.0",
+    "unpdf": "^3.0.0"
+  }
+}

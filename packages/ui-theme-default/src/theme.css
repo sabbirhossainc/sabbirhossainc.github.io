@@ -1,0 +1,207 @@
+/* Default theme: design tokens (CSS variables) and content styles. A restyle
+   can change these alone; components read only the variables (D62). */
+
+/* Colour tokens (plan: Direction). Teal carried over from v1's #085454; the
+   yellow highlight is for marks and underlines only, never body text. */
+:root {
+  --radius: 0.5rem;
+  --section-gap: 4rem;
+  --background: #fbfcfc;
+  --foreground: #0b1a19;
+  --card: #ffffff;
+  --card-foreground: #0b1a19;
+  --popover: #ffffff;
+  --popover-foreground: #0b1a19;
+  --primary: #0b6b63;
+  --primary-foreground: #fbfcfc;
+  --secondary: #eef3f2;
+  --secondary-foreground: #0b1a19;
+  --muted: #eef3f2;
+  --muted-foreground: #556b68;
+  --accent: #e3efed;
+  --accent-foreground: #0b1a19;
+  --destructive: #b42318;
+  --border: #dfe7e6;
+  --input: #dfe7e6;
+  --ring: #0b6b63;
+  --highlight: #f2b33d;
+  --chart-1: #0b6b63;
+  --chart-2: #2a9d8f;
+  --chart-3: #f2b33d;
+  --chart-4: #556b68;
+  --chart-5: #9cc9c3;
+  --sidebar: #f4f7f7;
+  --sidebar-foreground: #0b1a19;
+  --sidebar-primary: #0b6b63;
+  --sidebar-primary-foreground: #fbfcfc;
+  --sidebar-accent: #e3efed;
+  --sidebar-accent-foreground: #0b1a19;
+  --sidebar-border: #dfe7e6;
+  --sidebar-ring: #0b6b63;
+}
+
+.dark {
+  --background: #0b1212;
+  --foreground: #e8f1ef;
+  --card: #101a1a;
+  --card-foreground: #e8f1ef;
+  --popover: #101a1a;
+  --popover-foreground: #e8f1ef;
+  --primary: #34d1b8;
+  --primary-foreground: #0b1212;
+  --secondary: #162222;
+  --secondary-foreground: #e8f1ef;
+  --muted: #162222;
+  --muted-foreground: #93a8a4;
+  --accent: #1a2a29;
+  --accent-foreground: #e8f1ef;
+  --destructive: #f97066;
+  --border: #1f2e2e;
+  --input: #1f2e2e;
+  --ring: #34d1b8;
+  --highlight: #ffc745;
+  --chart-1: #34d1b8;
+  --chart-2: #7fdccc;
+  --chart-3: #ffc745;
+  --chart-4: #93a8a4;
+  --chart-5: #1f8a7a;
+  --sidebar: #0e1717;
+  --sidebar-foreground: #e8f1ef;
+  --sidebar-primary: #34d1b8;
+  --sidebar-primary-foreground: #0b1212;
+  --sidebar-accent: #1a2a29;
+  --sidebar-accent-foreground: #e8f1ef;
+  --sidebar-border: #1f2e2e;
+  --sidebar-ring: #34d1b8;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section-gap: 6rem;
+  }
+}
+
+/* Rendered Markdown (articles and case studies): SF Mono-style body, 1.8. */
+.prose-body {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.prose-body > * + * {
+  margin-top: 1.1em;
+}
+.prose-body h2,
+.prose-body h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 2em;
+  scroll-margin-top: 5rem;
+}
+.prose-body h2 {
+  font-size: 1.375rem;
+}
+.prose-body h3 {
+  font-size: 1.125rem;
+}
+.prose-body a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-body ul,
+.prose-body ol {
+  padding-left: 1.4em;
+}
+.prose-body ul {
+  list-style: disc;
+}
+.prose-body ol {
+  list-style: decimal;
+}
+.prose-body li + li {
+  margin-top: 0.35em;
+}
+.prose-body blockquote {
+  border-left: 3px solid var(--highlight);
+  padding-left: 1em;
+  color: var(--muted-foreground);
+}
+.prose-body :not(pre) > code {
+  background: var(--muted);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.92em;
+}
+.prose-body pre {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.prose-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.prose-body th,
+.prose-body td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem;
+  text-align: left;
+}
+.prose-body img {
+  border-radius: var(--radius);
+  max-width: 100%;
+  height: auto;
+}
+
+/* Shiki dual themes, rendered with defaultColor: false. */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg, transparent);
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg, transparent);
+}
+
+/*
+ * Blur Fade, once per block (plan: Motion rules), in CSS only. The markup is
+ * visible without JavaScript and before hydration, so the largest paint isn't
+ * held back by the client bundle. Where scroll-driven animations exist, a block
+ * reveals as it enters the viewport (blocks already on screen are simply
+ * shown); elsewhere it plays once on load.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+.reveal {
+  animation: reveal 0.4s ease-out both;
+  animation-delay: var(--reveal-delay, 0s);
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+    animation-delay: 0s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}

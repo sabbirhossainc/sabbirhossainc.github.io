@@ -1,0 +1,12 @@
+name: Set up the workspace
+description: pnpm, Node 22 and a frozen install, the same way in every workflow.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4 # pnpm version comes from "packageManager" in package.json
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash

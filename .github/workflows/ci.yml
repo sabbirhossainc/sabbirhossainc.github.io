@@ -1,0 +1,143 @@
+name: CI
+
+# Every pull request into v2 or main. The job names below are the required
+# checks in .github/rulesets: checks, migrations, stories, e2e, lighthouse, pr-title.
+on:
+  pull_request:
+    branches: [v2, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Cloudflare's published Turnstile test keys (always pass); never real keys in CI.
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+  TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+  TURBO_TELEMETRY_DISABLED: 1
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  checks:
+    # Format, lint, types, unit tests, contract tests (every loader's output
+    # parsed by its view-model schema; registered themes against Theme) and
+    # the architecture boundaries.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm format:check
+      - run: pnpm turbo run lint typecheck test
+      - run: pnpm deps:check
+
+  migrations:
+    # The checked-in SQL must match the schema, and must apply to an empty database.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @portfolio/db exec drizzle-kit check
+      - name: Regenerate and fail on any difference
+        run: |
+          pnpm --filter @portfolio/db exec drizzle-kit generate
+          if [ -n "$(git status --porcelain -- packages/db/drizzle)" ]; then
+            echo "::error::The schema changed without a migration. Run 'pnpm db:generate' and commit packages/db/drizzle."
+            git status --porcelain -- packages/db/drizzle
+            git diff -- packages/db/drizzle
+            exit 1
+          fi
+      - name: Apply every migration to a fresh file, then seed twice
+        env:
+          DATABASE_URL: file:ci-migrate.db
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm db:seed # idempotent: the second run must insert nothing and not fail
+
+  stories:
+    # The default theme's Ladle stories render every section from fixture view models.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @portfolio/ui-theme-default typecheck
+      - run: pnpm --filter @portfolio/ui-theme-default stories:build
+
+  e2e:
+    needs: [checks, migrations]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Migrate and seed the local database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+      - name: Install Chromium
+        run: pnpm --filter @portfolio/web exec playwright install --with-deps chromium
+      - name: Playwright (builds and starts the app itself)
+        run: pnpm --filter @portfolio/web e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
+          if-no-files-found: ignore
+
+  lighthouse:
+    # Lighthouse on the production build: accessibility, best practices and SEO
+    # must stay at 100, layout shift under 0.05, performance above a floor that
+    # ratchets up toward the plan's targets (see docs/runbooks/quality.md).
+    needs: [checks, migrations]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Throwaway values so the production build can start against a local file.
+      SECRET_BOX_KEY: ZTJlLW9ubHktc2VjcmV0LWJveC1rZXktMzItYnl0ZXM=
+      ANALYTICS_SECRET: ci-analytics-secret
+      OWNER_EMAIL: owner@localhost
+      BETTER_AUTH_SECRET: ci-better-auth-secret-0123456789abcdefghij
+      BETTER_AUTH_URL: http://localhost:3200
+      GITHUB_CLIENT_ID: ci-client-id
+      GITHUB_CLIENT_SECRET: ci-client-secret
+      OWNER_GITHUB_ID: "424242"
+      CRON_SECRET: ci-cron-secret
+      E2E: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Migrate and seed the local database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+      - run: pnpm --filter @portfolio/web build
+      - name: Lighthouse CI (3 runs per page, mobile profile)
+        run: npx --yes @lhci/cli@0.15.x autorun --config=lighthouserc.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+          retention-days: 14
+          if-no-files-found: ignore
+
+  pr-title:
+    # Feature branches squash-merge, so the PR title becomes the commit (Conventional Commits).
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

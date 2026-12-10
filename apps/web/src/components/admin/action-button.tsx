@@ -1,0 +1,44 @@
+"use client";
+
+import type { ActionResult } from "@portfolio/contracts";
+import { Button } from "@portfolio/ui/components/button";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { toast } from "sonner";
+
+/** Runs one bound server action, then refreshes the page. */
+export function ActionButton({
+  action,
+  children,
+  variant = "outline",
+  size = "sm",
+  success = "Saved",
+}: {
+  action: () => Promise<ActionResult<unknown>>;
+  children: React.ReactNode;
+  variant?: "default" | "outline" | "secondary" | "ghost" | "destructive";
+  size?: "sm" | "default" | "xs";
+  success?: string;
+}) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      type="button"
+      variant={variant}
+      size={size}
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const r = await action();
+          if (!r) return;
+          if (!r.ok) return void toast.error(r.message);
+          toast.success(success);
+          router.refresh();
+        })
+      }
+    >
+      {children}
+    </Button>
+  );
+}
