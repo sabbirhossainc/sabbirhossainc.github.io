@@ -33,6 +33,7 @@ Do these after pushing `v2`. Nothing in the repo can do them for you.
    outside of the Root Directory" on (the default). Framework preset: Next.js.
 2. Environment variables, per environment (Production, Preview). Names are the ones the code reads
    (`apps/web/.env.example`, `apps/web/src/server/env.ts`):
+   `ADMIN_HOST` (production only: `admin.sabbirhossain.dev`; see `cutover.md`),
    `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SECRET_BOX_KEY`, `ANALYTICS_SECRET`, `OWNER_EMAIL`,
    `OWNER_GITHUB_ID`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`,
    `GITHUB_CLIENT_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`,

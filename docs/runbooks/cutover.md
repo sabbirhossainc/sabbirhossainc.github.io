@@ -28,6 +28,22 @@ switch the default branch back to `main`.
 - [ ] A pull request into `v2` has gone green (CI, Lighthouse), so the rulesets can be applied.
 - [ ] Authenticator app ready. You will enrol TOTP at the first sign-in and must save the ten backup codes.
 
+## Admin at admin.sabbirhossain.dev
+
+The admin has its own host. In the v2 Vercel project (Production) set `ADMIN_HOST=admin.sabbirhossain.dev` and
+`BETTER_AUTH_URL=https://admin.sabbirhossain.dev` (Preview and local leave `ADMIN_HOST` unset). Then:
+
+1. Namecheap → Advanced DNS → CNAME, host `admin`, value as Vercel shows when you add the domain.
+2. v2 project → Settings → Domains → add `admin.sabbirhossain.dev` (now, it does not touch the live site).
+3. GitHub → Settings → Developer settings → OAuth Apps → the production app: Homepage
+   `https://admin.sabbirhossain.dev`, callback `https://admin.sabbirhossain.dev/api/auth/callback/github`.
+4. Redeploy so the variables apply. The admin is then at `https://admin.sabbirhossain.dev/admin`; `/admin` on
+   `sabbirhossain.dev` answers 404 and the admin host serves nothing else. Passkeys are tied to the host, so
+   register them after this is live. Pages marked "preview" are visible only to a signed-in owner, and the owner
+   is signed in only on the admin host, so use `/admin/preview` there to look at them.
+
+Because the admin host is separate, you can sign in and enter content **before** `sabbirhossain.dev` moves.
+
 ## 0. Keep v1 alive at v1.sabbirhossain.dev (do this before step 2)
 
 Status, 10 Dec 2026: items 1 to 4 are **done** (`v1.sabbirhossain.dev` is valid and returns
