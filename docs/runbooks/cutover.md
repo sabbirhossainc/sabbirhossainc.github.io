@@ -1,7 +1,7 @@
 # Cutover and launch (Phase 13)
 
 One sitting, about three hours. v1 stays online on GitHub Pages until step 4, so nothing breaks
-if you stop part-way. Claude has already prepared locally (nothing pushed): branch `v1` and the
+if you stop part-way. Prepared and pushed on 10 Dec 2026: branch `v1` and the
 annotated tag `v1.0.0` (both at `7532254`: the last v1 commit on `main`, `0d5d452`, plus a noindex meta tag and
 an `X-Robots-Tag` header in `vercel.json`), and the orphan branch
 `pages-redirect` (`index.html`, `404.html`, `.nojekyll`; forwards every path to sabbirhossain.dev).
@@ -20,14 +20,21 @@ an `X-Robots-Tag` header in `vercel.json`), and the orphan branch
 
 ## 0. Keep v1 alive at v1.sabbirhossain.dev (do this before step 2)
 
+Status, 10 Dec 2026: items 1 to 4 are **done** (`v1.sabbirhossain.dev` is valid and returns
+`X-Robots-Tag: noindex, nofollow`). Item 5 is in progress; the domain `sabbirhossain.dev` is bought at Namecheap
+and still attached to the old project.
+
 The existing Vercel project (v1, domain already attached) becomes the archive; v2 gets a **new** Vercel project.
 
-1. `git push -u origin v1 && git push origin v1.0.0` (step 1 below does the same).
+1. ~~`git push -u origin v1 && git push origin v1.0.0`~~ done (also `v2` and `pages-redirect`).
 2. Old project → Settings → Git → **Production Branch = `v1`**. Do this before v2 reaches `main`, or the
-   merge makes it build the monorepo and v1 breaks.
+   merge makes it build the monorepo and v1 breaks. Changing the setting builds nothing: redeploy the `v1`
+   build with "Use production environment". The old project had Node.js 16.x, which Vercel rejects; set it to a
+   current version (v1 is static: Framework Other, no build or install command).
 3. Namecheap → Advanced DNS → add CNAME, host `v1`, value `cname.vercel-dns.com` (use the value Vercel shows).
 4. Old project → Settings → Domains → add `v1.sabbirhossain.dev`; check it loads v1.
-5. New project: Root Directory `apps/web`, Production Branch `v2`, env vars as in `ci-cd.md`. Its token, org id
+5. New project (import the repo, then type the Root Directory in Settings → General, because the import
+   picker lists folders from `main`, which has no `apps/web` until the cutover merge): Root Directory `apps/web`, Production Branch `v2`, env vars as in `ci-cd.md`. Its token, org id
    and project id go in the GitHub secrets. Do not attach the apex domain yet.
 
 At step 2 below, just before deploying: remove `sabbirhossain.dev` and `www` from the old project, add them to
