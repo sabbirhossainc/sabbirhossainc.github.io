@@ -22,7 +22,7 @@ jobs:
     # No approval gate here, or the schedule would stall: see docs/runbooks/ci-cd.md.
     environment: scheduled
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Install age
         run: sudo apt-get update -y && sudo apt-get install -y age
@@ -61,7 +61,7 @@ jobs:
           rm db.sql.gz
           ls -l portfolio-*.sql.gz.age
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: portfolio-db-${{ github.run_id }}
           path: portfolio-*.sql.gz.age
