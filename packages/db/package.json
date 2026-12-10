@@ -15,6 +15,7 @@
     "db:check": "drizzle-kit check",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:dump": "tsx scripts/dump.ts",
     "db:reset": "node -e \"require('fs').rmSync('local.db',{force:true})\" && pnpm db:migrate && pnpm db:seed",
     "db:studio": "drizzle-kit studio"
   },

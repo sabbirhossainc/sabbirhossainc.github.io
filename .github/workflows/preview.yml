@@ -1,0 +1,99 @@
+name: Preview
+
+# One Turso database and one Vercel preview per pull request. The database is
+# migrated and seeded with sample data (never a copy of production, which holds
+# contact messages) and destroyed when the pull request closes.
+on:
+  pull_request:
+    branches: [v2, main]
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  deploy:
+    # Pull requests from forks get no secrets, so they get no preview.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: preview
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+      TURSO_ORG: ${{ vars.TURSO_ORG }}
+      TURSO_GROUP: ${{ vars.TURSO_GROUP }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - name: Create the pull request's database
+        id: db
+        run: .github/scripts/turso-preview.sh create "pr-${{ github.event.number }}"
+
+      - name: Migrate and seed it
+        env:
+          DATABASE_URL: ${{ steps.db.outputs.database_url }}
+          DATABASE_AUTH_TOKEN: ${{ steps.db.outputs.database_auth_token }}
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
+      - name: Pull Vercel settings, build, deploy
+        id: vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DATABASE_URL: ${{ steps.db.outputs.database_url }}
+          DATABASE_AUTH_TOKEN: ${{ steps.db.outputs.database_auth_token }}
+          # Cloudflare's always-pass test keys; real keys are production only.
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+        run: |
+          pnpm dlx vercel@latest pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          # The database settings are in this step's environment, so the build
+          # sees them; --env passes them to the deployment's runtime.
+          pnpm dlx vercel@latest build --token="$VERCEL_TOKEN"
+          url="$(pnpm dlx vercel@latest deploy --prebuilt --token="$VERCEL_TOKEN" \
+            --env DATABASE_URL="$DATABASE_URL" \
+            --env DATABASE_AUTH_TOKEN="$DATABASE_AUTH_TOKEN" \
+            --env NEXT_PUBLIC_TURNSTILE_SITE_KEY="$NEXT_PUBLIC_TURNSTILE_SITE_KEY" \
+            --env TURNSTILE_SECRET_KEY="$TURNSTILE_SECRET_KEY" | tail -n 1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment the URL
+        uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.vercel.outputs.url }}
+        with:
+          script: |
+            const marker = "<!-- preview-url -->";
+            const body = `${marker}\n**Preview:** ${process.env.PREVIEW_URL}\n\nSample data in its own Turso database (\`pr-${context.issue.number}\`), destroyed when this pull request closes. Sign-in on a preview URL won't work unless the GitHub OAuth app lists it.\n\nCommit: ${context.payload.pull_request.head.sha.slice(0, 7)}`;
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: context.issue.number, per_page: 100,
+            });
+            const mine = comments.find((c) => c.body?.startsWith(marker));
+            if (mine) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+      - name: Destroy the pull request's database
+        env:
+          TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+          TURSO_ORG: ${{ vars.TURSO_ORG }}
+        run: .github/scripts/turso-preview.sh destroy "pr-${{ github.event.number }}"

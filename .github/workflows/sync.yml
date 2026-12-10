@@ -1,0 +1,50 @@
+name: Daily sync and rollup
+
+# 03:00 in Dhaka. /api/cron/sync pulls GitHub repos and Vercel or Netlify
+# deploy info for every project with sync on; /api/cron/rollup rolls the
+# analytics up into daily totals and deletes raw events older than 90 days.
+on:
+  schedule:
+    - cron: "0 21 * * *" # 03:00 in Dhaka (UTC+6)
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job to run
+        type: choice
+        options: [both, sync, rollup]
+        default: both
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: scheduled
+    steps:
+      - name: Call the signed cron routes
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          WHICH: ${{ inputs.job || 'both' }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::SITE_URL or CRON_SECRET is not set yet, so there is nothing to call."
+            exit 0
+          fi
+          call() {
+            echo "POST /api/cron/$1"
+            curl --fail-with-body --silent --show-error --max-time 300 \
+              --retry 3 --retry-delay 15 --retry-all-errors \
+              -X POST -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/$1"
+            echo
+          }
+          failed=0
+          # Run both even if the first fails, then report.
+          if [ "$WHICH" != rollup ]; then call sync || failed=1; fi
+          if [ "$WHICH" != sync ]; then call rollup || failed=1; fi
+          exit "$failed"

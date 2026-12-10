@@ -1,0 +1,69 @@
+name: Nightly database backup
+
+# SQL dump of the production Turso database, checked by restoring it, then
+# encrypted with an age public key (the private key stays with the owner) and
+# kept as an artifact for 90 days (D29). Free Turso restores only 1 day back.
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:30 in Dhaka (UTC+6)
+  workflow_dispatch:
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # No approval gate here, or the schedule would stall: see docs/runbooks/ci-cd.md.
+    environment: scheduled
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Install age
+        run: sudo apt-get update -y && sudo apt-get install -y age
+
+      - name: Dump
+        env:
+          # Use a read-only Turso token here: `turso db tokens create <db> --read-only`.
+          DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          DATABASE_AUTH_TOKEN: ${{ secrets.TURSO_BACKUP_TOKEN || secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL" || { echo "::error::TURSO_DATABASE_URL is not set"; exit 1; }
+          pnpm --silent --filter @portfolio/db db:dump > db.sql
+
+      - name: Prove the dump restores
+        run: |
+          set -euo pipefail
+          test "$(stat -c %s db.sql)" -gt 10000 || { echo "::error::The dump is suspiciously small"; exit 1; }
+          sqlite3 restored.db < db.sql
+          for t in profile project article section feature_flag audit_log; do
+            n="$(sqlite3 restored.db "SELECT count(*) FROM $t")"
+            echo "$t: $n rows"
+          done
+          test "$(sqlite3 restored.db 'SELECT count(*) FROM project')" -gt 0 \
+            || { echo "::error::The restored database has no projects"; exit 1; }
+          rm restored.db
+
+      - name: Encrypt
+        env:
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          case "$AGE_RECIPIENT" in age1*) ;; *) echo "::error::BACKUP_AGE_RECIPIENT must be an age public key (age1…)"; exit 1;; esac
+          gzip -9 db.sql
+          age --recipient "$AGE_RECIPIENT" --output "portfolio-$(date -u +%Y%m%dT%H%M%SZ).sql.gz.age" db.sql.gz
+          rm db.sql.gz
+          ls -l portfolio-*.sql.gz.age
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-db-${{ github.run_id }}
+          path: portfolio-*.sql.gz.age
+          retention-days: 90
+          if-no-files-found: error

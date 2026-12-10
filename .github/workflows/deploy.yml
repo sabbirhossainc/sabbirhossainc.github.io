@@ -1,0 +1,93 @@
+name: Deploy production
+
+# Migrate first, then build and deploy, in one job so one approval covers both.
+# Vercel's own Git deploys are off (apps/web/vercel.json), so nothing can reach
+# production before its migration. Runs on every push to main, and by hand
+# from any branch: the cutover runs it once from v2.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Also run the idempotent seed (cutover: first deploy only; it never overwrites edits)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The environment requires the owner's approval before this job starts.
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      DATABASE_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - name: Migrate the production database
+        run: pnpm db:migrate
+
+      - name: Seed (first deploy only)
+        if: github.event_name == 'workflow_dispatch' && inputs.seed
+        run: pnpm db:seed
+
+      - name: Pull Vercel settings and build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          pnpm dlx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@latest build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url="$(pnpm dlx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n 1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test the live site
+        if: vars.SITE_URL != ''
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors \
+            --max-time 30 --output /dev/null "${{ vars.SITE_URL }}/"
+          # The cron routes must refuse a caller without the secret.
+          code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "${{ vars.SITE_URL }}/api/cron/publish")"
+          case "$code" in 401|404) ;; *) echo "::error::/api/cron/publish answered $code without credentials"; exit 1 ;; esac
+
+  release:
+    # release-please reads the Conventional Commits on main, keeps CHANGELOG.md
+    # and opens (then tags) release pull requests. Only after a real deploy of main.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          # A pull request opened with the default token doesn't start CI, so a
+          # personal access token is used when one is set (docs/runbooks/ci-cd.md).
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
