@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@portfolio/config": "workspace:*",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.15",
     "typescript": "^5",
