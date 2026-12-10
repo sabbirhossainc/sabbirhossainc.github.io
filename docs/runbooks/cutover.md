@@ -2,7 +2,8 @@
 
 One sitting, about three hours. v1 stays online on GitHub Pages until step 4, so nothing breaks
 if you stop part-way. Claude has already prepared locally (nothing pushed): branch `v1` and the
-annotated tag `v1.0.0` (both at `0d5d452`, the last v1 commit on `main`), and the orphan branch
+annotated tag `v1.0.0` (both at `7532254`: the last v1 commit on `main`, `0d5d452`, plus a noindex meta tag and
+an `X-Robots-Tag` header in `vercel.json`), and the orphan branch
 `pages-redirect` (`index.html`, `404.html`, `.nojekyll`; forwards every path to sabbirhossain.dev).
 
 ## Before you start (gate)
@@ -16,6 +17,22 @@ annotated tag `v1.0.0` (both at `0d5d452`, the last v1 commit on `main`), and th
 - [ ] `sabbirhossain.dev` and `www` attached in Vercel, DNS live, Resend SPF/DKIM/DMARC verified.
 - [ ] A pull request into `v2` has gone green (CI, Lighthouse), so the rulesets can be applied.
 - [ ] Authenticator app ready. You will enrol TOTP at the first sign-in and must save the ten backup codes.
+
+## 0. Keep v1 alive at v1.sabbirhossain.dev (do this before step 2)
+
+The existing Vercel project (v1, domain already attached) becomes the archive; v2 gets a **new** Vercel project.
+
+1. `git push -u origin v1 && git push origin v1.0.0` (step 1 below does the same).
+2. Old project → Settings → Git → **Production Branch = `v1`**. Do this before v2 reaches `main`, or the
+   merge makes it build the monorepo and v1 breaks.
+3. Namecheap → Advanced DNS → add CNAME, host `v1`, value `cname.vercel-dns.com` (use the value Vercel shows).
+4. Old project → Settings → Domains → add `v1.sabbirhossain.dev`; check it loads v1.
+5. New project: Root Directory `apps/web`, Production Branch `v2`, env vars as in `ci-cd.md`. Its token, org id
+   and project id go in the GitHub secrets. Do not attach the apex domain yet.
+
+At step 2 below, just before deploying: remove `sabbirhossain.dev` and `www` from the old project, add them to
+the new one. The apex and `www` DNS records stay as they are (both projects are on Vercel). Keep the old project
+until you trust v2; it is also the rollback.
 
 ## 1. Archive v1 (b10b)
 
