@@ -54,7 +54,7 @@ import { NavVM, SiteSettingsVM } from "@portfolio/contracts";
 /** Any view-model schema: all the test needs is `parse`. */
 type ZodType = { parse(value: unknown): unknown };
 
-const LOCALES: Locale[] = ["en"]; // /bn arrives in Phase 12
+const LOCALES: Locale[] = ["en", "bn"];
 
 describe.each(LOCALES)("loader contracts (%s)", (locale) => {
   it("home page", async () => {

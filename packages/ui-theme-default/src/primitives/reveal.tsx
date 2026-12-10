@@ -4,6 +4,8 @@ type Props = {
   children: ReactNode;
   className?: string;
   /** Position in a staggered list. */ index?: number;
+  /** Language of the text inside, when it differs from the page's. */
+  lang?: string;
 };
 
 /**
@@ -12,9 +14,10 @@ type Props = {
  * the HTML and visible before JavaScript runs, and reduced motion removes the
  * animation entirely.
  */
-export function Reveal({ children, className, index = 0 }: Props) {
+export function Reveal({ children, className, index = 0, lang }: Props) {
   return (
     <div
+      lang={lang}
       className={className ? `reveal ${className}` : "reveal"}
       style={{ "--reveal-delay": `${(0.04 + index * 0.04).toFixed(2)}s` } as CSSProperties}
     >

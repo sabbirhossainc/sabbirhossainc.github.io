@@ -11,9 +11,23 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: `http://localhost:${PORT}`, trace: "on-first-retry" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // "en" runs every spec but bangla.spec.ts; "bn" runs only that one, with a
+  // Bangla browser so the Accept-Language hint can be checked too.
+  projects: [
+    {
+      name: "en",
+      testIgnore: /bangla.spec.ts/,
+      use: { ...devices["Desktop Chrome"], locale: "en-US" },
+    },
+    {
+      name: "bn",
+      testMatch: /bangla.spec.ts/,
+      use: { ...devices["Desktop Chrome"], locale: "bn-BD" },
+    },
+  ],
   webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
+    // Bangla is flipped live in the throwaway database first (see the script).
+    command: `pnpm --filter @portfolio/db exec tsx scripts/e2e-bn-live.ts && pnpm build && pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

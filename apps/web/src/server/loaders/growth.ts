@@ -108,7 +108,7 @@ export async function getArticlesPage(locale: Locale): Promise<Flagged<ArticlesP
     return ArticlesPageVM.parse({
       ...shell,
       seo: await seo(locale, (s) =>
-        s.path("/articles").title(t.articles).description("Articles published on other sites."),
+        s.path("/articles").title(t.articles).description(t.descArticles),
       ),
       articles: ext.map((a) => articleCardVM(a, locale)),
       publishers: [...new Set(ext.map((a) => a.publisher).filter((p): p is string => !!p))],
@@ -126,9 +126,7 @@ export async function getTalksPage(locale: Locale): Promise<Flagged<TalksPageVM>
     const t = labels(locale);
     return TalksPageVM.parse({
       ...shell,
-      seo: await seo(locale, (s) =>
-        s.path("/talks").title(t.talks).description("Talks, workshops and interviews."),
-      ),
+      seo: await seo(locale, (s) => s.path("/talks").title(t.talks).description(t.descTalks)),
       years: talksByYear(talks.map((x) => talkVM(x, videos, locale))),
       invite: { label: t.inviteTalk, href: localePath(locale, "/contact") },
     });
@@ -152,9 +150,7 @@ export async function getCoursesPage(locale: Locale): Promise<Flagged<CoursesPag
     const t = labels(locale);
     return CoursesPageVM.parse({
       ...shell,
-      seo: await seo(locale, (s) =>
-        s.path("/courses").title(t.courses).description("Courses, lessons and videos."),
-      ),
+      seo: await seo(locale, (s) => s.path("/courses").title(t.courses).description(t.descCourses)),
       courses: courses.map((c, i) => courseCardVM(c, counts[i]!, locale)),
       videos: { en: en.map((v) => videoVM(v, locale)), bn: bn.map((v) => videoVM(v, locale)) },
     });
@@ -250,10 +246,7 @@ export async function getCommunityPage(locale: Locale): Promise<Flagged<Communit
     return CommunityPageVM.parse({
       ...shell,
       seo: await seo(locale, (s) =>
-        s
-          .path("/community")
-          .title(t.community)
-          .description("Open-source contributions, organising and mentoring."),
+        s.path("/community").title(t.community).description(t.descCommunity),
       ),
       items: items.map((c) => communityVM(c, locale)),
     });
@@ -269,9 +262,7 @@ export async function getAwardsPage(locale: Locale): Promise<Flagged<AwardsPageV
     const t = labels(locale);
     return AwardsPageVM.parse({
       ...shell,
-      seo: await seo(locale, (s) =>
-        s.path("/awards").title(t.awards).description("Awards, recognition and certifications."),
-      ),
+      seo: await seo(locale, (s) => s.path("/awards").title(t.awards).description(t.descAwards)),
       awards: awards.map((a) => awardVM(a, locale)),
     });
   });
@@ -286,9 +277,7 @@ export async function getPressPage(locale: Locale): Promise<Flagged<PressPageVM>
     const t = labels(locale);
     return PressPageVM.parse({
       ...shell,
-      seo: await seo(locale, (s) =>
-        s.path("/press").title(t.press).description("Press mentions and features."),
-      ),
+      seo: await seo(locale, (s) => s.path("/press").title(t.press).description(t.descPress)),
       mentions: mentions.map((m) => pressVM(m, locale)),
     });
   });

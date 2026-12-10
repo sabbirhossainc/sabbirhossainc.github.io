@@ -62,11 +62,12 @@ test("robots.txt hides the admin, API and search and points to the sitemap", asy
   expect(body).toContain("Disallow: /admin");
   expect(body).toContain("Disallow: /api/");
   expect(body).toContain("Disallow: /search");
-  expect(body).toContain("Sitemap: https://sabbirhossain.dev/sitemap.xml");
+  expect(body).toContain("Sitemap: https://sabbirhossain.dev/sitemap/en.xml");
+  expect(body).toContain("Sitemap: https://sabbirhossain.dev/sitemap/bn.xml");
 });
 
 test("sitemap lists live pages, case studies and nothing hidden", async ({ request }) => {
-  const res = await request.get("/sitemap.xml");
+  const res = await request.get("/sitemap/en.xml");
   expect(res.headers()["content-type"]).toContain("xml");
   const locs = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   expect(locs).toContain("https://sabbirhossain.dev/");

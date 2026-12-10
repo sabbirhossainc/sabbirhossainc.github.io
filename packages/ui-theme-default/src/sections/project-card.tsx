@@ -1,4 +1,4 @@
-import type { ProjectCardVM } from "@portfolio/contracts";
+import type { Locale, ProjectCardVM } from "@portfolio/contracts";
 import { Badge } from "@portfolio/ui/components/badge";
 import { MagicCard } from "@portfolio/ui/components/magic-card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@portfolio/ui/components/tooltip";
@@ -7,6 +7,7 @@ import { ArrowUpRight, Lock } from "lucide-react";
 import Link from "next/link";
 import { external } from "../primitives/external";
 import { SocialIcon } from "../primitives/social-icon";
+import { ui } from "../strings";
 
 /** Live link with the wake-up badge beside it when the project has a note (D54). */
 export function ProjectLinks({
@@ -15,7 +16,11 @@ export function ProjectLinks({
   note,
   noteLabel,
   title,
-}: Pick<ProjectCardVM, "liveUrl" | "source" | "note" | "noteLabel" | "title">) {
+  locale,
+}: Pick<ProjectCardVM, "liveUrl" | "source" | "note" | "noteLabel" | "title"> & {
+  locale: Locale;
+}) {
+  const t = ui(locale);
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
       {liveUrl ? (
@@ -24,7 +29,8 @@ export function ProjectLinks({
           {...external}
           className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
         >
-          Live<span className="sr-only"> demo of {title}</span>
+          {t.live}
+          <span className="sr-only">{t.demoOf(title)}</span>
           <ArrowUpRight aria-hidden className="size-3.5" />
         </a>
       ) : null}
@@ -47,13 +53,14 @@ export function ProjectLinks({
           className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
         >
           <SocialIcon platform="github" className="size-3.5" />
-          Source<span className="sr-only"> of {title}</span>
+          {t.source}
+          <span className="sr-only">{t.sourceOf(title)}</span>
         </a>
       ) : null}
       {source?.kind === "private" ? (
         <span className="inline-flex items-center gap-1 text-muted-foreground">
           <Lock aria-hidden className="size-3.5" />
-          Private repo
+          {t.privateRepo}
         </span>
       ) : null}
     </div>
@@ -61,11 +68,20 @@ export function ProjectLinks({
 }
 
 /** Bento tile: Magic Card glow, Safari-style frame, title, stack and links. */
-export function ProjectCard({ vm, className }: { vm: ProjectCardVM; className?: string }) {
+export function ProjectCard({
+  vm,
+  locale,
+  className,
+}: {
+  vm: ProjectCardVM;
+  locale: Locale;
+  className?: string;
+}) {
+  const t = ui(locale);
   const large = vm.size === "large";
   return (
     <MagicCard className={cn("rounded-xl", className)} gradientSize={220}>
-      <article className="flex h-full flex-col gap-3 p-4">
+      <article lang={vm.lang} className="flex h-full flex-col gap-3 p-4">
         <div
           className={cn(
             "overflow-hidden rounded-md border bg-muted",
@@ -100,7 +116,7 @@ export function ProjectCard({ vm, className }: { vm: ProjectCardVM; className?: 
         </h3>
         <p className="text-sm text-muted-foreground">{vm.summary}</p>
         {vm.stack.length > 0 ? (
-          <ul aria-label="Built with" className="flex flex-wrap gap-1.5">
+          <ul aria-label={t.builtWith} className="flex flex-wrap gap-1.5">
             {vm.stack.slice(0, large ? 6 : 4).map((s) => (
               <li key={s}>
                 <Badge variant="secondary">{s}</Badge>
@@ -109,7 +125,7 @@ export function ProjectCard({ vm, className }: { vm: ProjectCardVM; className?: 
           </ul>
         ) : null}
         <div className="mt-auto pt-1">
-          <ProjectLinks {...vm} />
+          <ProjectLinks {...vm} locale={locale} />
         </div>
       </article>
     </MagicCard>

@@ -1,8 +1,9 @@
-import type { TocItemVM } from "@portfolio/contracts";
+import type { Locale, TocItemVM } from "@portfolio/contracts";
 import { cn } from "@portfolio/ui/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ui } from "../strings";
 import { Container, PageTitle } from "./section";
 
 /** Inner page frame: one reading column, with an optional sticky aside from 1100px. */
@@ -54,11 +55,12 @@ export function PageFrame({
 }
 
 /** "On this page", from the rendered body's h2 and h3. */
-export function Toc({ items }: { items: TocItemVM[] }) {
+export function Toc({ items, locale }: { items: TocItemVM[]; locale: Locale }) {
   if (items.length < 2) return null;
+  const t = ui(locale);
   return (
-    <nav aria-label="On this page" className="sticky top-24 text-sm">
-      <p className="mb-3 font-heading font-semibold">On this page</p>
+    <nav aria-label={t.onThisPage} className="sticky top-24 text-sm">
+      <p className="mb-3 font-heading font-semibold">{t.onThisPage}</p>
       <ul className="flex flex-col gap-2 border-l">
         {items.map((t) => (
           <li key={t.id} className={t.depth === 3 ? "pl-7" : "pl-4"}>

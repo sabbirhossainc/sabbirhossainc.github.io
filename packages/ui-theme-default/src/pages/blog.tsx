@@ -3,23 +3,25 @@ import { Badge } from "@portfolio/ui/components/badge";
 import { Rss } from "lucide-react";
 import Link from "next/link";
 import { PageFrame } from "../primitives/page";
+import { ui } from "../strings";
 import { ArticleList } from "../sections/article-list";
 
 export function BlogPage({ vm }: { vm: BlogPageVM }) {
+  const t = ui(vm.site.locale);
   return (
     <PageFrame
-      title={vm.activeTag ? `Blog: ${vm.activeTag}` : "Blog"}
+      title={vm.activeTag ? t.blogTag(vm.activeTag) : t.blog}
       lede={
         <a
           href={vm.rssHref}
           className="inline-flex items-center gap-1.5 text-sm hover:text-primary"
         >
-          <Rss aria-hidden className="size-3.5" /> RSS feed
+          <Rss aria-hidden className="size-3.5" /> {t.rssFeed}
         </a>
       }
     >
       {vm.tags.length > 0 ? (
-        <ul aria-label="Tags" className="mb-8 flex flex-wrap gap-1.5">
+        <ul aria-label={t.tags} className="mb-8 flex flex-wrap gap-1.5">
           {vm.tags.map((t) => (
             <li key={t.href}>
               <Link href={t.href}>
@@ -29,7 +31,7 @@ export function BlogPage({ vm }: { vm: BlogPageVM }) {
           ))}
         </ul>
       ) : null}
-      {vm.posts.length > 0 ? <ArticleList posts={vm.posts} /> : null}
+      {vm.posts.length > 0 ? <ArticleList posts={vm.posts} locale={vm.site.locale} /> : null}
       {vm.emptyNote ? (
         <p className="mt-8 rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
           {vm.emptyNote}

@@ -1,10 +1,18 @@
 "use client";
 
+import type { Locale } from "@portfolio/contracts";
 import { cn } from "@portfolio/ui/lib/utils";
+import { ui } from "../strings";
 import { useEffect, useState } from "react";
 
 /** Left-column links whose indicator line grows on the section in view. */
-export function SectionNav({ items }: { items: { id: string; label: string }[] }) {
+export function SectionNav({
+  items,
+  locale,
+}: {
+  items: { id: string; label: string }[];
+  locale: Locale;
+}) {
   const [active, setActive] = useState(items[0]?.id ?? "");
   useEffect(() => {
     const els = items
@@ -23,7 +31,7 @@ export function SectionNav({ items }: { items: { id: string; label: string }[] }
     return () => io.disconnect();
   }, [items]);
   return (
-    <nav aria-label="On this page" className="hidden lg:block">
+    <nav aria-label={ui(locale).onThisPage} className="hidden lg:block">
       <ul className="flex flex-col gap-1">
         {items.map((i) => {
           const on = i.id === active;

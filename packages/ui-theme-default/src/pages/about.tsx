@@ -5,11 +5,13 @@ import Link from "next/link";
 import { RenderedHtml } from "../primitives/markdown";
 import { PageFrame } from "../primitives/page";
 import { Section } from "../primitives/section";
+import { ui } from "../strings";
 import { Profiles } from "../sections/profiles";
 
 export function AboutPage({ vm }: { vm: AboutPageVM }) {
+  const t = ui(vm.site.locale);
   return (
-    <PageFrame title="About" lede={`${vm.name} · ${vm.headline}`}>
+    <PageFrame title={t.about} lede={`${vm.name} · ${vm.headline}`}>
       {vm.avatar ? (
         <Avatar className="mb-8 size-28">
           <AvatarImage src={vm.avatar.src} alt={vm.avatar.alt} />
@@ -18,7 +20,7 @@ export function AboutPage({ vm }: { vm: AboutPageVM }) {
       ) : null}
       <RenderedHtml html={vm.bioHtml} />
       {vm.facts.length > 0 ? (
-        <Section id="facts" title="Fast facts">
+        <Section id="facts" title={t.facts}>
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[10rem_1fr]">
             {vm.facts.map((f) => (
               <div key={f.label} className="contents">
@@ -30,7 +32,7 @@ export function AboutPage({ vm }: { vm: AboutPageVM }) {
         </Section>
       ) : null}
       {vm.knownFor.length > 0 ? (
-        <Section id="known-for" title="Known for">
+        <Section id="known-for" title={t.knownFor}>
           <ul className="flex flex-col gap-3">
             {vm.knownFor.map((k) => (
               <li key={k} className="border-l-2 border-highlight pl-4">
@@ -40,9 +42,9 @@ export function AboutPage({ vm }: { vm: AboutPageVM }) {
           </ul>
         </Section>
       ) : null}
-      <Section id="elsewhere" title="Elsewhere">
+      <Section id="elsewhere" title={t.elsewhere}>
         <div className="flex flex-col gap-4">
-          <Profiles vm={{ links: vm.links }} title={null} />
+          <Profiles vm={{ links: vm.links }} title={null} locale={vm.site.locale} />
           <div className="flex flex-wrap gap-2">
             {vm.resume ? (
               <Button asChild>

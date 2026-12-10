@@ -86,7 +86,9 @@ function analyticsSources(db: Db) {
 
 /** One database client per server instance, shared by the SDK and Better Auth. */
 let db: Db | undefined;
-const getDb = () =>
+/** Tables for the few admin reads the SDK has no method for (translation status). */
+export const tables = schema;
+export const getDb = () =>
   (db ??= createDb({ url: env.DATABASE_URL, authToken: env.DATABASE_AUTH_TOKEN }));
 
 /** Better Auth's database adapter over the same client and the auth tables. */

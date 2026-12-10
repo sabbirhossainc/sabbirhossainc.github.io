@@ -1,12 +1,13 @@
 "use client";
 
-import type { ContactResult } from "@portfolio/contracts";
+import type { ContactResult, Locale } from "@portfolio/contracts";
 import type { ThemeActions } from "@portfolio/contracts/theme";
 import { Button } from "@portfolio/ui/components/button";
 import { Input } from "@portfolio/ui/components/input";
 import { Textarea } from "@portfolio/ui/components/textarea";
 import { CheckCircle2 } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
+import { ui } from "../strings";
 import { Turnstile } from "./turnstile";
 
 function Field({
@@ -39,10 +40,13 @@ function Field({
 export function ContactForm({
   action,
   siteKey,
+  locale,
 }: {
   action: ThemeActions["contact"];
   siteKey: string | null;
+  locale: Locale;
 }) {
+  const t = ui(locale);
   const [state, submit, pending] = useActionState<ContactResult | null, FormData>(action, null);
   const [startedAt, setStartedAt] = useState(0);
   useEffect(() => setStartedAt(Date.now()), []);
@@ -52,8 +56,8 @@ export function ContactForm({
       <div role="status" className="flex items-start gap-3 rounded-lg border p-6">
         <CheckCircle2 aria-hidden className="mt-0.5 size-5 text-primary" />
         <div>
-          <p className="font-heading font-semibold">Thanks, your message is in.</p>
-          <p className="text-sm text-muted-foreground">I&apos;ll reply by email soon.</p>
+          <p className="font-heading font-semibold">{t.formThanks}</p>
+          <p className="text-sm text-muted-foreground">{t.formReply}</p>
         </div>
       </div>
     );
@@ -66,7 +70,7 @@ export function ContactForm({
   return (
     <form action={submit} className="flex flex-col gap-5" noValidate={false}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="name" label="Name" error={errors.name}>
+        <Field id="name" label={t.formName} error={errors.name}>
           <Input
             id="name"
             name="name"
@@ -76,7 +80,7 @@ export function ContactForm({
             {...aria("name")}
           />
         </Field>
-        <Field id="email" label="Email" error={errors.email}>
+        <Field id="email" label={t.formEmail} error={errors.email}>
           <Input
             id="email"
             name="email"
@@ -88,10 +92,10 @@ export function ContactForm({
           />
         </Field>
       </div>
-      <Field id="subject" label="Subject (optional)" error={errors.subject}>
+      <Field id="subject" label={t.formSubject} error={errors.subject}>
         <Input id="subject" name="subject" maxLength={150} {...aria("subject")} />
       </Field>
-      <Field id="body" label="Message" error={errors.body}>
+      <Field id="body" label={t.formMessage} error={errors.body}>
         <Textarea
           id="body"
           name="body"
@@ -104,7 +108,7 @@ export function ContactForm({
       </Field>
       {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="website">Website</label>
+        <label htmlFor="website">{t.formWebsite}</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <input type="hidden" name="startedAt" value={startedAt || ""} />
@@ -116,13 +120,9 @@ export function ContactForm({
       ) : null}
       <div>
         <Button type="submit" disabled={pending || !siteKey}>
-          {pending ? "Sending…" : "Send message"}
+          {pending ? t.formSending : t.formSend}
         </Button>
-        {!siteKey ? (
-          <p className="mt-2 text-sm text-muted-foreground">
-            The form is offline right now; please use LinkedIn.
-          </p>
-        ) : null}
+        {!siteKey ? <p className="mt-2 text-sm text-muted-foreground">{t.formOffline}</p> : null}
       </div>
     </form>
   );

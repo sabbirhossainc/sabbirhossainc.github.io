@@ -33,10 +33,14 @@ describe("SDK over the seeded database", () => {
     expect(f[0]?.slug).toMatch(/dua/);
   });
 
-  it("falls back to English for Bangla until translations exist", async () => {
+  it("serves the seeded Bangla, and English for what has no Bangla yet", async () => {
     const bn = await sdk.public.profile.experience("bn");
     expect(bn.length).toBeGreaterThan(0);
-    expect(bn.every((e) => e.fallback && e.locale === "en")).toBe(true);
+    expect(bn.every((e) => e.locale === "bn" && !e.fallback)).toBe(true);
+    const projects = await sdk.public.projects.list("bn");
+    const rest = projects.filter((p) => p.featuredRank === null);
+    expect(rest.length).toBeGreaterThan(0);
+    expect(rest.every((p) => p.fallback && p.locale === "en")).toBe(true);
   });
 
   it("keeps the home sections ordered and the off ones out", async () => {

@@ -52,12 +52,33 @@ describe("seed", () => {
     expect(courses?.state).toBe("hidden");
   });
 
+  it("seeds Bangla for the profile, career, skill groups and the featured five only", async () => {
+    const bn = (t: typeof s.projectI18n | typeof s.profileI18n | typeof s.skillGroupI18n) =>
+      db
+        .select()
+        .from(t)
+        .where(sql`locale = 'bn'`);
+    expect(await bn(s.profileI18n)).toHaveLength(1);
+    expect(await bn(s.skillGroupI18n)).toHaveLength(8);
+    const projects = await bn(s.projectI18n);
+    expect(projects.map((p) => p.id).sort()).toEqual(
+      [
+        "prj_ai-studio",
+        "prj_car-reservation-invoice",
+        "prj_cognition-x",
+        "prj_dua-rakaah",
+        "prj_photo-booth",
+      ].sort(),
+    );
+  });
+
   it("stores no phone number anywhere in the seeded text", async () => {
     const dump = JSON.stringify([
       await db.select().from(s.profileI18n),
       await db.select().from(s.experienceI18n),
       await db.select().from(s.socialLink),
       await db.select().from(s.projectI18n),
+      await db.select().from(s.educationI18n),
     ]);
     expect(dump).not.toMatch(/\+?880|01[3-9]\d{8}/);
   });

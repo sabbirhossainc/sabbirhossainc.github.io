@@ -6,12 +6,13 @@ import { SkipLink } from "./skip-link";
 import { Spotlight } from "./spotlight";
 
 /** Public page frame: skip link, header, main, footer, and the Dock on phones. */
-export function SiteShell({ site, nav, actions, children }: LayoutProps) {
+export function SiteShell({ site, nav, actions, slots, children }: LayoutProps) {
   return (
     <>
-      <SkipLink />
+      <SkipLink locale={site.locale} />
+      {slots?.banner}
       <Spotlight />
-      <SiteHeader site={site} nav={nav} search={actions.search} />
+      <SiteHeader site={site} nav={nav} search={actions.search} end={slots?.headerEnd} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>

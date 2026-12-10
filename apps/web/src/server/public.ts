@@ -1,5 +1,5 @@
 import "server-only";
-import { type Locale, Tags } from "@portfolio/portfolio-sdk";
+import { type FlagState, type Locale, Tags } from "@portfolio/portfolio-sdk";
 import { cacheLife, cacheTag } from "next/cache";
 import { sdk } from "./container";
 
@@ -13,6 +13,16 @@ export async function getFlags() {
   cacheLife("max");
   cacheTag(Tags.flags, Tags.site);
   return sdk.public.flags.all();
+}
+
+/**
+ * The state of the Bangla site (D42): hidden = /bn answers 404; preview = it
+ * renders, noindex, with no link, hreflang or sitemap entry; live = everything.
+ * English is always live.
+ */
+export async function getLocaleState(locale: Locale): Promise<FlagState> {
+  if (locale === "en") return "live";
+  return (await getFlags())["locale.bn"] ?? "hidden";
 }
 
 export async function getSections(page: string) {

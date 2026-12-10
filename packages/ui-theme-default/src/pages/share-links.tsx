@@ -1,16 +1,18 @@
 "use client";
 
-import type { ShareLinkVM } from "@portfolio/contracts";
+import type { Locale, ShareLinkVM } from "@portfolio/contracts";
 import { Button } from "@portfolio/ui/components/button";
 import { Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { external } from "../primitives/external";
 import { SocialIcon } from "../primitives/social-icon";
+import { ui } from "../strings";
 
-export function ShareLinks({ links }: { links: ShareLinkVM[] }) {
+export function ShareLinks({ links, locale }: { links: ShareLinkVM[]; locale: Locale }) {
+  const t = ui(locale);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-muted-foreground">Share:</span>
+      <span className="text-sm text-muted-foreground">{t.share}</span>
       {links.map((l) =>
         l.network === "copy" ? (
           <Button
@@ -20,8 +22,8 @@ export function ShareLinks({ links }: { links: ShareLinkVM[] }) {
             onClick={() =>
               navigator.clipboard
                 .writeText(l.href)
-                .then(() => toast.success("Link copied"))
-                .catch(() => toast.error("Couldn't copy the link"))
+                .then(() => toast.success(t.linkCopied))
+                .catch(() => toast.error(t.copyFailed))
             }
           >
             <Link2 aria-hidden /> {l.label}

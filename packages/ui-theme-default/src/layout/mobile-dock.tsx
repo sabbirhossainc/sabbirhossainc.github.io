@@ -24,6 +24,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { Dock, DockIcon } from "@portfolio/ui/components/dock";
 import { Separator } from "@portfolio/ui/components/separator";
 import { cn } from "@portfolio/ui/lib/utils";
+import { ui } from "../strings";
 
 const ICONS: Record<string, LucideIcon> = {
   home: Home,
@@ -45,10 +46,11 @@ const ICONS: Record<string, LucideIcon> = {
 export function MobileDock({ site, nav }: { site: SiteSettingsVM; nav: NavVM }) {
   const path = usePathname();
   const home = localePath(site.locale, "/");
-  const items = [{ key: "home", label: "Home", href: home, preview: false }, ...nav.primary];
+  const t = ui(site.locale);
+  const items = [{ key: "home", label: t.home, href: home, preview: false }, ...nav.primary];
   return (
     <nav
-      aria-label="Main"
+      aria-label={t.mainNav}
       className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 lg:hidden"
     >
       <Dock
@@ -77,7 +79,7 @@ export function MobileDock({ site, nav }: { site: SiteSettingsVM; nav: NavVM }) 
         })}
         <Separator orientation="vertical" className="h-full" />
         <DockIcon>
-          <ThemeToggle />
+          <ThemeToggle locale={site.locale} />
         </DockIcon>
       </Dock>
     </nav>

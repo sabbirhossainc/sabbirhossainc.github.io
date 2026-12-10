@@ -11,44 +11,46 @@ import {
 import Link from "next/link";
 import { PageFrame } from "../primitives/page";
 import { Section } from "../primitives/section";
+import { num, ui } from "../strings";
 import { ProjectCard, ProjectLinks } from "../sections/project-card";
 
 /** Featured case studies, then the archive table of everything else. */
 export function ProjectsPage({ vm }: { vm: ProjectsPageVM }) {
+  const locale = vm.site.locale;
+  const t = ui(locale);
   return (
-    <PageFrame
-      wide
-      title="Projects"
-      lede="Case studies for the featured five, and an archive of everything else."
-    >
+    <PageFrame wide title={t.projects} lede={t.projectsLede}>
       {vm.featured.length > 0 ? (
-        <Section id="featured" title="Featured">
+        <Section id="featured" title={t.featured}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
             {vm.featured.map((p) => (
               <ProjectCard
                 key={p.slug}
                 vm={p}
+                locale={locale}
                 className={p.size === "large" ? "sm:col-span-3" : "sm:col-span-2"}
               />
             ))}
           </div>
         </Section>
       ) : null}
-      <Section id="archive" title="Archive">
+      <Section id="archive" title={t.archive}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-16">Year</TableHead>
-              <TableHead>Project</TableHead>
-              <TableHead className="hidden md:table-cell">Built with</TableHead>
-              <TableHead>Links</TableHead>
+              <TableHead className="w-16">{t.year}</TableHead>
+              <TableHead>{t.project}</TableHead>
+              <TableHead className="hidden md:table-cell">{t.builtWith}</TableHead>
+              <TableHead>{t.links}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {vm.archive.map((r) => (
               <TableRow key={r.slug} className="align-top">
-                <TableCell className="text-muted-foreground">{r.year ?? "—"}</TableCell>
-                <TableCell className="whitespace-normal">
+                <TableCell className="text-muted-foreground">
+                  {r.year ? num(locale, r.year).replace(/[,٬]/g, "") : "—"}
+                </TableCell>
+                <TableCell lang={r.lang} className="whitespace-normal">
                   <p className="font-heading font-semibold">
                     {r.href ? (
                       <Link href={r.href} className="hover:text-primary">
@@ -70,7 +72,7 @@ export function ProjectsPage({ vm }: { vm: ProjectsPageVM }) {
                   </ul>
                 </TableCell>
                 <TableCell className="whitespace-normal">
-                  <ProjectLinks {...r} />
+                  <ProjectLinks {...r} locale={locale} />
                 </TableCell>
               </TableRow>
             ))}

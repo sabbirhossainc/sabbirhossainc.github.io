@@ -2,6 +2,7 @@ import { Button } from "@portfolio/ui/components/button";
 import Link from "next/link";
 import { LocaleTabs, langOf, PageHeader } from "@/components/admin/page-header";
 import { SortableList } from "@/components/admin/sortable-list";
+import { STATUS_LABEL, statusesFor } from "@/server/admin/translation";
 import { sdk } from "@/server/container";
 import { requireOwner } from "@/server/guard";
 
@@ -11,6 +12,7 @@ export default async function Articles(props: PageProps<"/admin/articles">) {
   const lang = langOf(await props.searchParams);
   const api = sdk.admin((await requireOwner()).owner);
   const rows = await api.articles.list(lang);
+  const status = lang === "bn" ? await statusesFor("articles") : null;
   return (
     <>
       <PageHeader
@@ -32,7 +34,11 @@ export default async function Articles(props: PageProps<"/admin/articles">) {
           id: a.id,
           visible: a.visible,
           href: `/admin/articles/${a.id}?lang=${lang}`,
-          ...(a.fallback ? { note: "not translated yet" } : {}),
+          ...(status
+            ? { note: STATUS_LABEL[status.get(a.id) ?? "missing"] }
+            : a.fallback
+              ? { note: "not translated yet" }
+              : {}),
           cells: [
             a.title,
             a.status,

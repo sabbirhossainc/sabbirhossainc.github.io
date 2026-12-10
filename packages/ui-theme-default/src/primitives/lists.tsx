@@ -1,7 +1,8 @@
-import type { TalkVM, VideoVM } from "@portfolio/contracts";
+import type { Locale, TalkVM, VideoVM } from "@portfolio/contracts";
 import { Badge } from "@portfolio/ui/components/badge";
 import { ArrowUpRight, Play, Presentation } from "lucide-react";
 import type { ReactNode } from "react";
+import { ui } from "../strings";
 import { external } from "./external";
 
 /** An off-site title link with the arrow, used by every growth list. */
@@ -35,36 +36,37 @@ export function VideoList({ videos }: { videos: VideoVM[] }) {
 }
 
 /** Talk rows: date, title, event and role, then slides and recording links. */
-export function TalkList({ talks }: { talks: TalkVM[] }) {
+export function TalkList({ talks, locale }: { talks: TalkVM[]; locale: Locale }) {
+  const t = ui(locale);
   return (
     <ul className="flex flex-col divide-y">
-      {talks.map((t) => (
-        <li key={t.id} className="py-4 first:pt-0">
+      {talks.map((x) => (
+        <li key={x.id} className="py-4 first:pt-0">
           <article className="flex flex-col gap-1.5">
             <p className="text-xs text-muted-foreground">
-              <time dateTime={t.dateIso}>{t.date}</time> · {t.event}
+              <time dateTime={x.dateIso}>{x.date}</time> · {x.event}
             </p>
             <h3 className="font-heading text-base font-semibold leading-6">
-              {t.href ? <OutLink href={t.href}>{t.title}</OutLink> : t.title}
+              {x.href ? <OutLink href={x.href}>{x.title}</OutLink> : x.title}
             </h3>
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              <Badge variant="outline">{t.role}</Badge>
-              {t.slides ? (
+              <Badge variant="outline">{x.role}</Badge>
+              {x.slides ? (
                 <a
-                  href={t.slides}
+                  href={x.slides}
                   {...external}
                   className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary"
                 >
-                  <Presentation aria-hidden className="size-3.5" /> Slides
+                  <Presentation aria-hidden className="size-3.5" /> {t.slides}
                 </a>
               ) : null}
-              {t.video ? (
+              {x.video ? (
                 <a
-                  href={t.video.href}
+                  href={x.video.href}
                   {...external}
                   className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary"
                 >
-                  <Play aria-hidden className="size-3.5" /> Recording
+                  <Play aria-hidden className="size-3.5" /> {t.recording}
                 </a>
               ) : null}
             </div>

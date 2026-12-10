@@ -1,10 +1,12 @@
 import type { NotFoundVM } from "@portfolio/contracts";
 import Link from "next/link";
 import { PageFrame } from "../primitives/page";
+import { ui } from "../strings";
 
 export function NotFoundPage({ vm }: { vm: NotFoundVM }) {
+  const t = ui(vm.site.locale);
   return (
-    <PageFrame title="Page not found" lede="That page doesn't exist, or it isn't public yet.">
+    <PageFrame title={t.notFound} lede={t.notFoundLede}>
       <ul className="flex flex-wrap gap-4">
         {vm.links.map((l) => (
           <li key={l.href}>

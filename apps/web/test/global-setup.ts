@@ -16,5 +16,11 @@ export default async function setup() {
   });
   await seed(db);
   process.env.DATABASE_URL = url;
-  return () => rmSync(dir, { recursive: true, force: true });
+  return () => {
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+    } catch {
+      // Windows can hold the SQLite file for a moment; the OS temp cleanup gets it.
+    }
+  };
 }

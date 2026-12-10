@@ -1,19 +1,21 @@
-import type { ArticleCardVM } from "@portfolio/contracts";
+import type { ArticleCardVM, Locale } from "@portfolio/contracts";
 import { Badge } from "@portfolio/ui/components/badge";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { external } from "../primitives/external";
+import { num, ui } from "../strings";
 
 /** Post rows: date, title, excerpt, tags. External articles carry their publisher. */
-export function ArticleList({ posts }: { posts: ArticleCardVM[] }) {
+export function ArticleList({ posts, locale }: { posts: ArticleCardVM[]; locale: Locale }) {
+  const t = ui(locale);
   return (
     <ul className="flex flex-col divide-y">
       {posts.map((a) => (
-        <li key={a.href} className="py-4 first:pt-0">
+        <li key={a.href} lang={a.lang} className="py-4 first:pt-0">
           <article className="flex flex-col gap-1.5">
             <p className="text-xs text-muted-foreground">
               <time dateTime={a.dateIso}>{a.date}</time>
-              {a.readingMin > 0 ? ` · ${a.readingMin} min read` : null}
+              {a.readingMin > 0 ? ` · ${t.minRead(num(locale, a.readingMin))}` : null}
               {a.external ? ` · ${a.external.publisher}` : null}
             </p>
             <h3 className="font-heading text-base font-semibold leading-6">
@@ -33,7 +35,7 @@ export function ArticleList({ posts }: { posts: ArticleCardVM[] }) {
             </h3>
             {a.excerpt ? <p className="text-sm text-muted-foreground">{a.excerpt}</p> : null}
             {a.tags.length > 0 ? (
-              <ul aria-label="Tags" className="flex flex-wrap gap-1.5 pt-1">
+              <ul aria-label={t.tags} className="flex flex-wrap gap-1.5 pt-1">
                 {a.tags.map((t) => (
                   <li key={t}>
                     <Badge variant="outline">{t}</Badge>

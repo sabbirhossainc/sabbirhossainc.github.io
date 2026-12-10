@@ -133,9 +133,13 @@ Faster, within a day: `turso db create portfolio-restore --from-db portfolio-pro
 - **Bad migration or data:** restore as above and point `DATABASE_URL` at the restored database.
   Migrations are expand-then-contract, so the previous release keeps working with the new schema.
 
+The Playwright config has two projects since Phase 12: `en` (every spec but `bangla.spec.ts`) and
+`bn` (only that spec, in a Bangla browser). Before building, the web server step runs
+`packages/db/scripts/e2e-bn-live.ts`, which flips `locale.bn` to live in the throwaway local
+database and refuses to touch anything but a `file:` URL. `ci.yml` runs `pnpm e2e`, so it needed no
+change.
+
 ## What CI deliberately does not do yet
 
-- **Bangla Playwright project**: Phase 12 adds the `bn` project; `ci.yml` runs `pnpm e2e`, so it
-  picks the project up without a workflow change.
 - **A nonce-based CSP**: ruled out for the public site (it needs fully dynamic rendering); see
   `quality.md` for the reasoning and the tighter `/admin` policy.
