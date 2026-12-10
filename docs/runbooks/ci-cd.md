@@ -15,7 +15,8 @@ the plan's CI/CD section is the design, this is the operating manual.
 | `sync.yml`          | Daily 03:00 Dhaka, and by hand          | `POST /api/cron/sync` (GitHub repos, deploy info) then `/api/cron/rollup` (analytics daily totals, 90-day prune).                                                                                                                                       |
 | `umami-backup.yml`  | Weekly                                  | `pg_dump` of Umami's Neon database, age-encrypted. See `umami-backup.md`.                                                                                                                                                                               |
 
-Scheduled workflows only run from the default branch. While `main` is still the v1 site they do
+Scheduled workflows only run from the default branch, and a manual run (`workflow_dispatch`) needs the
+workflow file on it too, so set the default branch to `v2` until the cutover merge. While `main` is still the v1 site they do
 nothing; they start when `v2` is merged at the cutover. Until `SITE_URL` and `CRON_SECRET` exist the
 two cron workflows print a notice and succeed.
 
