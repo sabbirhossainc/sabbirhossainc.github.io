@@ -30,7 +30,7 @@
   "devDependencies": {
     "@ladle/react": "^5.1.1",
     "@portfolio/config": "workspace:*",
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "next": "16.5.1",
