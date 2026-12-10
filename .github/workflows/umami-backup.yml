@@ -22,6 +22,8 @@ jobs:
   dump:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Environment secrets are only readable by a job that names the environment.
+    environment: umami-backup
     steps:
       - name: Install PostgreSQL 17 client and age
         # The runner's default client is older than Neon's server; pg_dump refuses that.

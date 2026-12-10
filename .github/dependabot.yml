@@ -1,0 +1,40 @@
+# Weekly, grouped, and through the same CI as everything else.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Dhaka
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      next-and-react:
+        patterns: ["next", "react", "react-dom", "@types/react*", "eslint-config-next"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+      auth:
+        patterns: ["better-auth", "@better-auth/*", "@simplewebauthn/*", "@oslojs/*"]
+      database:
+        patterns: ["drizzle-*", "@libsql/*"]
+      testing:
+        patterns: ["vitest", "@playwright/*", "playwright*", "@ladle/*"]
+      lint-and-format:
+        patterns: ["eslint*", "typescript-eslint", "prettier*", "dependency-cruiser"]
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Dhaka
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns: ["*"]
