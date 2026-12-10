@@ -1,3 +1,7 @@
 pnpm-lock.yaml
 docs/
 .next/
+
+# Written by release-please
+CHANGELOG.md
+.release-please-manifest.json
