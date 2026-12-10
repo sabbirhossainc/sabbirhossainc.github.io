@@ -15,3 +15,6 @@ test-results/
 .vercel/
 /.vscode/
 .lighthouseci/
+
+# Local backups and the age private key (never commit)
+.backup/
