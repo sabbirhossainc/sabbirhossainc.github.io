@@ -1,0 +1,75 @@
+# Cutover and launch (Phase 13)
+
+One sitting, about three hours. v1 stays online on GitHub Pages until step 4, so nothing breaks
+if you stop part-way. Claude has already prepared locally (nothing pushed): branch `v1` and the
+annotated tag `v1.0.0` (both at `0d5d452`, the last v1 commit on `main`), and the orphan branch
+`pages-redirect` (`index.html`, `404.html`, `.nojekyll`; forwards every path to sabbirhossain.dev).
+
+## Before you start (gate)
+
+- [ ] Phase 10 setup done (`docs/runbooks/ci-cd.md`): Vercel project (Root Directory `apps/web`), Turso
+      production database, GitHub environments and secrets, `SITE_URL=https://sabbirhossain.dev`.
+- [ ] Vercel env vars set for Production: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`/`_SECRET`
+      (OAuth app callback `https://sabbirhossain.dev/api/auth/callback/github`), `OWNER_EMAIL`, `OWNER_GITHUB_ID`,
+      `SECRET_BOX_KEY`, `ANALYTICS_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `BLOB_READ_WRITE_TOKEN`,
+      Turnstile keys, Umami variables.
+- [ ] `sabbirhossain.dev` and `www` attached in Vercel, DNS live, Resend SPF/DKIM/DMARC verified.
+- [ ] A pull request into `v2` has gone green (CI, Lighthouse), so the rulesets can be applied.
+- [ ] Authenticator app ready. You will enrol TOTP at the first sign-in and must save the ten backup codes.
+
+## 1. Archive v1 (b10b)
+
+```sh
+git fetch origin
+git push -u origin v1
+git push origin v1.0.0
+git push -u origin pages-redirect       # harmless until Pages uses it
+```
+
+## 2. Go live from v2 (b10a)
+
+1. Push `v2` if it is not already up to date.
+2. Actions → **Deploy production** → Run workflow → branch `v2`, tick **seed**. Approve the `production`
+   environment. It migrates Turso, seeds (including the Bangla rows), builds, deploys and smoke tests.
+3. Sign in at `https://sabbirhossain.dev/admin`: GitHub, then enrol TOTP, save backup codes.
+4. In the admin: upload the phone-free résumé (`/admin/profile`), set the default Open Graph image
+   (`/admin/settings`), write the case-study bodies and 1–3 blog posts, check Flags (growth pages stay hidden).
+5. Skim the Bangla in `/bn` (preview) and press "I have skimmed the Bangla" on the dashboard.
+
+## 3. Check end to end (b10c)
+
+- [ ] `/`, `/about`, `/projects`, a case study, `/blog`, `/contact` (send a test message, see it in the inbox and your email), `/search`, `/rss.xml`, `/sitemap.xml`, `/robots.txt`
+- [ ] `/pdf/sabbir_hossain_resume.pdf` downloads and has no phone number
+- [ ] Sign out, sign in again with the second factor; add a passkey on this host
+- [ ] A non-owner (private window, another GitHub account) gets 404 on `/admin`
+- [ ] Switch `locale.bn` to **live** in Admin → Flags when you are happy with `/bn`
+
+## 4. Redirect github.io at once (b10d)
+
+Settings → Pages → Deploy from a branch → `pages-redirect` / (root) → Save. Do not set a custom domain
+there and do not rename the repo. Check `https://sabbirhossainc.github.io/`, a deep link such as
+`/pdf/sabbir_hossain_resume.pdf` and a made-up path: each should land on the same path at sabbirhossain.dev.
+
+## 5. Merge v2 into main (b10e)
+
+1. Open a PR `v2` → `main`; wait for CI.
+2. **Create a merge commit** (not squash). `deploy.yml` runs once more (no-op migrations) and
+   release-please opens the `v2.0.0` release PR; merge it.
+3. Then: remove `release-as` from `release-please-config.json`; run `.github/scripts/apply-rulesets.sh main`
+   (edit `.github/rulesets/main.json` to squash only afterwards and run it again); add `lighthouse` to the
+   required checks if it is missing.
+4. Tidy: `git switch main && git pull --ff-only && git tag -l "v*"` shows `v1.0.0` and `v2.0.0`.
+
+## 6. After launch
+
+- [ ] Google Search Console: add `sabbirhossain.dev`, submit `https://sabbirhossain.dev/sitemap.xml` (p7c)
+- [ ] GitHub bio, LinkedIn headline and résumé say "Full-stack Developer" and link sabbirhossain.dev (p7d)
+- [ ] Follow `umami-backup.md` and the restore drill in `quality.md` if not done
+- [ ] Re-measure Lighthouse on the Vercel deployment
+
+## Rollback
+
+- **Bad release:** Vercel Instant Rollback, then fix forward.
+- **Bad data or migration:** Turso point-in-time restore (1 day on Free) or the nightly dump; repoint `DATABASE_URL`, redeploy.
+- **Abort the launch:** Pages → `v1` / (root) puts v1 back within minutes. If step 5 happened, revert with a PR
+  (`git revert -m 1 <merge-sha>`). `v2` and `v1.0.0` stay intact.
