@@ -59,8 +59,15 @@ jobs:
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        # pipefail: without it the pipe into tail hides a failed deploy and the
+        # step goes green (as on 2026-12-11, when the upload hit the limit).
+        # --archive=tgz uploads one archive instead of thousands of files: the
+        # free plan allows 5000 file uploads a day (code "api-upload-free").
+        shell: bash
         run: |
-          url="$(pnpm dlx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tail -n 1)"
+          set -euo pipefail
+          url="$(pnpm dlx vercel@latest deploy --prebuilt --prod --archive=tgz --token="$VERCEL_TOKEN" | tail -n 1)"
+          case "$url" in https://*) ;; *) echo "::error::vercel deploy printed no deployment URL"; exit 1 ;; esac
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed $url" >> "$GITHUB_STEP_SUMMARY"
 
