@@ -127,7 +127,7 @@ export function createServices(deps: PortfolioDeps) {
     sections: new SectionService({ ...shared, sections: r.sections, ordering: r.ordering }),
     settings,
     media,
-    resume: new ResumeService({ media, settings, pdf: deps.pdf, ownerEmail: deps.ownerEmail }),
+    resume: new ResumeService({ media, settings, pdf: deps.pdf }),
     inbox: new InboxService({
       ...shared,
       inbox: r.inbox,
