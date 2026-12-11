@@ -4,7 +4,7 @@ import { Button } from "@portfolio/ui/components/button";
 import { Input } from "@portfolio/ui/components/input";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { notifyFailure, notifySuccess, safeAction } from "@/lib/notify";
 import type { ActionResult } from "@portfolio/contracts";
 
 /** Paste a provider token. The server tests it with one read call before storing it. */
@@ -27,20 +27,22 @@ export function TokenForm({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
-      const r = await save({
-        provider,
-        token,
-        expiresAt: expires ? new Date(`${expires}T23:59:59Z`).toISOString() : null,
-        scopeNote: "deploy status",
-      });
+      const r = await safeAction(() =>
+        save({
+          provider,
+          token,
+          expiresAt: expires ? new Date(`${expires}T23:59:59Z`).toISOString() : null,
+          scopeNote: "deploy status",
+        }),
+      );
       if (r.ok) {
         setToken("");
         setErrors({});
-        toast.success(`${label} token tested and saved`);
+        notifySuccess(`${label} token tested and saved`);
         router.refresh();
       } else {
         setErrors(r.fieldErrors ?? {});
-        toast.error(r.message);
+        notifyFailure(r);
       }
     });
   };

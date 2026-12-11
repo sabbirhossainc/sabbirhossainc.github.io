@@ -2,6 +2,7 @@ import { AltEditor } from "@/components/admin/alt-editor";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { UploadForm } from "@/components/admin/upload-form";
+import { ACCEPT } from "@/lib/uploads";
 import { deleteMedia, uploadMedia } from "@/server/admin/actions";
 import { sdk } from "@/server/container";
 import { requireOwner } from "@/server/guard";
@@ -17,11 +18,7 @@ export default async function Media() {
         title="Media"
         description="Images and PDFs. Alt text is required on every file."
       />
-      <UploadForm
-        action={uploadMedia}
-        accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml,application/pdf"
-        withAlt
-      />
+      <UploadForm action={uploadMedia} accept={ACCEPT.media} withAlt />
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {page.items.map((m) => (
           <li key={m.id} className="grid gap-2 rounded-lg border p-3">

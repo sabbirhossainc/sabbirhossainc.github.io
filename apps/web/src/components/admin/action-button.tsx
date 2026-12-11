@@ -4,7 +4,7 @@ import type { ActionResult } from "@portfolio/contracts";
 import { Button } from "@portfolio/ui/components/button";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { toast } from "sonner";
+import { notifyFailure, notifySuccess, safeAction } from "@/lib/notify";
 
 /** Runs one bound server action, then refreshes the page. */
 export function ActionButton({
@@ -30,10 +30,10 @@ export function ActionButton({
       disabled={pending}
       onClick={() =>
         start(async () => {
-          const r = await action();
+          const r = await safeAction(action);
           if (!r) return;
-          if (!r.ok) return void toast.error(r.message);
-          toast.success(success);
+          if (!r.ok) return void notifyFailure(r);
+          notifySuccess(success);
           router.refresh();
         })
       }

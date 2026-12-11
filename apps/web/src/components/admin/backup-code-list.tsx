@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@portfolio/ui/components/button";
-import { toast } from "sonner";
+import { notifyError, notifySuccess } from "@/lib/notify";
 
 /** Freshly made backup codes, shown once, with copy and download. */
 export function BackupCodeList({ codes }: { codes: string[] }) {
@@ -23,8 +23,8 @@ export function BackupCodeList({ codes }: { codes: string[] }) {
           size="sm"
           onClick={() =>
             navigator.clipboard.writeText(text).then(
-              () => toast.success("Copied"),
-              () => toast.error("Copy failed; select the codes instead"),
+              () => notifySuccess("Copied"),
+              () => notifyError("Copy failed", "Select the codes and copy them instead."),
             )
           }
         >

@@ -1,4 +1,5 @@
 import { removeProjectCover, uploadProjectCover } from "@/server/admin/actions";
+import { ACCEPT } from "@/lib/uploads";
 import { ActionButton } from "./action-button";
 import { UploadForm } from "./upload-form";
 
@@ -40,7 +41,7 @@ export function ProjectCoverPanel({
       <UploadForm
         key={cover?.url ?? "none"}
         action={uploadProjectCover.bind(null, id)}
-        accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+        accept={ACCEPT.image}
         withAlt
         defaultAlt={cover?.alt ?? ""}
         label={cover ? "Replace image" : "Upload image"}

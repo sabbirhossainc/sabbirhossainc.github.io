@@ -7,7 +7,7 @@ import { Switch } from "@portfolio/ui/components/switch";
 import { Textarea } from "@portfolio/ui/components/textarea";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { notifyFailure, notifySuccess, safeAction } from "@/lib/notify";
 import type { FieldSpec } from "@/server/admin/form-spec";
 import { MarkdownField } from "./markdown-field";
 
@@ -79,16 +79,16 @@ export function EntityForm({
       if (v !== undefined) out[f.name] = v;
     }
     start(async () => {
-      const r = await action(out);
+      const r = await safeAction(() => action(out));
       if (r.ok) {
         setErrors({});
-        toast.success("Saved");
+        notifySuccess("Saved");
         const id = (r.data as { id?: string } | null)?.id;
         if (after) router.push(after.replace("{id}", id ?? ""));
         else router.refresh();
       } else {
         setErrors(r.fieldErrors ?? {});
-        toast.error(r.message);
+        notifyFailure(r);
       }
     });
   };

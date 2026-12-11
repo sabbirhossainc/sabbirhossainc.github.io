@@ -13,6 +13,7 @@ import {
 } from "@portfolio/portfolio-sdk";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { ACCEPT, checkUpload } from "@/lib/uploads";
 import { auth } from "../auth";
 import { githubToken, sdk } from "../container";
 import { requireFreshOwner, requireOwner } from "../guard";
@@ -129,17 +130,21 @@ export async function saveSetting(key: string, value: unknown): Promise<ActionRe
   }, log);
 }
 
-const fileOf = async (form: FormData, name = "file") => {
+const fileOf = async (form: FormData, accept: string, name = "file") => {
   const f = form.get(name);
   if (!(f instanceof File) || f.size === 0)
     throw new DomainError("VALIDATION", "Choose a file", { [name]: ["Required"] });
+  // The form checks this too; this is the check that counts.
+  const problem = checkUpload(f, accept);
+  if (problem)
+    throw new DomainError("VALIDATION", problem.title, { [name]: [problem.description] });
   return { name: f.name, mime: f.type, body: new Uint8Array(await f.arrayBuffer()) };
 };
 
 export async function uploadMedia(form: FormData): Promise<ActionResult<{ id: string }>> {
   const api = await admin();
   return toResult(async () => {
-    const file = await fileOf(form);
+    const file = await fileOf(form, ACCEPT.media);
     const m = await api.media.upload({ ...file, alt: String(form.get("alt") ?? "") });
     return { id: m.id };
   }, log);
@@ -152,9 +157,7 @@ export async function uploadProjectCover(
 ): Promise<ActionResult<{ id: string }>> {
   const api = await admin();
   return toResult(async () => {
-    const file = await fileOf(form);
-    if (!file.mime.startsWith("image/"))
-      throw new DomainError("VALIDATION", "The cover must be an image", { file: ["Images only"] });
+    const file = await fileOf(form, ACCEPT.image);
     const m = await api.media.upload({ ...file, alt: String(form.get("alt") ?? "") });
     await api.projects.setCover(id, m.id);
     return { id: m.id };
@@ -191,7 +194,7 @@ export async function uploadResume(
 ): Promise<ActionResult<{ version: number; updatedOn: string | null }>> {
   const api = await admin();
   return toResult(async () => {
-    const r = await api.resume.upload(await fileOf(form));
+    const r = await api.resume.upload(await fileOf(form, ACCEPT.pdf));
     return { version: r.version, updatedOn: r.updatedOn };
   }, log);
 }

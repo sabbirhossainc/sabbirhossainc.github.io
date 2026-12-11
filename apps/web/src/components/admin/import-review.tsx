@@ -3,7 +3,7 @@
 import type { ActionResult } from "@portfolio/contracts";
 import { Button } from "@portfolio/ui/components/button";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { notifyFailure, notifySuccess, safeAction } from "@/lib/notify";
 import type { FieldSpec } from "@/server/admin/form-spec";
 import { EntityForm } from "./entity-form";
 
@@ -38,11 +38,11 @@ export function ImportReview({
 
   const choose = (url: string) =>
     start(async () => {
-      const r = await copyImage(url, alt);
+      const r = await safeAction(() => copyImage(url, alt));
       if (r.ok) {
         setCover({ mediaId: r.data.mediaId, url });
-        toast.success("Image copied to your media library");
-      } else toast.error(r.message);
+        notifySuccess("Image copied to your media library");
+      } else notifyFailure(r);
     });
 
   return (
