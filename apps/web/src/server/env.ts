@@ -1,4 +1,5 @@
 import "server-only";
+import { siteUrl } from "./host-rule";
 
 /** Server environment, read once. Production refuses to start without secrets. */
 function read() {
@@ -25,6 +26,11 @@ function read() {
     /** Better Auth: signs session cookies and encrypts OAuth tokens. */
     BETTER_AUTH_SECRET: need("BETTER_AUTH_SECRET", "dev-only-better-auth-secret-0123456789abcdef"),
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+    /**
+     * The public site, for the admin's "View site" link. With split hosts the
+     * admin host's "/" is the admin itself, so the link needs the public origin.
+     */
+    SITE_URL: siteUrl(process.env.SITE_URL, process.env.ADMIN_HOST),
     /** GitHub OAuth app. Without it the sign-in button explains what is missing. */
     GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID ?? "",
     GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET ?? "",

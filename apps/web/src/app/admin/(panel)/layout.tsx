@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { signOut } from "@/server/admin/actions";
 import { ADMIN_NAV } from "@/server/admin/entities";
+import { env } from "@/server/env";
 import { requireOwner } from "@/server/guard";
 
 async function Shell({ children }: { children: React.ReactNode }) {
@@ -15,12 +16,15 @@ async function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/admin" className="font-heading font-semibold">
             sabbirhossain.dev
           </Link>
-          <Link
-            href="/"
+          <a
+            href={env.SITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-xs text-muted-foreground underline-offset-4 hover:underline"
           >
             View site
-          </Link>
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
         <AdminNav groups={ADMIN_NAV} />
         <form action={signOut} className="mt-6 grid gap-1">
