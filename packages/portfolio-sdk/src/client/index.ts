@@ -252,6 +252,7 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
         update: (id: string, raw: unknown) => x.projects.update(owner, id, raw),
         setFeatured: (id: string, rank: number | null) => x.projects.setFeatured(owner, id, rank),
         unlockField: (id: string, field: string) => x.projects.unlockField(owner, id, field),
+        setCover: (id: string, mediaId: string | null) => x.projects.setCover(owner, id, mediaId),
         remove: (id: string) => x.projects.remove(owner, id),
       },
       imports: {

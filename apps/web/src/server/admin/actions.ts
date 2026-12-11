@@ -145,6 +145,31 @@ export async function uploadMedia(form: FormData): Promise<ActionResult<{ id: st
   }, log);
 }
 
+/** Uploads an image to media and makes it the project's card image. */
+export async function uploadProjectCover(
+  id: string,
+  form: FormData,
+): Promise<ActionResult<{ id: string }>> {
+  const api = await admin();
+  return toResult(async () => {
+    const file = await fileOf(form);
+    if (!file.mime.startsWith("image/"))
+      throw new DomainError("VALIDATION", "The cover must be an image", { file: ["Images only"] });
+    const m = await api.media.upload({ ...file, alt: String(form.get("alt") ?? "") });
+    await api.projects.setCover(id, m.id);
+    return { id: m.id };
+  }, log);
+}
+
+/** Takes the image off the card. The file stays in Media. */
+export async function removeProjectCover(id: string): Promise<ActionResult<null>> {
+  const api = await admin();
+  return toResult(async () => {
+    await api.projects.setCover(id, null);
+    return null;
+  }, log);
+}
+
 export async function updateMediaAlt(id: string, alt: string): Promise<ActionResult<null>> {
   const api = await admin();
   return toResult(async () => {
