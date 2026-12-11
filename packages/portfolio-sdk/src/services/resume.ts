@@ -9,8 +9,8 @@ export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
  * The public "Download résumé" file (D56). The upload is refused when its
- * text holds a phone number or the owner's private email; each accepted
- * upload bumps the version in the `resume` setting.
+ * text holds a phone number; an email address is allowed (owner's choice,
+ * 11 Dec 2026). Each accepted upload bumps the version in the `resume` setting.
  */
 export class ResumeService {
   constructor(
@@ -18,7 +18,6 @@ export class ResumeService {
       media: MediaService;
       settings: SettingsService;
       pdf: PdfText;
-      ownerEmail: string;
     },
   ) {}
 
@@ -32,9 +31,6 @@ export class ResumeService {
     }
     const problems: string[] = [];
     if (containsPhone(text)) problems.push("It contains a phone number");
-    const email = this.d.ownerEmail.trim().toLowerCase();
-    if (email && text.toLowerCase().includes(email))
-      problems.push("It contains the private email address");
     if (!text.trim()) problems.push("No text found: export the PDF with selectable text");
     return problems;
   }

@@ -40,7 +40,7 @@ export default async function Profile(props: PageProps<"/admin/profile">) {
           <a className="underline" href="/pdf/sabbir_hossain_resume.pdf">
             /pdf/sabbir_hossain_resume.pdf
           </a>
-          . A file is refused if its text contains a phone number or your private email.
+          . A file is refused if its text contains a phone number; an email address is fine.
           {resume?.mediaId
             ? ` Current: version ${resume.version}, ${resume.updatedOn ?? ""}.`
             : " No file yet."}
