@@ -120,20 +120,13 @@ function pdf(text: string): Buffer {
   return Buffer.from(out, "latin1");
 }
 
-test("the résumé upload refuses a phone number and serves a clean file", async ({
+test("the résumé upload accepts a phone number and serves the new file", async ({
   page,
   request,
 }) => {
   await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }));
   await page.goto("/admin/profile");
   const file = page.getByLabel("File");
-  await file.setInputFiles({
-    name: "cv.pdf",
-    mimeType: "application/pdf",
-    buffer: pdf("Call +880 1712 345678"),
-  });
-  await page.getByRole("button", { name: "Upload résumé" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "phone number" })).toBeVisible();
 
   const versionNow = async () =>
     Number(
@@ -142,7 +135,7 @@ test("the résumé upload refuses a phone number and serves a clean file", async
       )?.[1] ?? 0,
     );
   const before = await versionNow();
-  const stamp = `E2E clean ${Date.now()}`;
+  const stamp = `E2E call +880 1712 345678 ${Date.now()}`;
   await file.setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf(stamp) });
   await page.getByRole("button", { name: "Upload résumé" }).click();
   await expect(page.getByText(`Current: version ${before + 1}`, { exact: false })).toBeVisible();
