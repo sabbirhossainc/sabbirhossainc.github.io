@@ -7,24 +7,24 @@ the plan's CI/CD section is the design, this is the operating manual.
 
 | File                | When                                    | What it does                                                                                                                                                                                                                                            |
 | ------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml`            | Pull request into `v2` or `main`        | Jobs `checks` (format, lint, typecheck, Vitest incl. contract tests, boundaries), `migrations` (schema matches SQL; fresh apply; seed twice), `stories` (Ladle build), `e2e` (Playwright, English, incl. axe and header checks), `lighthouse` (Lighthouse CI on the production build), `pr-title` (Conventional Commits). No secrets needed. |
+| `ci.yml`            | Pull request into `main`                | Jobs `checks` (format, lint, typecheck, Vitest incl. contract tests, boundaries), `migrations` (schema matches SQL; fresh apply; seed twice), `stories` (Ladle build), `e2e` (Playwright, English, incl. axe and header checks), `lighthouse` (Lighthouse CI on the production build), `pr-title` (Conventional Commits). No secrets needed. |
 | `deploy.yml`        | Push to `main`; run by hand (cutover)   | Migrates production, builds, deploys with the Vercel CLI, smoke-tests `SITE_URL`. `release-please` then opens or tags release PRs. Needs the owner's approval (environment `production`).                                                               |
 | `backup.yml`        | Nightly 02:30 Dhaka                     | SQL dump of production Turso, proves it restores into SQLite, age-encrypts, keeps 90 days as an artifact.                                                                                                                                               |
 | `publish-cron.yml`  | Every 15 minutes                        | `POST /api/cron/publish` (scheduled posts).                                                                                                                                                                                                             |
 | `sync.yml`          | Daily 03:00 Dhaka, and by hand          | `POST /api/cron/sync` (GitHub repos, deploy info) then `/api/cron/rollup` (analytics daily totals, 90-day prune).                                                                                                                                       |
 | `umami-backup.yml`  | Weekly                                  | `pg_dump` of Umami's Neon database, age-encrypted. See `umami-backup.md`.                                                                                                                                                                               |
 
-Scheduled workflows only run from the default branch, and a manual run (`workflow_dispatch`) needs the
-workflow file on it too, so set the default branch to `v2` until the cutover merge. While `main` is still the v1 site they do
-nothing; they start when `v2` is merged at the cutover. Until `SITE_URL` and `CRON_SECRET` exist the
-two cron workflows print a notice and succeed.
+Scheduled workflows only run from the default branch (`main`), and a manual run (`workflow_dispatch`)
+needs the workflow file there too. Until `SITE_URL` and `CRON_SECRET` exist the two cron workflows print
+a notice and succeed.
 
 Vercel's own Git deploys are off (`apps/web/vercel.json`: `git.deploymentEnabled: false`), so a
 deploy can never run before its migration.
 
 ## One-time setup (owner)
 
-Do these after pushing `v2`. Nothing in the repo can do them for you.
+Done for the launch (December 2026); kept as the reference for rebuilding the setup. Nothing in the repo
+can do them for you.
 
 ### 1. Vercel project (b1e)
 
@@ -82,20 +82,15 @@ release-please now picks the version from the commits. Release PRs are opened wi
 
 ### 5. Branch rulesets
 
-The first pull request into `v2` is the first run of every workflow; fix whatever it reports before
-applying the rulesets.
-
 ```sh
 gh auth login                                # as the repository owner
-.github/scripts/apply-rulesets.sh v2         # now, once CI has run once on a PR
-.github/scripts/apply-rulesets.sh main       # at the cutover, after v2 is merged
+.github/scripts/apply-rulesets.sh            # applies .github/rulesets/main.json; safe to run again
 ```
 
-Both require a pull request (0 approvals, conversations resolved), the checks `checks`,
+`main` requires a pull request (0 approvals, conversations resolved), the checks `checks`,
 `migrations`, `stories`, `e2e`, `lighthouse` and `pr-title`, a branch that is up to date, no force pushes and no
-deletion. `v2` allows squash merges only; `main` allows squash and merge commits, because the one-time
-`v2 → main` cutover is a merge commit (edit `.github/rulesets/main.json` to squash only afterwards,
-then run the script again).
+deletion, and squash merges only. (During the rebuild a `v2` branch had its own ruleset and `main` also allowed
+merge commits for the one-time `v2 → main` cutover; both were removed after the v2.0.0 release.)
 
 GitHub only offers a check as "required" after it has run once, so open the first PR, let CI finish,
 then apply the ruleset.
@@ -105,8 +100,8 @@ then apply the ruleset.
 - **Open a PR** into `main`: CI runs (format, lint, types, unit, migrations, stories, e2e, Lighthouse) on a
   local build. There are no preview deployments: `preview.yml` was removed after launch.
 - **Merge** with squash; the PR title becomes the commit, so it must be a Conventional Commit.
-- **Deploy** happens on push to `main`. For the launch, run "Deploy production" by hand from `v2`
-  with "seed" ticked (cutover steps in the plan).
+- **Deploy** happens on push to `main`, after you approve the `production` environment. Run it by hand
+  (Actions → Deploy production) to redeploy; tick "seed" only for an empty database.
 - **Run a cron job now**: Actions → "Daily sync and rollup" → Run workflow.
 
 ## Backups and the restore drill

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Creates or updates the branch rulesets in .github/rulesets with the GitHub CLI.
-#   .github/scripts/apply-rulesets.sh v2        # now
-#   .github/scripts/apply-rulesets.sh main      # at the cutover, once v2 is merged
+#   .github/scripts/apply-rulesets.sh main
 # Needs `gh auth login` as the repository owner. Safe to run again.
 set -euo pipefail
-name="${1:?usage: apply-rulesets.sh v2|main}"
+name="${1:-main}"
 file=".github/rulesets/$name.json"
 test -f "$file" || { echo "No $file" >&2; exit 2; }
 repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"

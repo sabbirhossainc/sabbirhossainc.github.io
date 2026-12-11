@@ -1,10 +1,10 @@
 name: CI
 
-# Every pull request into v2 or main. The job names below are the required
+# Every pull request into main. The job names below are the required
 # checks in .github/rulesets: checks, migrations, stories, e2e, lighthouse, pr-title.
 on:
   pull_request:
-    branches: [v2, main]
+    branches: [main]
     # "edited" re-runs pr-title when only the title changes.
     types: [opened, edited, synchronize, reopened]
   workflow_dispatch:
