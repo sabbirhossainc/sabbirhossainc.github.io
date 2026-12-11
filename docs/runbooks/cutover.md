@@ -88,7 +88,7 @@ git push -u origin pages-redirect       # harmless until Pages uses it
 
 ## 3. Check end to end (b10c)
 
-- [ ] `/`, `/about`, `/projects`, a case study, `/blog`, `/contact` (send a test message, see it in the inbox and your email), `/search`, `/rss.xml`, `/sitemap.xml`, `/robots.txt`
+- [ ] `/`, `/about`, `/projects`, a case study, `/blog`, `/contact` (send a test message, see it in the inbox and your email), `/search`, `/rss.xml`, `/sitemap/en.xml`, `/robots.txt`
 - [ ] `/pdf/sabbir_hossain_resume.pdf` downloads and has no phone number
 - [ ] Sign out, sign in again with the second factor; add a passkey on this host
 - [ ] A non-owner (private window, another GitHub account) gets 404 on `/admin`
@@ -105,7 +105,7 @@ there and do not rename the repo. Check `https://sabbirhossainc.github.io/`, a d
 1. Open a PR `v2` → `main`; wait for CI.
 2. **Create a merge commit** (not squash). `deploy.yml` runs once more (no-op migrations) and
    release-please opens the `v2.0.0` release PR; merge it.
-3. Then: remove `release-as` from `release-please-config.json`; run `.github/scripts/apply-rulesets.sh main`
+3. Then (done 11 Dec 2026): remove `release-as` from `release-please-config.json`; run `.github/scripts/apply-rulesets.sh main`
    (edit `.github/rulesets/main.json` to squash only afterwards and run it again); add `lighthouse` to the
    required checks if it is missing.
 4. Settings → General → Default branch → back to `main`.
@@ -113,7 +113,7 @@ there and do not rename the repo. Check `https://sabbirhossainc.github.io/`, a d
 
 ## 6. After launch
 
-- [ ] Google Search Console: add `sabbirhossain.dev`, submit `https://sabbirhossain.dev/sitemap.xml` (p7c)
+- [ ] Google Search Console: add `sabbirhossain.dev`, submit `https://sabbirhossain.dev/sitemap/en.xml` now, and `/sitemap/bn.xml` once `locale.bn` is live (it is empty in preview) (p7c; there is no `/sitemap.xml`)
 - [ ] GitHub bio, LinkedIn headline and résumé say "Full-stack Developer" and link sabbirhossain.dev (p7d)
 - [ ] Follow `umami-backup.md` and the restore drill in `quality.md` if not done
 - [ ] Re-measure Lighthouse on the Vercel deployment
