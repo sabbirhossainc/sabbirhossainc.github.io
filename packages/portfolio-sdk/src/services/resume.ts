@@ -1,16 +1,16 @@
 import { DomainError } from "../domain/errors";
 import type { Owner } from "../domain/owner";
 import type { PdfText } from "../ports/infra";
-import { containsPhone } from "../schemas/phone";
 import type { MediaService } from "./media";
 import type { SettingsService } from "./settings";
 
 export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
- * The public "Download résumé" file (D56). The upload is refused when its
- * text holds a phone number; an email address is allowed (owner's choice,
- * 11 Dec 2026). Each accepted upload bumps the version in the `resume` setting.
+ * The public "Download résumé" file (D56). Its text may hold a phone number
+ * and an email address (owner's choice, 11 Dec 2026); the upload is refused
+ * only when the PDF can't be read or has no text. Each accepted upload bumps
+ * the version in the `resume` setting.
  */
 export class ResumeService {
   constructor(
@@ -30,7 +30,6 @@ export class ResumeService {
       return ["The file could not be read as a PDF"];
     }
     const problems: string[] = [];
-    if (containsPhone(text)) problems.push("It contains a phone number");
     if (!text.trim()) problems.push("No text found: export the PDF with selectable text");
     return problems;
   }

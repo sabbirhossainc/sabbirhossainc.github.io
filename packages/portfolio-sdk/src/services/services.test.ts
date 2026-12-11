@@ -561,12 +561,10 @@ describe("résumé", () => {
     body: new TextEncoder().encode(text),
   });
 
-  it("refuses a phone number, allows an email address, and publishes a clean file", async () => {
+  it("allows a phone number and an email address, and publishes a new version", async () => {
     const a = sdk.admin(owner).resume;
-    await expect(a.upload(pdf("Call +880 1712 345678"))).rejects.toMatchObject({
-      code: "VALIDATION",
-      fieldErrors: { file: ["It contains a phone number"] },
-    });
+    const withPhone = await a.upload(pdf("Call +880 1712 345678"));
+    expect(withPhone.version).toBeGreaterThan(0);
     const withEmail = await a.upload(pdf("Mail OWNER@example.com"));
     expect(withEmail.version).toBeGreaterThan(0);
     await expect(a.upload({ ...pdf("ok"), mime: "image/png" })).rejects.toMatchObject({
