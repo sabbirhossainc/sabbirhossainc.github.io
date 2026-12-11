@@ -9,6 +9,17 @@ import { external } from "../primitives/external";
 import { SocialIcon } from "../primitives/social-icon";
 import { ui } from "../strings";
 
+/**
+ * Featured grid, sized by the space it is given rather than the viewport: one
+ * card per row until the box reaches 56rem, then two large tiles over three
+ * small ones. The home page's 640px column therefore always stacks.
+ */
+export const bentoGrid = "grid grid-cols-1 gap-4 @4xl:grid-cols-6";
+
+export function bentoSpan(size: ProjectCardVM["size"]) {
+  return size === "large" ? "@4xl:col-span-3" : "@4xl:col-span-2";
+}
+
 /** Live link with the wake-up badge beside it when the project has a note (D54). */
 export function ProjectLinks({
   liveUrl,

@@ -12,7 +12,7 @@ import Link from "next/link";
 import { PageFrame } from "../primitives/page";
 import { Section } from "../primitives/section";
 import { num, ui } from "../strings";
-import { ProjectCard, ProjectLinks } from "../sections/project-card";
+import { bentoGrid, bentoSpan, ProjectCard, ProjectLinks } from "../sections/project-card";
 
 /** Featured case studies, then the archive table of everything else. */
 export function ProjectsPage({ vm }: { vm: ProjectsPageVM }) {
@@ -22,15 +22,12 @@ export function ProjectsPage({ vm }: { vm: ProjectsPageVM }) {
     <PageFrame wide title={t.projects} lede={t.projectsLede}>
       {vm.featured.length > 0 ? (
         <Section id="featured" title={t.featured}>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
-            {vm.featured.map((p) => (
-              <ProjectCard
-                key={p.slug}
-                vm={p}
-                locale={locale}
-                className={p.size === "large" ? "sm:col-span-3" : "sm:col-span-2"}
-              />
-            ))}
+          <div className="@container">
+            <div className={bentoGrid}>
+              {vm.featured.map((p) => (
+                <ProjectCard key={p.slug} vm={p} locale={locale} className={bentoSpan(p.size)} />
+              ))}
+            </div>
           </div>
         </Section>
       ) : null}
