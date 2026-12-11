@@ -113,7 +113,7 @@ there and do not rename the repo. Check `https://sabbirhossainc.github.io/`, a d
 
 ## 6. After launch
 
-- [ ] Google Search Console: add `sabbirhossain.dev`, submit `https://sabbirhossain.dev/sitemap/en.xml` and `/sitemap/bn.xml` (p7c; there is no `/sitemap.xml`)
+- [ ] Google Search Console: add `sabbirhossain.dev`, submit `https://sabbirhossain.dev/sitemap/en.xml` now, and `/sitemap/bn.xml` once `locale.bn` is live (it is empty in preview) (p7c; there is no `/sitemap.xml`)
 - [ ] GitHub bio, LinkedIn headline and résumé say "Full-stack Developer" and link sabbirhossain.dev (p7d)
 - [ ] Follow `umami-backup.md` and the restore drill in `quality.md` if not done
 - [ ] Re-measure Lighthouse on the Vercel deployment
