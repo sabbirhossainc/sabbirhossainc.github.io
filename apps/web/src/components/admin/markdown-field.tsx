@@ -4,6 +4,7 @@ import { Button } from "@portfolio/ui/components/button";
 import { Textarea } from "@portfolio/ui/components/textarea";
 import { useState, useTransition } from "react";
 import { previewMarkdown } from "@/server/admin/actions";
+import { safeAction } from "@/lib/notify";
 
 /** Markdown with a live preview rendered by the site's own sanitising pipeline. */
 export function MarkdownField({
@@ -24,7 +25,7 @@ export function MarkdownField({
   const [pending, start] = useTransition();
   const show = () =>
     start(async () => {
-      const r = await previewMarkdown(value);
+      const r = await safeAction(() => previewMarkdown(value));
       setHtml(r.ok ? r.data.html : `<p>${r.message}</p>`);
     });
   return (

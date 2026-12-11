@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { toast } from "sonner";
+import { runAction } from "@/lib/notify";
 import { setFlag } from "@/server/admin/actions";
 
 const STATES = [
@@ -32,9 +32,7 @@ export function FlagSelect({
       onChange={(e) => {
         const v = e.target.value;
         start(async () => {
-          const r = await setFlag(flagKey, v, note);
-          if (!r.ok) toast.error(r.message);
-          else toast.success("Saved");
+          await runAction(() => setFlag(flagKey, v, note), "Saved");
           router.refresh();
         });
       }}

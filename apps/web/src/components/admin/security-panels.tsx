@@ -5,7 +5,7 @@ import { Input } from "@portfolio/ui/components/input";
 import { startRegistration } from "@simplewebauthn/browser";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { notifyError, notifyFailure, notifySuccess, safeAction } from "@/lib/notify";
 import {
   finishPasskeyRegistration,
   regenerateBackupCodes,
@@ -27,21 +27,24 @@ export function AddPasskey() {
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const o = await startPasskeyRegistration();
+          const o = await safeAction(startPasskeyRegistration);
           if (!o) return;
-          if (!o.ok) return void toast.error(o.message);
+          if (!o.ok) return void notifyFailure(o);
           let response: unknown;
           try {
             response = await startRegistration({
               optionsJSON: o.data.options as Parameters<typeof startRegistration>[0]["optionsJSON"],
             });
           } catch {
-            return void toast.error("The passkey prompt was closed or failed. Try again.");
+            return void notifyError(
+              "Passkey not added",
+              "The passkey prompt was closed or failed. Try again.",
+            );
           }
-          const r = await finishPasskeyRegistration(response, name);
+          const r = await safeAction(() => finishPasskeyRegistration(response, name));
           if (!r) return;
-          if (!r.ok) return void toast.error(r.message);
-          toast.success("Passkey added");
+          if (!r.ok) return void notifyFailure(r);
+          notifySuccess("Passkey added");
           setName("");
           router.refresh();
         });
@@ -110,9 +113,9 @@ export function NewBackupCodes() {
         disabled={pending}
         onClick={() =>
           start(async () => {
-            const r = await regenerateBackupCodes();
+            const r = await safeAction(regenerateBackupCodes);
             if (!r) return;
-            if (!r.ok) return void toast.error(r.message);
+            if (!r.ok) return void notifyFailure(r);
             setCodes(r.data.codes);
           })
         }

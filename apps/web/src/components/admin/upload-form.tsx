@@ -5,9 +5,14 @@ import { Button } from "@portfolio/ui/components/button";
 import { Input } from "@portfolio/ui/components/input";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { notifyError, notifyFailure, notifySuccess, safeAction } from "@/lib/notify";
+import { checkUpload, describeAccept, UPLOAD_MAX_LABEL } from "@/lib/uploads";
 
-/** File upload through a server action; shows the server's reasons when refused. */
+/**
+ * File upload through a server action. The file's type and size are checked
+ * here first, so a file the server would refuse is never sent; the server
+ * checks again and its reasons are shown when it refuses.
+ */
 export function UploadForm({
   action,
   accept,
@@ -33,15 +38,23 @@ export function UploadForm({
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
+        const file = fd.get("file");
+        if (file instanceof File && file.size > 0) {
+          const problem = checkUpload(file, accept);
+          if (problem) {
+            setErrors([problem.title, problem.description]);
+            return void notifyError(problem.title, problem.description);
+          }
+        }
         start(async () => {
-          const r = await action(fd);
+          const r = await safeAction(() => action(fd));
           if (!r.ok) {
             setErrors([r.message, ...Object.values(r.fieldErrors ?? {}).flat()]);
-            return void toast.error(r.message);
+            return void notifyFailure(r);
           }
           setErrors([]);
           ref.current?.reset();
-          toast.success("Uploaded");
+          notifySuccess("Uploaded", file instanceof File ? file.name : undefined);
           router.refresh();
         });
       }}
@@ -49,7 +62,18 @@ export function UploadForm({
       <label className="text-sm font-medium" htmlFor="upload-file">
         File
       </label>
-      <Input id="upload-file" name="file" type="file" accept={accept} required />
+      <Input
+        id="upload-file"
+        name="file"
+        type="file"
+        accept={accept}
+        required
+        aria-describedby="upload-file-hint"
+        onChange={() => setErrors([])}
+      />
+      <p id="upload-file-hint" className="text-xs text-muted-foreground">
+        {describeAccept(accept)}, up to {UPLOAD_MAX_LABEL}.
+      </p>
       {withAlt && (
         <>
           <label className="text-sm font-medium" htmlFor="upload-alt">

@@ -2,6 +2,7 @@ import { ProfileInput } from "@/server/admin/sdk";
 import { EntityForm } from "@/components/admin/entity-form";
 import { LocaleTabs, langOf, PageHeader } from "@/components/admin/page-header";
 import { UploadForm } from "@/components/admin/upload-form";
+import { ACCEPT } from "@/lib/uploads";
 import { saveProfile, uploadResume } from "@/server/admin/actions";
 import { fieldsFromSchema } from "@/server/admin/form-spec";
 import { sdk } from "@/server/container";
@@ -45,7 +46,7 @@ export default async function Profile(props: PageProps<"/admin/profile">) {
             ? ` Current: version ${resume.version}, ${resume.updatedOn ?? ""}.`
             : " No file yet."}
         </p>
-        <UploadForm action={uploadResume} accept="application/pdf" label="Upload résumé" />
+        <UploadForm action={uploadResume} accept={ACCEPT.pdf} label="Upload résumé" />
       </section>
     </>
   );

@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { notifyFailure, safeAction } from "@/lib/notify";
 import { reorderList, setVisible } from "@/server/admin/actions";
 
 export interface ListRow {
@@ -42,10 +42,10 @@ export function SortableList({
 
   const run = (fn: () => Promise<ActionResult<null>>, undo: ListRow[]) =>
     start(async () => {
-      const r = await fn();
+      const r = await safeAction(fn);
       if (!r.ok) {
         setRows(undo);
-        toast.error(r.message);
+        notifyFailure(r);
       } else router.refresh();
     });
 

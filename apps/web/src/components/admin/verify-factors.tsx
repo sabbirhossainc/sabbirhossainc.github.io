@@ -14,6 +14,7 @@ import {
   submitTotp,
 } from "@/server/admin/mfa-actions";
 import { BackupCodeList } from "./backup-code-list";
+import { safeAction } from "@/lib/notify";
 
 type Props = {
   enrolled: boolean;
@@ -102,7 +103,7 @@ function Enrol({
           disabled={pending}
           onClick={() =>
             start(async () => {
-              const r = await startTotpEnrolment();
+              const r = await safeAction(startTotpEnrolment);
               if (!r) return;
               if (!r.ok) return void setError(r.message);
               setSetup(r.data);
@@ -184,7 +185,7 @@ function PasskeyButton({ next, onOk }: { next: string; onOk: (next: string) => v
         onClick={() =>
           start(async () => {
             setError(null);
-            const o = await startPasskeySignIn();
+            const o = await safeAction(startPasskeySignIn);
             if (!o) return;
             if (!o.ok) return void setError(o.message);
             let response: unknown;
@@ -197,7 +198,7 @@ function PasskeyButton({ next, onOk }: { next: string; onOk: (next: string) => v
             } catch {
               return void setError("The passkey prompt was closed or failed. Try again.");
             }
-            const r = await finishPasskeySignIn(response, next);
+            const r = await safeAction(() => finishPasskeySignIn(response, next));
             if (!r) return;
             if (!r.ok) return void setError(r.message);
             onOk(r.data.next);
@@ -240,7 +241,7 @@ function CodeForm<T>({
         e.preventDefault();
         start(async () => {
           setError(null);
-          const r = await submit(code);
+          const r = await safeAction(() => submit(code));
           if (!r) return;
           if (!r.ok) {
             setCode("");

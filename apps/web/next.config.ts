@@ -35,6 +35,14 @@ const csp = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  experimental: {
+    serverActions: {
+      // Admin uploads: 4 MB files plus multipart overhead, under Vercel's
+      // 4.5 MB request limit. The default (1 MB) refused larger images before
+      // the action ran, so the form got a bare server error (src/lib/uploads.ts).
+      bodySizeLimit: "4.4mb",
+    },
+  },
   partialPrefetching: true,
   // Internal workspace packages ship TypeScript source; Next.js compiles them (D33).
   transpilePackages: [
