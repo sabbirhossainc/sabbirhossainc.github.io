@@ -2,8 +2,7 @@ name: Deploy production
 
 # Migrate first, then build and deploy, in one job so one approval covers both.
 # Vercel's own Git deploys are off (apps/web/vercel.json), so nothing can reach
-# production before its migration. Runs on every push to main, and by hand
-# from any branch: the cutover runs it once from v2.
+# production before its migration. Runs on every push to main, and by hand.
 on:
   push:
     branches: [main]
