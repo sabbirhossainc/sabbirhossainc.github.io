@@ -108,7 +108,7 @@ export function AwardsPage({ vm }: { vm: AwardsPageVM }) {
           <CardGrid>
             {vm.awards.map((a) => (
               <li key={a.id}>
-                <MagicCard className="h-full rounded-xl" gradientSize={200}>
+                <MagicCard className="glass-card h-full rounded-xl" gradientSize={200}>
                   <div className="flex h-full flex-col gap-2 p-5">
                     <p className="text-xs text-muted-foreground">
                       {a.date} · {a.kind}
@@ -139,7 +139,7 @@ export function PressPage({ vm }: { vm: PressPageVM }) {
           <CardGrid>
             {vm.mentions.map((m) => (
               <li key={m.id} lang={m.locale}>
-                <MagicCard className="h-full rounded-xl" gradientSize={200}>
+                <MagicCard className="glass-card h-full rounded-xl" gradientSize={200}>
                   <div className="flex h-full flex-col gap-2 p-5">
                     <p className="text-xs text-muted-foreground">
                       {m.date} · {m.outlet}

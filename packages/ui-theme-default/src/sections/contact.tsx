@@ -22,7 +22,7 @@ export function Contact({
   return (
     <Section id="contact" title={title ?? t.sectionContact}>
       <Reveal>
-        <div className="relative flex flex-col gap-4 overflow-hidden rounded-xl border p-6">
+        <div className="glass-card relative flex flex-col gap-4 overflow-hidden rounded-xl border p-6">
           <ShineBorder shineColor={["var(--primary)", "var(--highlight)"]} />
           <p className="font-heading text-lg font-semibold">{vm.heading}</p>
           <div className="flex flex-wrap items-center gap-2">

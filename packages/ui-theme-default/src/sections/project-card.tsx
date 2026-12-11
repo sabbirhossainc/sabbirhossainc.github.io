@@ -91,7 +91,7 @@ export function ProjectCard({
   const t = ui(locale);
   const large = vm.size === "large";
   return (
-    <MagicCard className={cn("rounded-xl", className)} gradientSize={220}>
+    <MagicCard className={cn("glass-card rounded-xl", className)} gradientSize={220}>
       <article lang={vm.lang} className="flex h-full flex-col gap-3 p-4">
         <div
           className={cn(

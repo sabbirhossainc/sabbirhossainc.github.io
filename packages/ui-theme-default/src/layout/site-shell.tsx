@@ -11,6 +11,7 @@ export function SiteShell({ site, nav, actions, slots, children }: LayoutProps) 
     <>
       <SkipLink locale={site.locale} />
       {slots?.banner}
+      <div aria-hidden className="site-backdrop pointer-events-none fixed inset-0 -z-20" />
       <Spotlight />
       <SiteHeader site={site} nav={nav} search={actions.search} end={slots?.headerEnd} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">

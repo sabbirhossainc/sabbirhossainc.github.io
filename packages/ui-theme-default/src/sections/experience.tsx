@@ -65,7 +65,7 @@ function Role({ item, t }: { item: ExperienceItemVM; t: Ui }) {
     <article
       lang={item.lang}
       className={cn(
-        "relative grid gap-2 overflow-hidden rounded-lg border px-4 py-4 sm:grid-cols-[10rem_1fr] sm:gap-4",
+        "glass-card relative grid gap-2 overflow-hidden rounded-lg border px-4 py-4 sm:grid-cols-[10rem_1fr] sm:gap-4",
         item.current && "border-primary/40 bg-card",
       )}
     >
