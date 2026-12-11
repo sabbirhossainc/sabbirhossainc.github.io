@@ -30,7 +30,7 @@ export function CoursesPage({ vm }: { vm: CoursesPageVM }) {
               <li key={c.slug} lang={c.locale}>
                 <Link
                   href={c.href}
-                  className="flex h-full flex-col gap-2 rounded-xl border p-5 transition-colors hover:border-primary"
+                  className="glass-card flex h-full flex-col gap-2 rounded-xl border p-5 transition-colors hover:border-primary"
                 >
                   <div className="flex gap-2">
                     <Badge variant="outline">{c.level}</Badge>

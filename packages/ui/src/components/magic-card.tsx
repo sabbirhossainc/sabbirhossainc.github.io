@@ -160,16 +160,20 @@ export function MagicCard(props: MagicCardProps) {
         `,
       }}
     >
-      <div className="bg-background absolute inset-px z-20 rounded-[inherit]" />
+      <div
+        data-slot="magic-card-fill"
+        className="bg-background absolute inset-px z-20 rounded-[inherit]"
+      />
 
       {mode === "gradient" && (
         <motion.div
           suppressHydrationWarning
+          data-slot="magic-card-spot"
           className="pointer-events-none absolute inset-px z-30 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
           style={{
             background: useMotionTemplate`
               radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
-                ${gradientColor},
+                var(--magic-card-spot-color, ${gradientColor}),
                 transparent 100%
               )
             `,

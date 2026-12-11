@@ -81,6 +81,56 @@
   }
 }
 
+/* Light-mode glass cards (public site only). Opt in with the `glass-card`
+   class; dark mode is untouched because every rule is scoped to :not(.dark).
+   !important beats MagicCard's inline gradient background; its opaque inner
+   fill is made transparent so the blur shows through. */
+:root:not(.dark) .glass-card {
+  --magic-card-spot-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  background: rgb(255 255 255 / 0.4) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  border-color: rgb(255 255 255 / 0.7);
+  box-shadow:
+    0 8px 32px rgb(11 26 25 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.6);
+}
+/* The hover glow goes *under* a frosted pane: the spot drops below the fill,
+   and the fill turns into translucent, blurring glass over it. */
+:root:not(.dark) .glass-card [data-slot="magic-card-fill"] {
+  background: rgb(255 255 255 / 0.45);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+:root:not(.dark) .glass-card [data-slot="magic-card-spot"] {
+  z-index: 10;
+}
+
+/* Light-mode page backdrop (public site only, rendered by SiteShell): soft
+   teal and amber washes so the glass cards have something to blur. */
+.site-backdrop {
+  display: none;
+}
+:root:not(.dark) .site-backdrop {
+  display: block;
+  background:
+    radial-gradient(
+      40rem 32rem at 8% 12%,
+      color-mix(in oklab, var(--primary) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      36rem 30rem at 92% 38%,
+      color-mix(in oklab, var(--highlight) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      44rem 34rem at 30% 92%,
+      color-mix(in oklab, var(--chart-2) 12%, transparent),
+      transparent 70%
+    );
+}
+
 /* Rendered Markdown (articles and case studies): SF Mono-style body, 1.8. */
 .prose-body {
   line-height: 1.8;
