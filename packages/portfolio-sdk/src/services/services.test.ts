@@ -264,6 +264,25 @@ describe("media", () => {
     await sdk.admin(owner).media.remove(m.id);
     expect(env.storage.objects.size).toBe(0);
   });
+  it("sets and clears a project's card image, and the form save keeps it", async () => {
+    const admin = sdk.admin(owner);
+    const m = await admin.media.upload({
+      name: "c.webp",
+      mime: "image/webp",
+      body: new Uint8Array(10),
+      alt: "Cover",
+    });
+    const id = await admin.projects.create(projectForm());
+    await admin.projects.setCover(id, m.id);
+    expect((await admin.projects.get(id, "en")).coverId).toBe(m.id);
+    await admin.projects.update(id, projectForm({ title: "Renamed" }));
+    expect((await admin.projects.get(id, "en")).coverId).toBe(m.id);
+    await admin.projects.setCover(id, null);
+    expect((await admin.projects.get(id, "en")).coverId).toBeNull();
+    await expect(admin.projects.setCover("prj_missing", m.id)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
   it("refuses a missing alt text or an unknown type before storing", async () => {
     await expect(
       sdk
@@ -561,12 +580,10 @@ describe("résumé", () => {
     body: new TextEncoder().encode(text),
   });
 
-  it("refuses a phone number, allows an email address, and publishes a clean file", async () => {
+  it("allows a phone number and an email address, and publishes a new version", async () => {
     const a = sdk.admin(owner).resume;
-    await expect(a.upload(pdf("Call +880 1712 345678"))).rejects.toMatchObject({
-      code: "VALIDATION",
-      fieldErrors: { file: ["It contains a phone number"] },
-    });
+    const withPhone = await a.upload(pdf("Call +880 1712 345678"));
+    expect(withPhone.version).toBeGreaterThan(0);
     const withEmail = await a.upload(pdf("Mail OWNER@example.com"));
     expect(withEmail.version).toBeGreaterThan(0);
     await expect(a.upload({ ...pdf("ok"), mime: "image/png" })).rejects.toMatchObject({

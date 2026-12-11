@@ -16,3 +16,15 @@ export function hostRule(host: string, path: string, adminHost: string | undefin
   }
   return isAdminPath(path) ? "not-found" : "pass";
 }
+
+/** SITE_URL if set; else the public host beside ADMIN_HOST; else this host ("/"). */
+export function siteUrl(explicit: string | undefined, adminHost: string | undefined): string {
+  if (explicit) return explicit.replace(/\/+$/, "") || "/";
+  if (adminHost) {
+    const host = adminHost.toLowerCase().replace(/^admin\./, "");
+    // Local split hosts (admin.localhost:3000) run on plain HTTP.
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
+    return `${local ? "http" : "https"}://${host}`;
+  }
+  return "/";
+}

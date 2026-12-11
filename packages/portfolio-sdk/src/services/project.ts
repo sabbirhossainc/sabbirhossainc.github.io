@@ -135,6 +135,22 @@ export class ProjectService {
     await afterWrite(this.d, owner, "project.feature", "project", id, [Tags.projects], { rank });
   }
 
+  /** Sets or clears the card image. The media row is uploaded first. */
+  async setCover(owner: Owner, id: string, mediaId: string | null): Promise<void> {
+    const cur = await this.d.reader.findById(id, { locale: "en", includeHidden: true });
+    if (!cur) throw notFound("Project");
+    await this.d.writer.updateBase(id, { coverId: mediaId });
+    await afterWrite(
+      this.d,
+      owner,
+      "project.cover",
+      "project",
+      id,
+      [Tags.projects, Tags.project(cur.slug)],
+      { mediaId },
+    );
+  }
+
   async unlockField(owner: Owner, id: string, field: string): Promise<void> {
     const cur = await this.d.reader.findById(id, { locale: "en", includeHidden: true });
     if (!cur) throw notFound("Project");

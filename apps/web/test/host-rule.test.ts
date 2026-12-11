@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostRule } from "../src/server/host-rule";
+import { hostRule, siteUrl } from "../src/server/host-rule";
 
 const ADMIN = "admin.example.dev";
 
@@ -20,5 +20,21 @@ describe("hostRule", () => {
     expect(hostRule("example.dev", "/admin/media", ADMIN)).toBe("not-found");
     expect(hostRule("example.dev", "/administrator", ADMIN)).toBe("pass");
     expect(hostRule("example.dev", "/about", ADMIN)).toBe("pass");
+  });
+});
+
+describe("siteUrl", () => {
+  it("prefers SITE_URL, without a trailing slash", () => {
+    expect(siteUrl("https://example.dev/", ADMIN)).toBe("https://example.dev");
+  });
+  it("drops admin. from the admin host when hosts are split", () => {
+    expect(siteUrl(undefined, "Admin.Example.dev")).toBe("https://example.dev");
+  });
+  it("uses http for a local admin host", () => {
+    expect(siteUrl(undefined, "admin.localhost:3000")).toBe("http://localhost:3000");
+  });
+  it("stays on this host when one host serves both", () => {
+    expect(siteUrl(undefined, undefined)).toBe("/");
+    expect(siteUrl("", undefined)).toBe("/");
   });
 });

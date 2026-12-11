@@ -1,5 +1,7 @@
 import { Button } from "@portfolio/ui/components/button";
+import { Skeleton } from "@portfolio/ui/components/skeleton";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/admin/page-header";
 import { markSkimmedAction } from "@/server/admin/translation-actions";
 import { coverage, STATUS_LABEL, type TranslationStatus } from "@/server/admin/translation";
@@ -8,7 +10,35 @@ import { requireOwner } from "@/server/guard";
 
 export const metadata = { title: "Dashboard" };
 
-export default async function Dashboard() {
+export default function Dashboard() {
+  return (
+    <>
+      <PageHeader
+        title="Dashboard"
+        description="Latest activity. Full numbers are under Analytics."
+      />
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardBody />
+      </Suspense>
+    </>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading dashboard">
+      <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-6">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-[84px] rounded-lg" />
+        ))}
+      </div>
+      <Skeleton className="mb-8 h-36 rounded-lg" />
+      <Skeleton className="h-40 rounded-lg" />
+    </div>
+  );
+}
+
+async function DashboardBody() {
   const api = sdk.admin((await requireOwner()).owner);
   const to = new Date();
   const week = { from: new Date(to.getTime() - 7 * 86_400_000), to, tz: "UTC" };
@@ -50,10 +80,6 @@ export default async function Dashboard() {
   ];
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        description="Latest activity. Full numbers are under Analytics."
-      />
       {expiring.map((t) => (
         <p
           key={t.provider}

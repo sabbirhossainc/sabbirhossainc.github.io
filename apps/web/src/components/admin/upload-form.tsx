@@ -12,11 +12,14 @@ export function UploadForm({
   action,
   accept,
   withAlt = false,
+  defaultAlt = "",
   label = "Upload",
 }: {
   action: (form: FormData) => Promise<ActionResult<unknown>>;
   accept: string;
   withAlt?: boolean;
+  /** Prefills the alt text, e.g. with the current image's. */
+  defaultAlt?: string;
   label?: string;
 }) {
   const router = useRouter();
@@ -52,7 +55,7 @@ export function UploadForm({
           <label className="text-sm font-medium" htmlFor="upload-alt">
             Alt text (required)
           </label>
-          <Input id="upload-alt" name="alt" required maxLength={300} />
+          <Input id="upload-alt" name="alt" required maxLength={300} defaultValue={defaultAlt} />
         </>
       )}
       {errors.length > 0 && (
