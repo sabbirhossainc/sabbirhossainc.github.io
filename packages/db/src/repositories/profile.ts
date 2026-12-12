@@ -159,6 +159,12 @@ export class DrizzleProfileRepo implements ProfileReader, ProfileWriter {
     });
   }
 
+  async setAvatar(mediaId: string | null): Promise<void> {
+    const [p] = await this.db.select({ id: s.profile.id }).from(s.profile).limit(1);
+    if (!p) throw new Error("Profile row missing: run the seed");
+    await this.db.update(s.profile).set({ avatarId: mediaId }).where(eq(s.profile.id, p.id));
+  }
+
   private expText(i: ExperienceInput) {
     return {
       company: i.company,

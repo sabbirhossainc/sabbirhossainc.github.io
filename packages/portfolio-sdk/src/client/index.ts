@@ -238,6 +238,7 @@ export function createPortfolioClient(deps: PortfolioDeps | (() => PortfolioDeps
     return {
       profile: {
         save: (raw: unknown) => x.profile.saveProfile(owner, raw),
+        setAvatar: (mediaId: string | null) => x.profile.setAvatar(owner, mediaId),
         experience: (l: "en" | "bn") => x.profile.experience(l, true),
         education: (l: "en" | "bn") => x.profile.education(l, true),
         skills: (l: "en" | "bn") => x.profile.skills(l, true),

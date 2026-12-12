@@ -173,6 +173,26 @@ export async function removeProjectCover(id: string): Promise<ActionResult<null>
   }, log);
 }
 
+/** Uploads an image to media and makes it the profile photo (home hero, share image). */
+export async function uploadAvatar(form: FormData): Promise<ActionResult<{ id: string }>> {
+  const api = await admin();
+  return toResult(async () => {
+    const file = await fileOf(form, ACCEPT.image);
+    const m = await api.media.upload({ ...file, alt: String(form.get("alt") ?? "") });
+    await api.profile.setAvatar(m.id);
+    return { id: m.id };
+  }, log);
+}
+
+/** Takes the photo off the profile. The file stays in Media. */
+export async function removeAvatar(): Promise<ActionResult<null>> {
+  const api = await admin();
+  return toResult(async () => {
+    await api.profile.setAvatar(null);
+    return null;
+  }, log);
+}
+
 export async function updateMediaAlt(id: string, alt: string): Promise<ActionResult<null>> {
   const api = await admin();
   return toResult(async () => {

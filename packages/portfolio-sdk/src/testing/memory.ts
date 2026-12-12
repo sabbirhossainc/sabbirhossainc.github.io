@@ -264,6 +264,11 @@ export class MemoryProfileRepo implements ProfileReader, ProfileWriter {
     };
     p.tr = [...p.tr.filter((t) => t.locale !== i.locale), row];
   }
+  async setAvatar(mediaId: string | null) {
+    const p = this.s.profile;
+    if (!p) throw new Error("no profile row");
+    p.avatarId = mediaId;
+  }
   async createExperience(i: ExperienceInput) {
     const id = memId("exp");
     const sort = Math.max(-1, ...this.s.experience.map((e) => e.base.sort)) + 1;
