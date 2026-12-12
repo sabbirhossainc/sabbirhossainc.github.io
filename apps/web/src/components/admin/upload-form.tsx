@@ -4,7 +4,7 @@ import type { ActionResult } from "@portfolio/contracts";
 import { Button } from "@portfolio/ui/components/button";
 import { Input } from "@portfolio/ui/components/input";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { notifyError, notifyFailure, notifySuccess, safeAction } from "@/lib/notify";
 import { checkUpload, describeAccept, UPLOAD_MAX_LABEL } from "@/lib/uploads";
 
@@ -31,6 +31,8 @@ export function UploadForm({
   const ref = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, start] = useTransition();
+  // Unique per form: a page can hold several (the profile photo and the résumé).
+  const id = useId();
   return (
     <form
       ref={ref}
@@ -59,27 +61,27 @@ export function UploadForm({
         });
       }}
     >
-      <label className="text-sm font-medium" htmlFor="upload-file">
+      <label className="text-sm font-medium" htmlFor={`${id}-file`}>
         File
       </label>
       <Input
-        id="upload-file"
+        id={`${id}-file`}
         name="file"
         type="file"
         accept={accept}
         required
-        aria-describedby="upload-file-hint"
+        aria-describedby={`${id}-file-hint`}
         onChange={() => setErrors([])}
       />
-      <p id="upload-file-hint" className="text-xs text-muted-foreground">
+      <p id={`${id}-file-hint`} className="text-xs text-muted-foreground">
         {describeAccept(accept)}, up to {UPLOAD_MAX_LABEL}.
       </p>
       {withAlt && (
         <>
-          <label className="text-sm font-medium" htmlFor="upload-alt">
+          <label className="text-sm font-medium" htmlFor={`${id}-alt`}>
             Alt text (required)
           </label>
-          <Input id="upload-alt" name="alt" required maxLength={300} defaultValue={defaultAlt} />
+          <Input id={`${id}-alt`} name="alt" required maxLength={300} defaultValue={defaultAlt} />
         </>
       )}
       {errors.length > 0 && (
