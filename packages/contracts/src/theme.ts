@@ -64,7 +64,7 @@ export interface LayoutProps {
 /** The home page frame: `lead` sits in the sticky left column on desktop. */
 export interface HomeLayoutProps {
   lead: ReactNode;
-  /** In-page links for the left column, from the sections actually rendered. */
+  /** In-page links for the sticky side column, from the sections actually rendered. */
   toc: { id: string; label: string }[];
   locale: Locale;
   children: ReactNode;

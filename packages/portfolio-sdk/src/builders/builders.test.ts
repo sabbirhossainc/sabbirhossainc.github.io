@@ -44,6 +44,18 @@ describe("SeoBuilder", () => {
     });
   });
 
+  it("uses the default image only when the page sets none", () => {
+    const base = () => new SeoBuilder(defaults).defaultImage("/uploads/me.webp");
+    expect(base().build().openGraph.image).toBe("https://sabbirhossain.dev/uploads/me.webp");
+    expect(base().image(null).build().openGraph.image).toBe(
+      "https://sabbirhossain.dev/uploads/me.webp",
+    );
+    expect(base().image("/uploads/cover.webp").build().openGraph.image).toBe(
+      "https://sabbirhossain.dev/uploads/cover.webp",
+    );
+    expect(new SeoBuilder(defaults).build().openGraph.image).toBeNull();
+  });
+
   it("adds Person and BlogPosting JSON-LD and trims long descriptions", () => {
     const m = new SeoBuilder(defaults)
       .description("x".repeat(300))

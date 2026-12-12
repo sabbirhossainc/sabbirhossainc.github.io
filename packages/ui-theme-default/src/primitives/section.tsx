@@ -25,7 +25,7 @@ export function PageTitle({ className, ...props }: ComponentProps<"h1">) {
 export function SectionHeading({ className, ...props }: ComponentProps<"h2">) {
   return (
     <h2
-      className={cn("font-heading text-[1.375rem] leading-[1.875rem] font-semibold", className)}
+      className={cn("font-heading text-[1.375rem] leading-7.5 font-semibold", className)}
       {...props}
     />
   );

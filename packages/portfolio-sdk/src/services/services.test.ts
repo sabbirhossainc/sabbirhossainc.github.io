@@ -283,6 +283,22 @@ describe("media", () => {
       code: "NOT_FOUND",
     });
   });
+  it("sets and clears the profile photo, and the profile form save keeps it", async () => {
+    const admin = sdk.admin(owner);
+    const m = await admin.media.upload({
+      name: "me.webp",
+      mime: "image/webp",
+      body: new Uint8Array(10),
+      alt: "Portrait",
+    });
+    await admin.profile.setAvatar(m.id);
+    const p = await sdk.public.profile.get("en");
+    expect(p.avatarId).toBe(m.id);
+    await admin.profile.save({ ...p, locale: "en" });
+    expect((await sdk.public.profile.get("en")).avatarId).toBe(m.id);
+    await admin.profile.setAvatar(null);
+    expect((await sdk.public.profile.get("en")).avatarId).toBeNull();
+  });
   it("refuses a missing alt text or an unknown type before storing", async () => {
     await expect(
       sdk

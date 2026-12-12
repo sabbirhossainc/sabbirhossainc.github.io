@@ -41,6 +41,14 @@ export class ProfileService {
     });
   }
 
+  /** Sets or clears the profile photo: the home hero and the site's share image. */
+  async setAvatar(owner: Owner, mediaId: string | null): Promise<void> {
+    await this.d.writer.setAvatar(mediaId);
+    await afterWrite(this.d, owner, "profile.avatar", "profile", null, [Tags.profile, Tags.site], {
+      mediaId,
+    });
+  }
+
   async createExperience(owner: Owner, raw: unknown): Promise<string> {
     const input = ExperienceInput.parse(raw);
     const id = await this.d.writer.createExperience(input);

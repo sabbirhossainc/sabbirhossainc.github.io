@@ -224,7 +224,9 @@
  * visible without JavaScript and before hydration, so the largest paint isn't
  * held back by the client bundle. Where scroll-driven animations exist, a block
  * reveals as it enters the viewport (blocks already on screen are simply
- * shown); elsewhere it plays once on load.
+ * shown); elsewhere it plays once on load. The scroll-driven version only
+ * rises and unblurs: a block caught half-way into the viewport (as Lighthouse
+ * sees the fold) must keep full opacity, or its text fails the contrast check.
  */
 @keyframes reveal {
   from {
@@ -242,9 +244,19 @@
   animation: reveal 0.4s ease-out both;
   animation-delay: var(--reveal-delay, 0s);
 }
+@keyframes reveal-rise {
+  from {
+    transform: translateY(8px);
+    filter: blur(6px);
+  }
+  to {
+    transform: none;
+    filter: blur(0);
+  }
+}
 @supports (animation-timeline: view()) {
   .reveal {
-    animation: reveal linear both;
+    animation: reveal-rise linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 30%;
     animation-delay: 0s;

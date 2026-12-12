@@ -50,6 +50,8 @@ export interface ProfileReader {
 }
 export interface ProfileWriter {
   saveProfile(input: ProfileInput): Promise<void>;
+  /** Sets or clears the profile photo (a media id). */
+  setAvatar(mediaId: string | null): Promise<void>;
   createExperience(input: ExperienceInput): Promise<string>;
   updateExperience(id: string, input: ExperienceInput): Promise<void>;
   removeExperience(id: string): Promise<void>;

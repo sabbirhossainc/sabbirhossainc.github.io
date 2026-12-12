@@ -1,4 +1,5 @@
 import { ProfileInput } from "@/server/admin/sdk";
+import { AvatarPanel } from "@/components/admin/avatar-panel";
 import { EntityForm } from "@/components/admin/entity-form";
 import { LocaleTabs, langOf, PageHeader } from "@/components/admin/page-header";
 import { UploadForm } from "@/components/admin/upload-form";
@@ -17,6 +18,7 @@ export default async function Profile(props: PageProps<"/admin/profile">) {
     sdk.public.profile.get(lang),
     api.settings.get("resume"),
   ]);
+  const [avatar] = profile.avatarId ? await sdk.public.media.byIds([profile.avatarId]) : [];
   const fields = fieldsFromSchema(ProfileInput, {
     bioMd: { label: "About", kind: "markdown" },
     knownFor: { label: "Known for", help: "Up to five facts, one per line" },
@@ -25,6 +27,7 @@ export default async function Profile(props: PageProps<"/admin/profile">) {
   return (
     <>
       <PageHeader title="Profile and résumé" />
+      <AvatarPanel avatar={avatar ? { url: avatar.url, alt: avatar.alt } : null} />
       <LocaleTabs href="/admin/profile" current={lang} />
       <EntityForm
         key={lang}

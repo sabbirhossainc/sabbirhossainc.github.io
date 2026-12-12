@@ -126,7 +126,9 @@ test("the résumé upload accepts a phone number and serves the new file", async
 }) => {
   await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }));
   await page.goto("/admin/profile");
-  const file = page.getByLabel("File");
+  // The page also has the profile photo's upload form; scope to the résumé section.
+  const resume = page.getByRole("region", { name: "Résumé (public PDF)" });
+  const file = resume.getByLabel("File");
 
   const versionNow = async () =>
     Number(
@@ -137,7 +139,7 @@ test("the résumé upload accepts a phone number and serves the new file", async
   const before = await versionNow();
   const stamp = `E2E call +880 1712 345678 ${Date.now()}`;
   await file.setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf(stamp) });
-  await page.getByRole("button", { name: "Upload résumé" }).click();
+  await resume.getByRole("button", { name: "Upload résumé" }).click();
   await expect(page.getByText(`Current: version ${before + 1}`, { exact: false })).toBeVisible();
   const r = await request.get("/pdf/sabbir_hossain_resume.pdf");
   expect(r.status()).toBe(200);
