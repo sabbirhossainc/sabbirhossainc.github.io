@@ -34,6 +34,7 @@ export class SeoBuilder {
     translated: Locale[];
     type: SeoMeta["openGraph"]["type"];
     image: string | null;
+    defaultImage: string | null;
     noindex: boolean;
     jsonLd: Record<string, unknown>[];
   } = {
@@ -42,6 +43,7 @@ export class SeoBuilder {
     translated: ["en"],
     type: "website",
     image: null,
+    defaultImage: null,
     noindex: false,
     jsonLd: [],
   };
@@ -72,6 +74,11 @@ export class SeoBuilder {
   }
   image(url: string | null) {
     this.m.image = url ? this.abs(url) : null;
+    return this;
+  }
+  /** The site's share image (the profile photo), used when the page sets no image of its own. */
+  defaultImage(url: string | null) {
+    this.m.defaultImage = url ? this.abs(url) : null;
     return this;
   }
   /** Coming-soon pages, search and English fallbacks inside /bn. */
@@ -128,7 +135,11 @@ export class SeoBuilder {
       description: this.m.description ?? this.defaults.description,
       canonical: this.url(this.m.locale),
       alternates,
-      openGraph: { type: this.m.type, image: this.m.image, locale: OG_LOCALE[this.m.locale] },
+      openGraph: {
+        type: this.m.type,
+        image: this.m.image ?? this.m.defaultImage,
+        locale: OG_LOCALE[this.m.locale],
+      },
       noindex: this.m.noindex,
       jsonLd: this.m.jsonLd,
     };

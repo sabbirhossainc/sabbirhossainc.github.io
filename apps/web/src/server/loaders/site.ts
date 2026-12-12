@@ -1,6 +1,13 @@
 import "server-only";
 import type { Locale, SeoVM } from "@portfolio/contracts";
-import { FlagService, type Media, type SeoDefaults, SeoBuilder } from "@portfolio/portfolio-sdk";
+import {
+  FlagService,
+  type Media,
+  type SeoDefaults,
+  SeoBuilder,
+  Tags,
+} from "@portfolio/portfolio-sdk";
+import { cacheLife, cacheTag } from "next/cache";
 import { sdk } from "../container";
 import { getFlags } from "../public";
 import type { MediaIndex } from "../view-models/map";
@@ -16,6 +23,21 @@ const FALLBACK_SEO: SeoDefaults = {
 /** Called inside cached loaders, so these reads share the loader's cache entry. */
 export async function seoDefaults(): Promise<SeoDefaults> {
   return (await sdk.public.settings.get("seo.defaults")) ?? FALLBACK_SEO;
+}
+
+/**
+ * The profile photo's URL, the share image of every page that has none of its
+ * own. Cached under the profile and media tags, so a new photo (or a deleted
+ * file) refreshes every page that used it.
+ */
+export async function shareImage(): Promise<string | null> {
+  "use cache";
+  cacheLife("max");
+  cacheTag(Tags.profile, Tags.media);
+  const p = await sdk.public.profile.get("en").catch(() => null);
+  if (!p?.avatarId) return null;
+  const [m] = await sdk.public.media.byIds([p.avatarId]);
+  return m?.url ?? null;
 }
 
 /** Locales whose site is live: English, plus Bangla once locale.bn is live. */
@@ -35,7 +57,9 @@ export async function seo(
 ): Promise<SeoVM> {
   const live = await liveLocales();
   const translated = (opts.translated ?? live).filter((l) => live.includes(l) || l === locale);
-  const b = build(new SeoBuilder(await seoDefaults()).locale(locale, translated));
+  const [defaults, fallbackImage] = await Promise.all([seoDefaults(), shareImage()]);
+  // Used only when the page sets no image of its own (a project or post cover).
+  const b = build(new SeoBuilder(defaults).locale(locale, translated).defaultImage(fallbackImage));
   if (locale !== "en" && (!live.includes(locale) || opts.fallback)) b.noindex();
   return b.build();
 }
