@@ -9,6 +9,16 @@ updates:
       time: "06:00"
       timezone: Asia/Dhaka
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7.0 ships no compiler API, so typescript-eslint, Next's
+      # type check and Ladle's typings cannot run on it. Revisit once 7.1
+      # brings the new API and typescript-eslint supports it.
+      - dependency-name: "typescript"
+        versions: [">=7"]
+      # Node types follow the runtime (Node 22 in CI, engines >=22), not the
+      # newest Node, or code could use APIs Node 22 does not have.
+      - dependency-name: "@types/node"
+        versions: [">=23"]
     commit-message:
       prefix: "chore(deps)"
     groups:
