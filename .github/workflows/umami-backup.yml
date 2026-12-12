@@ -59,7 +59,9 @@ jobs:
           case "$AGE_PUBLIC_KEY" in age1*) ;; *) echo "AGE_PUBLIC_KEY must be an age public key"; exit 1;; esac
           stamp="$(date -u +%Y%m%dT%H%M%SZ)"
           # Custom format is compressed and restorable table by table with pg_restore.
-          pg_dump --format=custom --no-owner --no-privileges "$UMAMI_DIRECT_DATABASE_URL" \
+          # neon_auth belongs to Neon's own Auth feature, not Umami, and Neon creates it in
+          # every new database, so restoring it would fail with "schema already exists".
+          pg_dump --format=custom --no-owner --no-privileges --exclude-schema=neon_auth "$UMAMI_DIRECT_DATABASE_URL" \
             | age --recipient "$AGE_PUBLIC_KEY" --output "umami-$stamp.dump.age"
           # An empty or truncated dump must fail the job, not look like a backup.
           size="$(stat -c %s "umami-$stamp.dump.age")"
