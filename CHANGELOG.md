@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.1.0](https://github.com/sabbirhossainc/sabbirhossainc.github.io/compare/v2.0.0...v2.1.0) (2026-12-12)
+
+
+### Features
+
+* **admin:** allow an email address in the résumé PDF ([#13](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/13)) ([2a8b933](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/2a8b9331e8801b73a953561b979271981ba88b20))
+* **admin:** dashboard loading skeleton, card image upload, résumé phone, View site link ([#17](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/17)) ([418305c](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/418305c79ed610319bf4b1224aa1f186e3090eec))
+* favicons, profile photo and a hero band layout ([#23](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/23)) ([8e90bb4](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/8e90bb4df2a9ff1945c734672b1ae1f3cf1fcd80))
+* **theme:** light-mode glass cards and Contact nav highlight ([#20](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/20)) ([f62b259](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/f62b2591e40a530e8503978beb06f50f895e5d4a))
+
+
+### Bug Fixes
+
+* **admin:** explain refused uploads in a toast instead of a server error ([#19](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/19)) ([2cafe17](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/2cafe1724bb9c61db037ac5c3c2877c8d3724d22))
+* **ci:** fail the deploy when vercel deploy fails, upload as one archive ([#18](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/18)) ([feec4af](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/feec4af8984b070310a24f9e8ec56699ada0f90c))
+* **ci:** install a pinned age 1.4 so backups can encrypt to post-quantum keys ([#21](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/21)) ([f3c344c](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/f3c344ce1013d8c4c30125772a92face3b763d13))
+* **theme:** give featured project cards room in the home column ([#15](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/15)) ([4d01d8f](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/4d01d8f9e42eaf4f89c921883276c123e6966a47))
+
 ## [2.0.0](https://github.com/sabbirhossainc/sabbirhossainc.github.io/compare/v1.0.0...v2.0.0) (2026-12-10)
 
 
