@@ -25,13 +25,27 @@ jobs:
     # Environment secrets are only readable by a job that names the environment.
     environment: umami-backup
     steps:
-      - name: Install PostgreSQL 17 client and age
+      - name: Install PostgreSQL 17 client
         # The runner's default client is older than Neon's server; pg_dump refuses that.
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y curl ca-certificates age
+          sudo apt-get install -y curl ca-certificates
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y postgresql-client-17
+
+      - name: Install age
+        # Pinned release, not apt: age-keygen 1.4 makes post-quantum keys (age1pq…),
+        # which Ubuntu's older package can't encrypt to. Same pin as backup.yml.
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          set -euo pipefail
+          curl -fsSL -o age.tar.gz "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
+          echo "$AGE_SHA256  age.tar.gz" | sha256sum -c -
+          sudo tar -xzf age.tar.gz -C /usr/local/bin --strip-components=1 age/age
+          rm age.tar.gz
+          age --version
 
       - name: Dump and encrypt
         env:

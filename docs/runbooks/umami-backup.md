@@ -35,8 +35,11 @@ components are already in the layout and load only on Vercel.
 
 `.github/workflows/umami-backup.yml` dumps Neon every Sunday, encrypts with age and keeps it 90 days.
 
-1. `age-keygen -o umami-backup.key` on your own machine. **Keep the private key (`umami-backup.key`) outside the repo,
-   in a password manager.** The line starting `# public key: age1…` is the public key.
+1. Either reuse the portfolio backup key (its public key is the `BACKUP_AGE_RECIPIENT` variable, the private key is
+   `.backup/backup.key`, git-ignored), or make a separate one with `age-keygen -o umami-backup.key`. **Keep the
+   private key outside the repo, in a password manager.** The line starting `# public key: age1…` is the public key.
+   age 1.4 makes post-quantum keys (`age1pq1…`); the workflows install a pinned age 1.4 for that reason, so don't
+   switch them back to Ubuntu's `apt` package, which can't encrypt to them.
 2. GitHub → Settings → Environments → new environment `umami-backup` → secrets:
    - `AGE_PUBLIC_KEY`: the `age1…` public key
    - `UMAMI_DIRECT_DATABASE_URL`: the Neon **direct** connection string
