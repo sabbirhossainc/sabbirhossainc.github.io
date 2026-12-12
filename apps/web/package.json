@@ -42,7 +42,7 @@
     "react-day-picker": "^10.0.2",
     "react-dom": "19.3.1",
     "react-tweet": "^3.3.1",
-    "recharts": "3.8.0",
+    "recharts": "3.11.3",
     "rehype-sanitize": "^6",
     "rehype-slug": "^6",
     "rehype-stringify": "^10",
@@ -62,14 +62,14 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/hast": "^3.0.5",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }
