@@ -1,5 +1,6 @@
 import { Code2, Globe, Link as LinkIcon, type LucideIcon } from "lucide-react";
 import type { SVGProps } from "react";
+import { cn } from "@portfolio/ui/lib/utils";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -35,7 +36,21 @@ const ICONS: Record<string, LucideIcon | ((p: IconProps) => React.JSX.Element)> 
   website: Globe,
 };
 
+const BRAND_COLORS: Record<string, string> = {
+  github: "text-[#181717] dark:text-white",
+  linkedin: "text-[#0a66c2]",
+  facebook: "text-[#0866ff]",
+  x: "text-black dark:text-white",
+  devto: "text-[#0a0a0a] dark:text-white",
+  freecodecamp: "text-[#0a0a23] dark:text-[#f1be32]",
+};
+
 export function SocialIcon({ platform, className }: { platform: string; className?: string }) {
   const Icon = ICONS[platform] ?? LinkIcon;
-  return <Icon aria-hidden className={className ?? "size-4"} />;
+  return (
+    <Icon
+      aria-hidden
+      className={cn(className ?? "size-4", BRAND_COLORS[platform] ?? "text-current")}
+    />
+  );
 }

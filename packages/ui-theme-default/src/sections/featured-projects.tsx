@@ -2,6 +2,7 @@ import type { ProjectCardVM } from "@portfolio/contracts";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "@portfolio/contracts";
+import { localePath } from "../primitives/paths";
 import { ui } from "../strings";
 import { Reveal } from "../primitives/reveal";
 import { Section } from "../primitives/section";
@@ -18,7 +19,7 @@ export function FeaturedProjects({
   locale: Locale;
 }) {
   const t = ui(locale);
-  const archive = vm[0]?.href.replace(/\/[^/]+$/, "") ?? "/projects";
+  const archive = localePath(locale, "/projects#archive");
   return (
     <Section id="projects" title={title ?? t.sectionProjects}>
       <div className="@container">
