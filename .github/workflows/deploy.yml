@@ -90,7 +90,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         with:
           # A pull request opened with the default token doesn't start CI, so a
           # personal access token is used when one is set (docs/runbooks/ci-cd.md).
