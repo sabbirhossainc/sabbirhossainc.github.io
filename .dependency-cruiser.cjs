@@ -6,6 +6,7 @@ const SDK = "^packages/portfolio-sdk/src";
 const CONTRACTS = "^packages/contracts/src";
 const DB = "^packages/db/src";
 const INTEGRATIONS = "^packages/integrations/src";
+const SERVER = "^packages/server/src";
 const THEMES = "^packages/ui-theme-[^/]+/";
 const TEST = "\.(test|spec)\.tsx?$";
 
@@ -68,10 +69,18 @@ module.exports = {
       to: { path: [DB, "^apps/"] },
     },
     {
+      name: "server-package-is-next-free",
+      comment:
+        "The shared composition root serves two Next.js apps; the Next-specific adapters (cache) stay in each app.",
+      severity: "error",
+      from: { path: SERVER },
+      to: { path: ["^apps/", "node_modules/(next|react|react-dom)/"] },
+    },
+    {
       name: "owner-minted-by-guard-only",
       comment: "Only the guard may create an Owner.",
       severity: "error",
-      from: { pathNot: ["^apps/web/src/server/guard\.ts$", SDK] },
+      from: { pathNot: ["^apps/admin/src/server/guard\.ts$", SDK] },
       to: { path: `${SDK}/(internal|domain/owner)\.ts$` },
     },
     {
@@ -82,16 +91,40 @@ module.exports = {
     },
     {
       name: "ui-never-touches-data",
-      comment: "Pages, components and themes in the app go through server/ (loaders, actions).",
+      comment: "Pages, components and themes in an app go through server/ (loaders, actions).",
       severity: "error",
-      from: { path: "^apps/web/src/(app|components|themes)/" },
-      to: { path: [SDK, DB, INTEGRATIONS] },
+      from: { path: "^apps/(web|admin)/src/(app|components|themes)/" },
+      to: { path: [SDK, DB, INTEGRATIONS, SERVER] },
     },
     {
       name: "only-the-container-picks-adapters",
       severity: "error",
-      from: { path: "^apps/web/src/", pathNot: "^apps/web/src/server/container\.ts$" },
+      from: {
+        path: "^apps/(web|admin)/src/",
+        pathNot: "^apps/(web|admin)/src/server/container\.ts$",
+      },
       to: { path: [DB, INTEGRATIONS] },
+    },
+    {
+      name: "apps-dont-cross",
+      comment:
+        "The public site and the admin are separate apps; they share code only through packages.",
+      severity: "error",
+      from: { path: "^apps/web/" },
+      to: { path: "^apps/admin/" },
+    },
+    {
+      name: "apps-dont-cross-back",
+      severity: "error",
+      from: { path: "^apps/admin/" },
+      to: { path: "^apps/web/" },
+    },
+    {
+      name: "admin-never-loads-the-public-theme",
+      comment: "The admin's look is its own (spec: admin-appearance).",
+      severity: "error",
+      from: { path: "^apps/admin/" },
+      to: { path: THEMES },
     },
   ],
   options: {

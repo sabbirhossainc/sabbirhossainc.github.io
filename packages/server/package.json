@@ -1,0 +1,41 @@
+{
+  "name": "@portfolio/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Server composition root and environment shared by the public site and the admin (D19).",
+  "exports": {
+    "./env": "./src/env.ts",
+    "./container": "./src/container.ts",
+    "./markdown": "./src/markdown.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@portfolio/db": "workspace:*",
+    "@portfolio/integrations": "workspace:*",
+    "@portfolio/portfolio-sdk": "workspace:*",
+    "@shikijs/rehype": "^4",
+    "better-auth": "^1.7.30",
+    "hast-util-to-string": "^3.0.1",
+    "rehype-sanitize": "^6",
+    "rehype-slug": "^6",
+    "rehype-stringify": "^10",
+    "remark-gfm": "^4",
+    "remark-parse": "^11",
+    "remark-rehype": "^11",
+    "server-only": "^0.0.1",
+    "shiki": "^4",
+    "ulid": "^3.0.2",
+    "unified": "^11"
+  },
+  "devDependencies": {
+    "@portfolio/config": "workspace:*",
+    "@types/hast": "^3.0.5",
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

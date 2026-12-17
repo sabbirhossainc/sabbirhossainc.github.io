@@ -1,8 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3100);
-export const E2E_AUTH_SECRET = "e2e-better-auth-secret-0123456789abcdefgh";
-export const E2E_OWNER_GITHUB_ID = "424242";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -33,21 +31,19 @@ export default defineConfig({
     timeout: 180_000,
     // Throwaway values so the production build can start against local.db.
     env: {
+      // Pinned: process env wins over .env.local, which may point at a remote database.
+      DATABASE_URL: "file:../../packages/db/local.db",
       SECRET_BOX_KEY: process.env.SECRET_BOX_KEY ?? "ZTJlLW9ubHktc2VjcmV0LWJveC1rZXktMzItYnl0ZXM=",
       ANALYTICS_SECRET: process.env.ANALYTICS_SECRET ?? "e2e-analytics-secret",
       OWNER_EMAIL: process.env.OWNER_EMAIL ?? "owner@localhost",
       // Cloudflare's documented always-pass Turnstile test keys.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
       TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
-      // Admin: sessions are made by e2e/admin.spec.ts directly in local.db.
-      BETTER_AUTH_SECRET: E2E_AUTH_SECRET,
-      BETTER_AUTH_URL: `http://localhost:${PORT}`,
-      GITHUB_CLIENT_ID: "e2e-client-id",
-      GITHUB_CLIENT_SECRET: "e2e-client-secret",
-      OWNER_GITHUB_ID: E2E_OWNER_GITHUB_ID,
+      // The admin app's cache refresh calls (tested from apps/admin/e2e).
+      REVALIDATE_SECRET: "e2e-revalidate-secret",
       // Signed cron routes (Phase 9).
       CRON_SECRET: "e2e-cron-secret",
-      // Uploads go to apps/web/.uploads instead of Vercel Blob.
+      // Uploads go to the repo's .uploads (shared with the admin) instead of Vercel Blob.
       E2E: "1",
     },
   },

@@ -1,10 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { E2E_OWNER_GITHUB_ID } from "../playwright.config";
-import { cleanUp, makeSession, signIn } from "./admin-session";
 
-/** Phase 11: accessibility, SEO files, security headers and the admin's strict CSP. */
-test.afterAll(() => cleanUp());
+/** Phase 11: accessibility, SEO files and security headers (the admin's CSP: apps/admin/e2e). */
 
 // Live routes at launch (hidden pages 404 and are covered by growth.spec.ts).
 const ROUTES = ["/", "/about", "/projects", "/projects/dua-rakaah", "/blog", "/contact", "/search"];
@@ -127,26 +124,10 @@ test("the public site loads with no CSP violations or console errors", async ({ 
   expect(problems.filter((p) => /content security policy|refused to/i.test(p))).toEqual([]);
 });
 
-test("the admin allows no third-party script hosts or frames and still hydrates", async ({
-  page,
-}) => {
-  const violations: string[] = [];
-  page.on("console", (m) => {
-    if (/content security policy|refused to/i.test(m.text())) violations.push(m.text());
-  });
-  const s = makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true });
-  await signIn(page, s.cookie);
-  const res = await page.goto("/admin");
-  const csp = res!.headers()["content-security-policy"]!;
-  const script = csp.split(";").find((d) => d.trim().startsWith("script-src"))!;
-  expect(script).not.toMatch(/https?:/);
-  expect(csp).toContain("frame-src 'none'");
-  expect(csp).toContain("connect-src 'self'");
-  expect(csp).not.toContain("challenges.cloudflare.com");
-  expect(res!.headers()["cache-control"]).toContain("no-store");
-  expect(res!.headers()["x-content-type-options"]).toBe("nosniff");
-  expect(res!.headers()["strict-transport-security"]).toBeTruthy();
-  await page.waitForLoadState("load");
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
-  expect(violations).toEqual([]);
+test("the admin and auth endpoints are plain 404s here, never a redirect", async ({ request }) => {
+  for (const p of ["/admin", "/admin/projects", "/admin/sign-in", "/api/auth/get-session"]) {
+    const r = await request.get(p, { maxRedirects: 0 });
+    expect(r.status(), p).toBe(404);
+    expect(r.headers()["x-robots-tag"] ?? "", p).toContain("noindex");
+  }
 });

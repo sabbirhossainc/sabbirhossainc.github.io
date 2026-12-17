@@ -35,7 +35,8 @@ export type ErrorCode = z.infer<typeof ErrorCode>;
 
 /** What every server action returns. */
 export type ActionResult<T> =
-  | { ok: true; data: T }
+  /** `warning`: it worked, but something the owner should know went wrong after (e.g. a cache refresh). */
+  | { ok: true; data: T; warning?: string }
   | { ok: false; code: ErrorCode; message: string; fieldErrors?: Record<string, string[]> };
 
 const Url = z.string().refine((v) => /^(https?:\/\/|\/)/.test(v), "absolute URL or root path");

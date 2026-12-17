@@ -38,10 +38,3 @@ export async function listPosts(locale: Locale, limit = 20, offset = 0, tag?: st
   cacheTag(Tags.articles);
   return sdk.public.articles.list(locale, { limit, offset, ...(tag ? { tag } : {}) });
 }
-
-export async function getSiteTheme() {
-  "use cache";
-  cacheLife("max");
-  cacheTag(Tags.settings, Tags.site);
-  return (await sdk.public.settings.get("site.theme")) ?? "default";
-}
