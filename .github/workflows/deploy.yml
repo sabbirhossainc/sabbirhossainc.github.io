@@ -1,8 +1,11 @@
 name: Deploy production
 
-# Migrate first, then build and deploy, in one job so one approval covers both.
-# Vercel's own Git deploys are off (apps/web/vercel.json), so nothing can reach
-# production before its migration. Runs on every push to main, and by hand.
+# Migrate first, then build and deploy both apps, in one job so one approval
+# covers all of it: the public site (VERCEL_PROJECT_ID, root apps/web), then
+# the admin (VERCEL_ADMIN_PROJECT_ID, root apps/admin). The public site goes
+# first because the admin refreshes it. Vercel's own Git deploys are off (each
+# app's vercel.json), so nothing can reach production before its migration.
+# Runs on every push to main, and by hand.
 on:
   push:
     branches: [main]
@@ -34,7 +37,6 @@ jobs:
       url: ${{ vars.SITE_URL }}
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
       DATABASE_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
     steps:
@@ -48,17 +50,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.seed
         run: pnpm db:seed
 
-      - name: Pull Vercel settings and build
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          pnpm dlx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
-          pnpm dlx vercel@latest build --prod --token="$VERCEL_TOKEN"
-
-      - name: Deploy
+      - name: Build and deploy the public site
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         # pipefail: without it the pipe into tail hides a failed deploy and the
         # step goes green (as on 2026-12-11, when the upload hit the limit).
         # --archive=tgz uploads one archive instead of thousands of files: the
@@ -66,10 +62,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          pnpm dlx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@latest build --prod --token="$VERCEL_TOKEN"
           url="$(pnpm dlx vercel@latest deploy --prebuilt --prod --archive=tgz --token="$VERCEL_TOKEN" | tail -n 1)"
           case "$url" in https://*) ;; *) echo "::error::vercel deploy printed no deployment URL"; exit 1 ;; esac
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Deployed $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployed the public site: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build and deploy the admin
+        id: deploy-admin
+        # The admin project can live under its own Vercel scope with its own
+        # token: VERCEL_ADMIN_TOKEN and VERCEL_ADMIN_ORG_ID, when set, win over
+        # the public project's VERCEL_TOKEN and VERCEL_ORG_ID.
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_ADMIN_TOKEN || secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ADMIN_ORG_ID || secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_ADMIN_PROJECT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The public build's settings and output must not leak into this one.
+          rm -rf .vercel
+          pnpm dlx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@latest build --prod --token="$VERCEL_TOKEN"
+          url="$(pnpm dlx vercel@latest deploy --prebuilt --prod --archive=tgz --token="$VERCEL_TOKEN" | tail -n 1)"
+          case "$url" in https://*) ;; *) echo "::error::vercel deploy printed no deployment URL"; exit 1 ;; esac
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed the admin: $url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Smoke test the live site
         if: vars.SITE_URL != ''
@@ -79,6 +98,25 @@ jobs:
           # The cron routes must refuse a caller without the secret.
           code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "${{ vars.SITE_URL }}/api/cron/publish")"
           case "$code" in 401|404) ;; *) echo "::error::/api/cron/publish answered $code without credentials"; exit 1 ;; esac
+          # The admin lives in its own app now: here it is a plain 404.
+          code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "${{ vars.SITE_URL }}/admin")"
+          [ "$code" = 404 ] || { echo "::error::the public site answered $code for /admin"; exit 1; }
+          # The refresh endpoint must refuse a caller without the secret.
+          code="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 -X POST "${{ vars.SITE_URL }}/api/revalidate")"
+          [ "$code" = 401 ] || { echo "::error::/api/revalidate answered $code without credentials"; exit 1; }
+
+      - name: Smoke test the admin
+        # Set the ADMIN_URL variable (https://admin.sabbirhossain.dev) once the
+        # domain points at the admin project (docs/runbooks/cutover.md).
+        if: vars.ADMIN_URL != ''
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors \
+            --max-time 30 --output /dev/null "${{ vars.ADMIN_URL }}/admin/sign-in"
+          # The host's root goes to the admin, and the admin to its sign-in.
+          loc="$(curl --silent --output /dev/null --write-out '%{redirect_url}' --max-time 30 "${{ vars.ADMIN_URL }}/")"
+          case "$loc" in */admin) ;; *) echo "::error::${{ vars.ADMIN_URL }}/ redirected to '$loc', not /admin"; exit 1 ;; esac
+          loc="$(curl --silent --output /dev/null --write-out '%{redirect_url}' --max-time 30 "${{ vars.ADMIN_URL }}/admin")"
+          case "$loc" in */admin/sign-in*) ;; *) echo "::error::/admin redirected to '$loc', not the sign-in"; exit 1 ;; esac
 
   release:
     # release-please reads the Conventional Commits on main, keeps CHANGELOG.md

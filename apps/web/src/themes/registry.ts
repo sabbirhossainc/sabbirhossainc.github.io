@@ -5,7 +5,7 @@ import { type ComponentProps, createElement } from "react";
 
 /**
  * Installed themes (D62). Adding one is a new entry here; nothing else in the
- * app, SDK or database changes. The admin's `site.theme` picks the active one.
+ * app, SDK or database changes. themes/active-id.ts names the active one.
  */
 export class ThemeRegistry {
   private themes = new Map<string, Theme>();

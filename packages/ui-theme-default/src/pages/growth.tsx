@@ -108,9 +108,15 @@ export function AwardsPage({ vm }: { vm: AwardsPageVM }) {
           <CardGrid>
             {vm.awards.map((a) => (
               <li key={a.id}>
-                <MagicCard className="glass-card h-full rounded-xl" gradientSize={200}>
+                <MagicCard
+                  className="glass-card h-full rounded-xl"
+                  gradientSize={200}
+                  gradientFrom="var(--brand-from)"
+                  gradientTo="var(--brand-to)"
+                  gradientColor="var(--brand-glow)"
+                >
                   <div className="flex h-full flex-col gap-2 p-5">
-                    <p className="text-xs text-muted-foreground">
+                    <p className="font-mono text-xs text-muted-foreground">
                       {a.date} · {a.kind}
                     </p>
                     <h2 className="font-heading text-base font-semibold leading-6">
@@ -139,9 +145,15 @@ export function PressPage({ vm }: { vm: PressPageVM }) {
           <CardGrid>
             {vm.mentions.map((m) => (
               <li key={m.id} lang={m.locale}>
-                <MagicCard className="glass-card h-full rounded-xl" gradientSize={200}>
+                <MagicCard
+                  className="glass-card h-full rounded-xl"
+                  gradientSize={200}
+                  gradientFrom="var(--brand-from)"
+                  gradientTo="var(--brand-to)"
+                  gradientColor="var(--brand-glow)"
+                >
                   <div className="flex h-full flex-col gap-2 p-5">
-                    <p className="text-xs text-muted-foreground">
+                    <p className="font-mono text-xs text-muted-foreground">
                       {m.date} · {m.outlet}
                     </p>
                     <h2 className="font-heading text-base font-semibold leading-6">

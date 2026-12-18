@@ -13,14 +13,24 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* D18: JetBrains Mono shipped; Apple devices get the system SF Mono; Bangla in Noto Sans Bengali. */
-  --font-heading: var(--font-jetbrains), ui-monospace, monospace, var(--font-noto-bengali);
-  --font-sans:
-    ui-monospace, "SFMono-Regular", "SF Mono", var(--font-jetbrains), Menlo, Consolas,
-    var(--font-noto-bengali), monospace;
-  --font-mono: var(--font-sans);
+  /* Font roles (adopt-brand-theme-and-typography D4, replacing D18): Space
+     Grotesk for headings and body text alike (Inter by name only, never
+     downloaded), JetBrains Mono for code, tags and figures. Bangla falls
+     through to Noto Sans Bengali. */
+  --font-heading:
+    var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-noto-bengali);
+  --font-sans: var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-noto-bengali);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-bengali: var(--font-noto-bengali), ui-sans-serif, sans-serif;
   --color-highlight: var(--highlight);
+  /* Brand extension tokens (D2), defined in the theme's :root/.dark. */
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+  --color-brand-glow: var(--brand-glow);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-surface-glass: var(--surface-glass);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
   --container-site: 75rem; /* 1200px */
   --container-prose: 68ch;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -138,13 +148,14 @@
     scroll-padding-top: 5rem;
   }
   body {
-    font-size: 0.96875rem; /* 15.5px */
-    line-height: 1.68;
+    font-size: 1rem;
+    line-height: 1.65;
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-heading);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   /* Bangla: Noto Sans Bengali, larger and looser, no tracking (plan: Bangla). */
@@ -156,6 +167,29 @@
   body:lang(bn) {
     font-size: 1.0625rem;
     line-height: 1.85;
+  }
+  /* Technical text: real monospace with tabular figures (D4): code, tags,
+     badges, dates and figures. Badges are matched by shadcn's data-slot so the
+     vendored component stays untouched. After the Bangla rule and as specific,
+     so code stays monospace on Bangla pages too. */
+  :is(code, pre, kbd, samp, .font-mono, [data-slot="badge"]) {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  /* JetBrains Mono has no Bengali glyphs: Bangla text inside technical text
+     falls back to Noto Sans Bengali rather than an arbitrary system face. */
+  :lang(bn) :is(code, pre, kbd, samp, .font-mono, [data-slot="badge"]) {
+    font-family: var(--font-mono), var(--font-noto-bengali);
+  }
+}
+
+/* Bangla headings keep Noto Sans Bengali with no tracking, even where markup
+   adds font-heading or a tracking utility: the utilities layer outranks base,
+   so this sits there, more specific than a single utility class. */
+@layer utilities {
+  :lang(bn) :is(h1, h2, h3, .font-heading) {
+    font-family: var(--font-bengali);
+    letter-spacing: 0;
   }
 }
 

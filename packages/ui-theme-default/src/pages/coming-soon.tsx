@@ -16,7 +16,8 @@ export function ComingSoonPage({ vm }: { vm: ComingSoonPageVM }) {
         className="absolute inset-0 -z-10 [mask-image:radial-gradient(60%_60%_at_50%_40%,white,transparent)] motion-reduce:hidden"
         squareSize={4}
         gridGap={6}
-        color="#0b6b63"
+        // A canvas can't read CSS variables: this mirrors the theme's --brand-from.
+        color="#ff3333"
         maxOpacity={0.15}
         flickerChance={0.08}
       />

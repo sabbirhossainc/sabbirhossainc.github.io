@@ -16,8 +16,8 @@ const VERCEL_SCRIPTS = "https://va.vercel-scripts.com";
  * caching the performance targets rely on. So public pages keep
  * 'unsafe-inline' for scripts; the risk is bounded because stored Markdown is
  * sanitised, JSON-LD escapes "<", and nothing user-supplied reaches a script.
- * /admin is dynamic and owner-only, so src/proxy.ts gives it a strict
- * nonce-based policy instead (see server/csp.ts).
+ * The admin is a separate app (apps/admin) with its own strict nonce-based
+ * policy.
  */
 const csp = [
   "default-src 'self'",
@@ -35,14 +35,6 @@ const csp = [
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  experimental: {
-    serverActions: {
-      // Admin uploads: 4 MB files plus multipart overhead, under Vercel's
-      // 4.5 MB request limit. The default (1 MB) refused larger images before
-      // the action ran, so the form got a bare server error (src/lib/uploads.ts).
-      bodySizeLimit: "4.4mb",
-    },
-  },
   partialPrefetching: true,
   // Internal workspace packages ship TypeScript source; Next.js compiles them (D33).
   transpilePackages: [
@@ -50,13 +42,13 @@ const nextConfig: NextConfig = {
     "@portfolio/contracts",
     "@portfolio/db",
     "@portfolio/integrations",
+    "@portfolio/server",
     "@portfolio/ui",
     "@portfolio/ui-theme-default",
   ],
   async headers() {
     return [
       {
-        // Every path, /admin included.
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -64,12 +56,8 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           // HTTPS only for two years, subdomains included (stats. is on Vercel too).
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          { key: "Content-Security-Policy", value: csp },
         ],
-      },
-      {
-        // /admin gets its own policy from the proxy.
-        source: "/((?!admin).*)",
-        headers: [{ key: "Content-Security-Policy", value: csp }],
       },
     ];
   },

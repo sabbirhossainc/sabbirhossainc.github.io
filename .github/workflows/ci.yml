@@ -72,10 +72,17 @@ jobs:
       - run: pnpm --filter @portfolio/ui-theme-default typecheck
       - run: pnpm --filter @portfolio/ui-theme-default stories:build
 
-  e2e:
+  e2e-app:
+    # One run per app. The admin's run starts the public site too, so a save
+    # in the admin is checked on the public pages (apps/admin/playwright.config.ts).
+    name: e2e (${{ matrix.app }})
     needs: [checks, migrations]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [web, admin]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -84,18 +91,28 @@ jobs:
           pnpm db:migrate
           pnpm db:seed
       - name: Install Chromium
-        run: pnpm --filter @portfolio/web exec playwright install --with-deps chromium
-      - name: Playwright (builds and starts the app itself)
-        run: pnpm --filter @portfolio/web e2e
+        run: pnpm --filter @portfolio/${{ matrix.app }} exec playwright install --with-deps chromium
+      - name: Playwright (builds and starts the apps itself)
+        run: pnpm --filter @portfolio/${{ matrix.app }} e2e
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.app }}
           path: |
-            apps/web/playwright-report
-            apps/web/test-results
+            apps/${{ matrix.app }}/playwright-report
+            apps/${{ matrix.app }}/test-results
           retention-days: 7
           if-no-files-found: ignore
+
+  e2e:
+    # The required check (.github/rulesets): green only when every app's run is.
+    if: always()
+    needs: [e2e-app]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every app's e2e run passed
+        run: test "${{ needs.e2e-app.result }}" = "success"
 
   lighthouse:
     # Lighthouse on the production build: accessibility, best practices and SEO
@@ -110,10 +127,8 @@ jobs:
       ANALYTICS_SECRET: ci-analytics-secret
       OWNER_EMAIL: owner@localhost
       BETTER_AUTH_SECRET: ci-better-auth-secret-0123456789abcdefghij
-      BETTER_AUTH_URL: http://localhost:3200
-      GITHUB_CLIENT_ID: ci-client-id
-      GITHUB_CLIENT_SECRET: ci-client-secret
       OWNER_GITHUB_ID: "424242"
+      REVALIDATE_SECRET: ci-revalidate-secret
       CRON_SECRET: ci-cron-secret
       E2E: "1"
     steps:

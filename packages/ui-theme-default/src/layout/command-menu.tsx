@@ -89,7 +89,7 @@ export function CommandMenu({
         aria-keyshortcuts="Control+K Meta+K"
       >
         <Search aria-hidden className="size-3.5" />
-        <kbd className="font-sans">⌘K</kbd>
+        <kbd>⌘K</kbd>
       </button>
       <CommandDialog
         open={open}
