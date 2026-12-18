@@ -71,8 +71,12 @@ jobs:
 
       - name: Build and deploy the admin
         id: deploy-admin
+        # The admin project can live under its own Vercel scope with its own
+        # token: VERCEL_ADMIN_TOKEN and VERCEL_ADMIN_ORG_ID, when set, win over
+        # the public project's VERCEL_TOKEN and VERCEL_ORG_ID.
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_ADMIN_TOKEN || secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ADMIN_ORG_ID || secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_ADMIN_PROJECT_ID }}
         shell: bash
         run: |

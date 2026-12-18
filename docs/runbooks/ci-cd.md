@@ -62,7 +62,7 @@ Plan names `SECRETS_KEY` and `ANALYTICS_SALT_SEED`; the code's names are `SECRET
 
 | Environment   | Required reviewers | Secrets                                                                                                      | Variables                                    |
 | ------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `production`  | **you**            | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (public), `VERCEL_ADMIN_PROJECT_ID`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | `SITE_URL` = `https://sabbirhossain.dev`, `ADMIN_URL` = `https://admin.sabbirhossain.dev` (set it once the domain points at the admin project) |
+| `production`  | **you**            | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (public), `VERCEL_ADMIN_PROJECT_ID`, `VERCEL_ADMIN_TOKEN` and `VERCEL_ADMIN_ORG_ID` (only when the admin project has its own scope or token), `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | `SITE_URL` = `https://sabbirhossain.dev`, `ADMIN_URL` = `https://admin.sabbirhossain.dev` (set it once the domain points at the admin project) |
 | `scheduled`   | **none** (a reviewer would stall every 15-minute run) | `CRON_SECRET` (same value as in Vercel), `TURSO_DATABASE_URL`, `TURSO_BACKUP_TOKEN` (the read-only token) | `SITE_URL`, `BACKUP_AGE_RECIPIENT` (an `age1…` public key) |
 | `umami-backup`| none               | see `umami-backup.md`                                                                                        |                                              |
 
