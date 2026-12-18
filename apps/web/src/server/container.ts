@@ -14,4 +14,3 @@ export const sdk = createPortfolioClient(() =>
 
 /** Server-side Turnstile check for the contact form. */
 export const humanCheck = new TurnstileCheck(env.TURNSTILE_SECRET_KEY);
-
