@@ -22,6 +22,6 @@
     "@portfolio/portfolio-sdk": "workspace:*",
     "@simplewebauthn/server": "^14.2.0",
     "@vercel/blob": "^2.9.0",
-    "unpdf": "^3.0.0"
+    "unpdf": "^3.1.0"
   }
 }
