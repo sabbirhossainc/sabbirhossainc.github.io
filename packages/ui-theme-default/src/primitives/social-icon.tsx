@@ -25,11 +25,19 @@ const X = (p: IconProps) => (
     <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93Zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41Z" />
   </svg>
 );
+const Instagram = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} {...p}>
+    <rect x="2" y="2" width="20" height="20" rx="5.5" />
+    <circle cx="12" cy="12" r="4.5" />
+    <circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none" />
+  </svg>
+);
 
 const ICONS: Record<string, LucideIcon | ((p: IconProps) => React.JSX.Element)> = {
   github: GitHub,
   linkedin: LinkedIn,
   facebook: Facebook,
+  instagram: Instagram,
   x: X,
   devto: Code2,
   freecodecamp: Code2,
@@ -40,6 +48,7 @@ const BRAND_COLORS: Record<string, string> = {
   github: "text-[#181717] dark:text-white",
   linkedin: "text-[#0a66c2]",
   facebook: "text-[#0866ff]",
+  instagram: "text-[#e1306c]",
   x: "text-black dark:text-white",
   devto: "text-[#0a0a0a] dark:text-white",
   freecodecamp: "text-[#0a0a23] dark:text-[#f1be32]",
