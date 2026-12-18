@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.1.0](https://github.com/sabbirhossainc/sabbirhossainc.github.io/compare/v2.0.0...v2.1.0) (2026-12-18)
+
+
+### Features
+
+* **admin:** allow an email address in the résumé PDF ([#13](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/13)) ([2a8b933](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/2a8b9331e8801b73a953561b979271981ba88b20))
+* **admin:** dashboard loading skeleton, card image upload, résumé phone, View site link ([#17](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/17)) ([418305c](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/418305c79ed610319bf4b1224aa1f186e3090eec))
+* **admin:** split the admin into its own app ([#29](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/29)) ([14ccad4](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/14ccad41bc9e3faa3d87d8231c8874ea04e3d110))
+* favicons, profile photo and a hero band layout ([#23](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/23)) ([8e90bb4](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/8e90bb4df2a9ff1945c734672b1ae1f3cf1fcd80))
+* **social:** add Instagram as a social link platform ([#33](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/33)) ([c7ec114](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/c7ec114a1c4308d72bed0f784d21645a7d50c6a2))
+* **theme:** adopt the brand theme, typography and gradient CTAs ([#34](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/34)) ([7642c0b](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/7642c0bf8edf847fd14ce27513dbe62e89ab8394))
+* **theme:** light-mode glass cards and Contact nav highlight ([#20](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/20)) ([f62b259](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/f62b2591e40a530e8503978beb06f50f895e5d4a))
+* **theme:** replace the header logo with the Sh monogram ([#36](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/36)) ([25f70a0](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/25f70a0b3e7f352bdd27bf3e1d6d74ec6f691473))
+* update Bengali font to Anek Bangla and enhance site backdrop with grid mask ([#37](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/37)) ([e32d69e](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/e32d69e8d0ccc2a058cf244cbc796ea53491efb5))
+
+
+### Bug Fixes
+
+* **admin:** explain refused uploads in a toast instead of a server error ([#19](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/19)) ([2cafe17](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/2cafe1724bb9c61db037ac5c3c2877c8d3724d22))
+* **ci:** deploy the admin with its own Vercel token and scope ([#31](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/31)) ([fade0da](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/fade0da4b111d8bd27212867fd453841d64dde19))
+* **ci:** fail the deploy when vercel deploy fails, upload as one archive ([#18](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/18)) ([feec4af](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/feec4af8984b070310a24f9e8ec56699ada0f90c))
+* **ci:** install a pinned age 1.4 so backups can encrypt to post-quantum keys ([#21](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/21)) ([f3c344c](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/f3c344ce1013d8c4c30125772a92face3b763d13))
+* **theme:** give featured project cards room in the home column ([#15](https://github.com/sabbirhossainc/sabbirhossainc.github.io/issues/15)) ([4d01d8f](https://github.com/sabbirhossainc/sabbirhossainc.github.io/commit/4d01d8f9e42eaf4f89c921883276c123e6966a47))
+
 ## [2.0.0](https://github.com/sabbirhossainc/sabbirhossainc.github.io/compare/v1.0.0...v2.0.0) (2026-12-10)
 
 
