@@ -1,6 +1,7 @@
 import type { NavVM, SiteSettingsVM } from "@portfolio/contracts";
 import type { ThemeActions } from "@portfolio/contracts/theme";
 import Link from "next/link";
+import { BrandLogo } from "../primitives/brand-logo";
 import { Container } from "../primitives/section";
 import { localePath } from "../primitives/paths";
 import { ui } from "../strings";
@@ -26,10 +27,10 @@ export function SiteHeader({
       <Container className="flex h-14 items-center justify-between gap-4">
         <Link
           href={localePath(site.locale, "/")}
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full font-heading text-base font-bold tracking-tight ring-1 ring-foreground/20 transition hover:ring-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="inline-flex shrink-0 items-center rounded-md text-foreground transition-[filter] duration-150 hover:[filter:drop-shadow(0_0_6px_color-mix(in_oklab,var(--brand-from)_45%,transparent))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           aria-label={t.logoLabel(site.siteName)}
         >
-          Sh
+          <BrandLogo className="h-8 w-auto" />
         </Link>
         <nav aria-label={t.mainNav} className="hidden lg:block">
           <NavLinks primary={nav.primary} more={nav.more} locale={site.locale} />
