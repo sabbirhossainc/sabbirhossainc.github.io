@@ -52,7 +52,7 @@ Work on a feature branch off `main` (`feat/split-admin-app`). Ask before every c
 ## 8. Integration checks
 
 - [x] 8.1 Run `pnpm typecheck && pnpm lint && pnpm test && pnpm deps:check && pnpm build` at the root, plus both e2e suites. Verify: all green, and `pnpm --filter @portfolio/admin build` succeeds alone (no public build needed).
-- [ ] 8.2 Side-by-side visual pass of the admin before and after (dashboard, an entity list, an entity form, articles editor, media, security, sign-in, verify) in light and dark. Verify: layouts and behaviour are unchanged and only colours and font differ, with screenshots attached to the PR.
+- [x] 8.2 Side-by-side visual pass of the admin before and after (dashboard, an entity list, an entity form, articles editor, media, security, sign-in, verify) in light and dark. Verify: layouts and behaviour are unchanged and only colours and font differ, with screenshots attached to the PR. (Done 2026-12-18: 16 screens per side (dashboard, social-links list and form, articles editor, media, security, sign-in, verify; light and dark), the pre-split build (0d04693) against the split admin. Every pair has the same page size and the same layout and controls; only the font (monospace stack to Space Grotesk) and colours (teal accent to the preset palette) differ. Screenshots are kept locally; PR #29 is already merged.)
 
 ## Workflow follow-up
 

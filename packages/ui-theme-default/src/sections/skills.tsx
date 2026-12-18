@@ -24,7 +24,7 @@ export function Skills({
             <ul className="flex flex-wrap gap-1.5">
               {g.skills.map((s) => (
                 <li key={s}>
-                  <Badge variant="secondary" className="font-heading">
+                  <Badge variant="secondary">
                     {s}
                   </Badge>
                 </li>

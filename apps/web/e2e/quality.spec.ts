@@ -8,10 +8,15 @@ const ROUTES = ["/", "/about", "/projects", "/projects/dua-rakaah", "/blog", "/c
 
 for (const theme of ["light", "dark"] as const) {
   test.describe(`axe, ${theme} theme`, () => {
-    test.use({ colorScheme: theme });
+    // Dark is the default whatever the OS says, so pick the scheme the way the
+    // toggle stores it rather than by colour-scheme emulation.
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+    });
     for (const route of ROUTES) {
       test(`${route} has no WCAG A/AA violations`, async ({ page }) => {
         await page.goto(route);
+        await expect(page.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*dark)/);
         await page.waitForLoadState("load");
         const { violations } = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -91,6 +96,12 @@ test("pages carry canonical, description and Open Graph; the RSS feed is valid X
   const rss = await request.get("/rss.xml");
   expect(rss.headers()["content-type"]).toContain("application/rss+xml");
   expect(await rss.text()).toMatch(/^<\?xml[\s\S]*<rss version="2.0"/);
+});
+
+test("the web manifest's colours match the dark background", async ({ request }) => {
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  expect(manifest.background_color).toBe("#070707");
+  expect(manifest.theme_color).toBe("#070707");
 });
 
 test("public pages send the baseline security headers and a CSP with no wildcard sources", async ({

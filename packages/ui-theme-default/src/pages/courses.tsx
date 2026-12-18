@@ -88,7 +88,7 @@ function LessonNav({ lessons, locale }: { lessons: LessonLinkVM[]; locale: Local
               l.current ? "font-semibold text-primary" : "text-muted-foreground",
             )}
           >
-            <span className="w-5 text-right tabular-nums">{num(locale, i + 1)}.</span>
+            <span className="w-5 text-right font-mono">{num(locale, i + 1)}.</span>
             <span className="flex-1">{l.title}</span>
             {l.hasVideo ? <Play aria-label={t.hasVideo} className="size-3.5" /> : null}
           </Link>
@@ -112,7 +112,7 @@ export function CoursePage({ vm }: { vm: CoursePageVM }) {
       {vm.start ? (
         <Link
           href={vm.start.href}
-          className="mb-10 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          className="mb-10 inline-flex items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-sm font-medium"
         >
           {t.start(vm.start.label)} <ArrowRight aria-hidden className="size-3.5" />
         </Link>

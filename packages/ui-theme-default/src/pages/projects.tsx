@@ -44,7 +44,7 @@ export function ProjectsPage({ vm }: { vm: ProjectsPageVM }) {
           <TableBody>
             {vm.archive.map((r) => (
               <TableRow key={r.slug} className="align-top">
-                <TableCell className="text-muted-foreground">
+                <TableCell className="font-mono text-muted-foreground">
                   {r.year ? num(locale, r.year).replace(/[,٬]/g, "") : "—"}
                 </TableCell>
                 <TableCell lang={r.lang} className="whitespace-normal">
