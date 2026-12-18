@@ -18,3 +18,7 @@ test-results/
 
 # Local backups and the age private key (never commit)
 .backup/
+
+# local uploads, shared by apps/web and apps/admin (dev and e2e); any level, so an
+# older apps/web/.uploads stays ignored too
+.uploads/

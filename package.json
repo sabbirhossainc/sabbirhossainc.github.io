@@ -20,7 +20,7 @@
     "db:migrate": "pnpm --filter @portfolio/db db:migrate",
     "db:seed": "pnpm --filter @portfolio/db db:seed",
     "db:dump": "pnpm --filter @portfolio/db db:dump",
-    "deps:check": "depcruise packages apps/web/src --config .dependency-cruiser.cjs"
+    "deps:check": "depcruise packages apps/web/src --config .dependency-cruiser.cjs && depcruise apps/admin/src --config .dependency-cruiser.cjs --ts-config apps/admin/tsconfig.json"
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.1",

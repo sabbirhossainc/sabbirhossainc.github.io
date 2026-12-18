@@ -8,7 +8,7 @@ the plan's CI/CD section is the design, this is the operating manual.
 | File                | When                                    | What it does                                                                                                                                                                                                                                            |
 | ------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ci.yml`            | Pull request into `main`                | Jobs `checks` (format, lint, typecheck, Vitest incl. contract tests, boundaries), `migrations` (schema matches SQL; fresh apply; seed twice), `stories` (Ladle build), `e2e` (Playwright, English, incl. axe and header checks), `lighthouse` (Lighthouse CI on the production build), `pr-title` (Conventional Commits). No secrets needed. |
-| `deploy.yml`        | Push to `main`; run by hand (cutover)   | Migrates production, builds, deploys with the Vercel CLI, smoke-tests `SITE_URL`. `release-please` then opens or tags release PRs. Needs the owner's approval (environment `production`).                                                               |
+| `deploy.yml`        | Push to `main`; run by hand (cutover)   | Migrates production, then builds and deploys the public site and the admin with the Vercel CLI (public first), smoke-tests `SITE_URL` and, once set, `ADMIN_URL`. `release-please` then opens or tags release PRs. Needs the owner's approval (environment `production`).                                                               |
 | `backup.yml`        | Nightly 02:30 Dhaka                     | SQL dump of production Turso, proves it restores into SQLite, age-encrypts, keeps 90 days as an artifact.                                                                                                                                               |
 | `publish-cron.yml`  | Every 15 minutes                        | `POST /api/cron/publish` (scheduled posts).                                                                                                                                                                                                             |
 | `sync.yml`          | Daily 03:00 Dhaka, and by hand          | `POST /api/cron/sync` (GitHub repos, deploy info) then `/api/cron/rollup` (analytics daily totals, 90-day prune).                                                                                                                                       |
@@ -18,7 +18,7 @@ Scheduled workflows only run from the default branch (`main`), and a manual run 
 needs the workflow file there too. Until `SITE_URL` and `CRON_SECRET` exist the two cron workflows print
 a notice and succeed.
 
-Vercel's own Git deploys are off (`apps/web/vercel.json`: `git.deploymentEnabled: false`), so a
+Vercel's own Git deploys are off (each app's `vercel.json`: `git.deploymentEnabled: false`), so a
 deploy can never run before its migration.
 
 ## One-time setup (owner)
@@ -26,21 +26,26 @@ deploy can never run before its migration.
 Done for the launch (December 2026); kept as the reference for rebuilding the setup. Nothing in the repo
 can do them for you.
 
-### 1. Vercel project (b1e)
+### 1. Vercel projects (b1e; the admin project since split-admin-app)
 
-1. Create the project from this repo. **Root Directory: `apps/web`**, with "Include source files
-   outside of the Root Directory" on (the default). Framework preset: Next.js.
-2. Environment variables, for Production (there are no preview deployments; CI tests a local build). Names are the ones the code reads
-   (`apps/web/.env.example`, `apps/web/src/server/env.ts`):
-   `ADMIN_HOST` (production only: `admin.sabbirhossain.dev`; see `cutover.md`),
-   `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SECRET_BOX_KEY`, `ANALYTICS_SECRET`, `OWNER_EMAIL`,
-   `OWNER_GITHUB_ID`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`,
-   `GITHUB_CLIENT_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`,
-   `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET`, and the Umami ones from `umami-backup.md`.
-   Production refuses to start if a required one is missing.
-3. Create a Vercel token (Account Settings → Tokens, scoped to the team that owns the project) and
-   note the **org id** and **project id** (`.vercel/project.json` after `vercel link`, or Project →
-   Settings).
+Two projects from this repo, one per app. Both: Framework preset Next.js, "Include source files outside
+of the Root Directory" on (the default), Git deploys off (each app's `vercel.json`).
+
+1. **Public site:** Root Directory `apps/web`, domain `sabbirhossain.dev`.
+2. **Admin:** Root Directory `apps/admin`, domain `admin.sabbirhossain.dev`.
+3. Environment variables, for Production only (there are no preview deployments; CI tests local builds).
+   Names are the ones the code reads (`packages/server/src/env.ts`); each app's `.env.example` lists its set.
+   Production refuses a request that needs a missing one.
+   - **Both, same value:** `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `SECRET_BOX_KEY`, `ANALYTICS_SECRET`,
+     `OWNER_EMAIL`, `OWNER_GITHUB_ID`, `BETTER_AUTH_SECRET`, `REVALIDATE_SECRET`, `BLOB_READ_WRITE_TOKEN`,
+     `RESEND_API_KEY`.
+   - **Public only:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `CRON_SECRET`, and
+     `NEXT_PUBLIC_UMAMI_WEBSITE_ID` from `umami-backup.md`.
+   - **Admin only:** `SITE_URL` (`https://sabbirhossain.dev`), `BETTER_AUTH_URL`
+     (`https://admin.sabbirhossain.dev`), `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and the Umami
+     website id and API user from `umami-backup.md`.
+4. Create a Vercel token (Account Settings → Tokens, scoped to the team that owns the projects) and
+   note the **org id** and both **project ids** (Project → Settings).
 
 Plan names `SECRETS_KEY` and `ANALYTICS_SALT_SEED`; the code's names are `SECRET_BOX_KEY` and
 `ANALYTICS_SECRET`. Use the code's.
@@ -57,7 +62,7 @@ Plan names `SECRETS_KEY` and `ANALYTICS_SALT_SEED`; the code's names are `SECRET
 
 | Environment   | Required reviewers | Secrets                                                                                                      | Variables                                    |
 | ------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `production`  | **you**            | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`               | `SITE_URL` = `https://sabbirhossain.dev`     |
+| `production`  | **you**            | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (public), `VERCEL_ADMIN_PROJECT_ID`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | `SITE_URL` = `https://sabbirhossain.dev`, `ADMIN_URL` = `https://admin.sabbirhossain.dev` (set it once the domain points at the admin project) |
 | `scheduled`   | **none** (a reviewer would stall every 15-minute run) | `CRON_SECRET` (same value as in Vercel), `TURSO_DATABASE_URL`, `TURSO_BACKUP_TOKEN` (the read-only token) | `SITE_URL`, `BACKUP_AGE_RECIPIENT` (an `age1…` public key) |
 | `umami-backup`| none               | see `umami-backup.md`                                                                                        |                                              |
 

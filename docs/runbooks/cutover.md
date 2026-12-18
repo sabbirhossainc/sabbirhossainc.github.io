@@ -30,19 +30,47 @@ switch the default branch back to `main`.
 
 ## Admin at admin.sabbirhossain.dev
 
-The admin has its own host. In the v2 Vercel project (Production) set `ADMIN_HOST=admin.sabbirhossain.dev` and
-`BETTER_AUTH_URL=https://admin.sabbirhossain.dev` (Preview and local leave `ADMIN_HOST` unset). Then:
+The admin is its own app (`apps/admin`) and its own Vercel project (split-admin-app). The public site
+answers 404 for `/admin` and `/api/auth`; a save in the admin refreshes the public site through
+`POST /api/revalidate` with the shared `REVALIDATE_SECRET`. First-time setup, or the move from the
+old single project (`ADMIN_HOST`), in one sitting.
 
-1. Namecheap → Advanced DNS → CNAME, host `admin`, value as Vercel shows when you add the domain.
-2. v2 project → Settings → Domains → add `admin.sabbirhossain.dev` (now, it does not touch the live site).
-3. GitHub → Settings → Developer settings → OAuth Apps → the production app: Homepage
-   `https://admin.sabbirhossain.dev`, callback `https://admin.sabbirhossain.dev/api/auth/callback/github`.
-4. Redeploy so the variables apply. The admin is then at `https://admin.sabbirhossain.dev/admin`; `/admin` on
-   `sabbirhossain.dev` answers 404 and the admin host serves nothing else. Passkeys are tied to the host, so
-   register them after this is live. Pages marked "preview" are visible only to a signed-in owner, and the owner
-   is signed in only on the admin host, so use `/admin/preview` there to look at them.
+Order matters: merging into `main` starts **Deploy production** by itself (it waits only for your
+approval), and that run deploys both projects. Do steps 1 and 2 **before merging**. Otherwise the
+public site ships without the admin, the admin deploy step fails, and the admin host answers 404 until
+you finish them and run the deploy again.
 
-Because the admin host is separate, you can sign in and enter content **before** `sabbirhossain.dev` moves.
+**Before merging:**
+
+1. Create the admin Vercel project: Root Directory `apps/admin`, env as in `ci-cd.md` § 1. Set
+   `REVALIDATE_SECRET` (`openssl rand -base64 32`) on **both** projects.
+2. GitHub environment `production`: add the secret `VERCEL_ADMIN_PROJECT_ID`.
+
+**Merge, then in the same sitting:**
+
+3. Approve the **Deploy production** run the merge started (Actions → Deploy production → Review
+   deployments). The public project ships with `/api/revalidate` and without admin routes;
+   the admin ships to its `*.vercel.app` URL. Until step 4 the admin host is still attached to the
+   public project, which no longer serves the admin, so it answers 404 (a few minutes; accepted
+   downtime for the admin only; the public site is unaffected).
+4. Vercel → old (public) project → Domains: remove `admin.sabbirhossain.dev`; admin project → Domains: add
+   it. DNS stays as it is (CNAME `admin` → Vercel). GitHub OAuth app: Homepage
+   `https://admin.sabbirhossain.dev`, callback `https://admin.sabbirhossain.dev/api/auth/callback/github`
+   (unchanged if it was already the admin host).
+5. Check: sign in (GitHub, then passkey or TOTP; passkeys stay valid, the host is the same), change
+   something small and see it on `sabbirhossain.dev` at the next load, then set the GitHub variable
+   `ADMIN_URL=https://admin.sabbirhossain.dev` so later deploys smoke-test the admin.
+6. Clean up the public project: remove `ADMIN_HOST`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`,
+   `GITHUB_CLIENT_SECRET` and the Umami API user (it keeps `BETTER_AUTH_SECRET` and `OWNER_GITHUB_ID`
+   for the daily GitHub sync).
+
+**Rollback (admin split):** Vercel → admin project → Domains: remove the admin host; old project: add it
+back, then Instant Rollback the public project to the last deployment before the split. The database is
+unchanged by the split, so nothing else needs undoing.
+
+The public site has no sign-in, so a page flagged "preview" answers 404 to everyone there: use
+"coming soon" or "live" to check a page. The public theme is chosen in code
+(`apps/web/src/themes/active-id.ts`), not in the admin.
 
 ## 0. Keep v1 alive at v1.sabbirhossain.dev (do this before step 2)
 
