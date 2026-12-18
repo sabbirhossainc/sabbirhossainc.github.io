@@ -24,6 +24,7 @@ export const SOCIAL_PLATFORMS = [
   "github",
   "linkedin",
   "facebook",
+  "instagram",
   "x",
   "devto",
   "freecodecamp",
