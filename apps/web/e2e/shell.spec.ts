@@ -32,6 +32,45 @@ test.describe("desktop shell", () => {
     await page.reload();
     await expect(html).not.toHaveClass(/dark/);
   });
+
+  test("the header logo is the SH monogram in the brand gradient", async ({ page }) => {
+    await page.goto("/");
+    const home = page.getByRole("banner").getByRole("link", { name: /^SH, .+, home$/ });
+    await expect(home).toBeVisible();
+    await expect(home).toHaveAttribute("href", "/");
+    const logo = home.locator("svg");
+    await expect(logo).toHaveAttribute("aria-hidden", "true");
+
+    const paint = () =>
+      logo.evaluate((svg) => ({
+        stops: [...svg.querySelectorAll("stop")].map((s) => getComputedStyle(s).stopColor),
+        letters: getComputedStyle(svg.querySelector("text")!).fill,
+      }));
+    // Dark (the default): brand red → orange strokes, off-white letters.
+    expect(await paint()).toEqual({
+      stops: ["rgb(255, 51, 51)", "rgb(255, 146, 72)"],
+      letters: "rgb(245, 245, 245)",
+    });
+    await page.getByRole("button", { name: "Switch to light theme" }).click();
+    await expect.poll(async () => (await paint()).letters).toBe("rgb(10, 10, 10)");
+
+    // The accent lines sit outside the outer ring only.
+    const outside = await logo.evaluate((svg) => {
+      const ring = svg.querySelector<SVGCircleElement>("[data-part=rings] circle")!;
+      const [cx, cy, r] = [ring.cx, ring.cy, ring.r].map((a) => a.baseVal.value);
+      const lines = [...svg.querySelectorAll<SVGLineElement>("[data-part=accents] line")];
+      return {
+        count: lines.length,
+        inside: lines.flatMap((l) =>
+          [
+            [l.x1, l.y1],
+            [l.x2, l.y2],
+          ].filter(([x, y]) => Math.hypot(x.baseVal.value - cx, y.baseVal.value - cy) < r - 0.01),
+        ).length,
+      };
+    });
+    expect(outside).toEqual({ count: 4, inside: 0 });
+  });
 });
 
 test.describe("phone shell", () => {
