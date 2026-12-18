@@ -70,7 +70,9 @@ function Role({ item, t }: { item: ExperienceItemVM; t: Ui }) {
       )}
     >
       {item.current ? <BorderBeam size={80} duration={9} inset={2} /> : null}
-      <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{item.period}</p>
+      <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+        {item.period}
+      </p>
       <div className="flex flex-col gap-2">
         <h3 className="font-heading text-base font-semibold leading-6">
           {item.role}

@@ -19,8 +19,7 @@
      through to Noto Sans Bengali. */
   --font-heading:
     var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-noto-bengali);
-  --font-sans:
-    var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-noto-bengali);
+  --font-sans: var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-noto-bengali);
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-bengali: var(--font-noto-bengali), ui-sans-serif, sans-serif;
   --color-highlight: var(--highlight);

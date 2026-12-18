@@ -15,13 +15,16 @@ test("a first visit renders the dark brand palette", async ({ page }) => {
 
 test("headings use Space Grotesk then Inter, tracked -0.02em", async ({ page }) => {
   await page.goto("/");
-  const h1 = await page.locator("h1").first().evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return {
-      family: cs.fontFamily,
-      tracking: parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize),
-    };
-  });
+  const h1 = await page
+    .locator("h1")
+    .first()
+    .evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        family: cs.fontFamily,
+        tracking: parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize),
+      };
+    });
   expect(h1.family).toMatch(/Space.Grotesk/i);
   expect(h1.family).toMatch(/Inter/);
   expect(h1.family.search(/Space.Grotesk/i)).toBeLessThan(h1.family.indexOf("Inter"));
