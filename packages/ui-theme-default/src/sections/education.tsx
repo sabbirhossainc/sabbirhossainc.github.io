@@ -35,7 +35,7 @@ export function Education({
                     lang={e.lang}
                     className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:gap-4"
                   >
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
                       {e.period}
                     </p>
                     <div>

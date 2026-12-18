@@ -1,4 +1,4 @@
-import { bengali, jetbrains } from "@portfolio/ui-theme-default/fonts";
+import { bengali, jetbrains, spaceGrotesk } from "@portfolio/ui-theme-default/fonts";
 import { Toaster } from "@portfolio/ui/components/sonner";
 import { TooltipProvider } from "@portfolio/ui/components/tooltip";
 import { cn } from "@portfolio/ui/lib/utils";
@@ -16,7 +16,12 @@ export function Document({ lang, children }: { lang: string; children: React.Rea
     <html
       lang={lang}
       suppressHydrationWarning
-      className={cn("h-full antialiased", jetbrains.variable, bengali.variable)}
+      className={cn(
+        "h-full antialiased",
+        spaceGrotesk.variable,
+        jetbrains.variable,
+        bengali.variable,
+      )}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
