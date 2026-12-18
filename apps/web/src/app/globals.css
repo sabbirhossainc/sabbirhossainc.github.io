@@ -16,12 +16,12 @@
   /* Font roles (adopt-brand-theme-and-typography D4, replacing D18): Space
      Grotesk for headings and body text alike (Inter by name only, never
      downloaded), JetBrains Mono for code, tags and figures. Bangla falls
-     through to Noto Sans Bengali. */
+     through to Anek Bangla. */
   --font-heading:
-    var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-noto-bengali);
-  --font-sans: var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-noto-bengali);
+    var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-anek-bangla);
+  --font-sans: var(--font-space-grotesk), "Inter", system-ui, sans-serif, var(--font-anek-bangla);
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-bengali: var(--font-noto-bengali), ui-sans-serif, sans-serif;
+  --font-bengali: var(--font-anek-bangla), ui-sans-serif, sans-serif;
   --color-highlight: var(--highlight);
   /* Brand extension tokens (D2), defined in the theme's :root/.dark. */
   --color-brand-from: var(--brand-from);
@@ -158,9 +158,9 @@
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  /* Bangla: Noto Sans Bengali, larger and looser, no tracking (plan: Bangla). */
+  /* Bangla: Anek Bangla, larger and looser, no tracking (plan: Bangla). */
   :lang(bn) {
-    font-family: var(--font-noto-bengali), ui-sans-serif, sans-serif;
+    font-family: var(--font-anek-bangla), ui-sans-serif, sans-serif;
     letter-spacing: 0;
   }
   :lang(bn) body,
@@ -177,13 +177,13 @@
     font-variant-numeric: tabular-nums;
   }
   /* JetBrains Mono has no Bengali glyphs: Bangla text inside technical text
-     falls back to Noto Sans Bengali rather than an arbitrary system face. */
+     falls back to Anek Bangla rather than an arbitrary system face. */
   :lang(bn) :is(code, pre, kbd, samp, .font-mono, [data-slot="badge"]) {
-    font-family: var(--font-mono), var(--font-noto-bengali);
+    font-family: var(--font-mono), var(--font-anek-bangla);
   }
 }
 
-/* Bangla headings keep Noto Sans Bengali with no tracking, even where markup
+/* Bangla headings keep Anek Bangla with no tracking, even where markup
    adds font-heading or a tracking utility: the utilities layer outranks base,
    so this sits there, more specific than a single utility class. */
 @layer utilities {

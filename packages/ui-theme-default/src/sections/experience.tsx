@@ -44,7 +44,7 @@ function Gap({ item, t }: { item: ExperienceItemVM; t: Ui }) {
   return (
     <div
       lang={item.lang}
-      className="grid gap-1 rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground sm:grid-cols-[10rem_1fr] sm:gap-4"
+      className="glass-frost relative grid gap-1 rounded-lg border border-dashed bg-surface-glass px-4 py-3 backdrop-blur-[32px] text-sm text-muted-foreground sm:grid-cols-[10rem_1fr] sm:gap-4"
     >
       <p className="font-mono text-xs uppercase tracking-wide">{item.period}</p>
       <p>{item.note ?? t.careerBreak}</p>
@@ -65,7 +65,7 @@ function Role({ item, t }: { item: ExperienceItemVM; t: Ui }) {
     <article
       lang={item.lang}
       className={cn(
-        "glass-card relative grid gap-2 rounded-lg border px-4 py-4 sm:grid-cols-[10rem_1fr] sm:gap-4",
+        "glass-card glass-frost relative grid [--glass-blur:32px] gap-2 rounded-lg border px-4 py-4 sm:grid-cols-[10rem_1fr] sm:gap-4",
         item.current && "border-primary/40 bg-card",
       )}
     >

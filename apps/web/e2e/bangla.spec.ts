@@ -13,14 +13,14 @@ test.describe("Bangla pages", () => {
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   });
 
-  test("headings keep Noto Sans Bengali with no tracking", async ({ page }) => {
+  test("headings keep Anek Bangla with no tracking", async ({ page }) => {
     await page.goto("/bn");
     for (const h of await page.locator("h1, h2, h3").all()) {
       const cs = await h.evaluate((el) => {
         const s = getComputedStyle(el);
         return { family: s.fontFamily, tracking: s.letterSpacing };
       });
-      expect(cs.family).toMatch(/^["']?Noto.Sans.Bengali/i);
+      expect(cs.family).toMatch(/^["']?Anek.Bangla/i);
       expect(["0px", "normal"]).toContain(cs.tracking);
     }
   });
