@@ -57,6 +57,9 @@
   --surface-glass: rgb(255 255 255 / 0.4);
   --surface-elevated: rgba(0, 0, 0, 0.02);
   --surface-hover: rgba(0, 0, 0, 0.04);
+  /* Backdrop grid: hairlines on a square cell, faded out by a mask. */
+  --grid-line: rgba(0, 0, 0, 0.05);
+  --grid-size: 3rem;
 }
 
 .dark {
@@ -97,6 +100,7 @@
   --surface-glass: rgba(255, 229, 222, 0.035);
   --surface-elevated: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.04);
+  --grid-line: rgba(255, 255, 255, 0.04);
 }
 
 @media (min-width: 1024px) {
@@ -153,12 +157,12 @@
 /* Glass cards (public site only, D6). Opt in with the `glass-card` class.
    Light: a frosted pane. !important beats MagicCard's inline gradient
    background; its opaque inner fill is made transparent so the blur shows
-   through. */
+   through. Blur strength is --glass-blur (16px unless a card sets it). */
 :root:not(.dark) .glass-card {
   --magic-card-spot-color: color-mix(in oklab, var(--primary) 55%, transparent);
   background: var(--surface-glass) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(1.5);
   border-color: rgb(255 255 255 / 0.7);
   box-shadow:
     0 8px 32px rgb(10 10 10 / 0.08),
@@ -180,23 +184,82 @@
 .dark .glass-card {
   --magic-card-spot-color: var(--brand-glow);
   background: var(--surface-glass);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px));
+  backdrop-filter: blur(var(--glass-blur, 16px));
 }
 .dark .glass-card [data-slot="magic-card-fill"] {
   background: var(--surface-glass);
 }
 
+/* Frosted texture (opt in with `glass-frost`, on a positioned element that
+   blurs its backdrop): fine grain, a tint fading down from the top and a
+   highlight along the top edge, so the pane reads as frosted even where the
+   page behind it is plain. ::before carries the tint and edge, ::after the
+   grain. Both sit at z-index -1: backdrop-filter makes the element a stacking
+   context, so they paint above its own background but beneath its text. Dark
+   inverts the grain to light specks. */
+.glass-frost::before,
+.glass-frost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.glass-frost::before {
+  background: linear-gradient(to bottom, var(--frost-tint-from), var(--frost-tint-to) 70%);
+  box-shadow: inset 0 1px 0 var(--frost-edge);
+}
+.glass-frost::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.7 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+    0 0 / 160px 160px;
+  opacity: var(--frost-opacity);
+}
+:root:not(.dark) .glass-frost {
+  --frost-tint-from: rgb(255 255 255 / 0.55);
+  --frost-tint-to: rgb(255 255 255 / 0.15);
+  --frost-edge: rgb(255 255 255 / 0.9);
+  --frost-opacity: 0.1;
+}
+.dark .glass-frost {
+  --frost-tint-from: rgb(255 255 255 / 0.06);
+  --frost-tint-to: rgb(255 255 255 / 0);
+  --frost-edge: rgb(255 255 255 / 0.08);
+  --frost-opacity: 0.06;
+}
+.dark .glass-frost::after {
+  filter: invert(1);
+}
+
 /* Page backdrop (public site only, rendered by SiteShell): soft brand washes
    so the glass cards have something to blur. Dark keeps them faint enough
-   that text contrast is unaffected. */
+   that text contrast is unaffected. Two layers: ::before is a hairline grid,
+   masked to fade from the top centre (the hero) out to the edges, and ::after
+   carries the washes above it, so the glow shows through the lines. */
 .site-backdrop {
   display: block;
+}
+.site-backdrop::before,
+.site-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.site-backdrop::before {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 100%);
+}
+.site-backdrop::after {
   background:
     radial-gradient(40rem 32rem at 8% 12%, var(--brand-glow), transparent 70%),
     radial-gradient(36rem 30rem at 92% 38%, var(--brand-glow), transparent 70%);
 }
-:root:not(.dark) .site-backdrop {
+:root:not(.dark) .site-backdrop::after {
   background:
     radial-gradient(
       40rem 32rem at 8% 12%,
@@ -307,6 +370,9 @@
  * shown); elsewhere it plays once on load. The scroll-driven version only
  * rises and unblurs: a block caught half-way into the viewport (as Lighthouse
  * sees the fold) must keep full opacity, or its text fails the contrast check.
+ * Fill is backwards only: a held end state, even filter: blur(0), would make
+ * the block a backdrop root, and the glass cards inside it would blur nothing
+ * (the backdrop grid would show straight through them).
  */
 @keyframes reveal {
   from {
@@ -321,7 +387,7 @@
   }
 }
 .reveal {
-  animation: reveal 0.4s ease-out both;
+  animation: reveal 0.4s ease-out backwards;
   animation-delay: var(--reveal-delay, 0s);
 }
 @keyframes reveal-rise {
@@ -336,7 +402,7 @@
 }
 @supports (animation-timeline: view()) {
   .reveal {
-    animation: reveal-rise linear both;
+    animation: reveal-rise linear backwards;
     animation-timeline: view();
     animation-range: entry 0% entry 30%;
     animation-delay: 0s;

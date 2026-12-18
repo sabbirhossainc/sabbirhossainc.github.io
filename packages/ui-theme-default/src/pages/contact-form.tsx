@@ -53,7 +53,7 @@ export function ContactForm({
 
   if (state?.ok) {
     return (
-      <div role="status" className="flex items-start gap-3 rounded-lg border p-6">
+      <div role="status" className="glass-card flex items-start gap-3 rounded-xl border p-6">
         <CheckCircle2 aria-hidden className="mt-0.5 size-5 text-primary" />
         <div>
           <p className="font-heading font-semibold">{t.formThanks}</p>
@@ -68,7 +68,11 @@ export function ContactForm({
     errors[k]?.length ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {};
 
   return (
-    <form action={submit} className="flex flex-col gap-5" noValidate={false}>
+    <form
+      action={submit}
+      className="glass-card flex flex-col gap-5 rounded-xl border p-6 sm:p-8"
+      noValidate={false}
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="name" label={t.formName} error={errors.name}>
           <Input
@@ -107,7 +111,7 @@ export function ContactForm({
         />
       </Field>
       {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
-      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <div aria-hidden className="absolute left-[-9999px] h-px w-px overflow-hidden">
         <label htmlFor="website">{t.formWebsite}</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>

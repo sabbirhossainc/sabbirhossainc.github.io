@@ -81,3 +81,23 @@ test("fonts are self-hosted and Inter is never downloaded", async ({ page }) => 
   expect(fonts.length).toBeGreaterThan(0);
   expect(fonts.filter((u) => /inter/i.test(new URL(u).pathname.split("/").pop()!))).toEqual([]);
 });
+
+test("the backdrop draws a masked grid under the brand washes, in both schemes", async ({
+  page,
+}) => {
+  for (const scheme of ["dark", "light"] as const) {
+    await page.goto("/");
+    await page.evaluate(
+      (s) => document.documentElement.classList.toggle("dark", s === "dark"),
+      scheme,
+    );
+    const layers = await page.locator(".site-backdrop").evaluate((el) => {
+      const grid = getComputedStyle(el, "::before");
+      const wash = getComputedStyle(el, "::after");
+      return { grid: grid.backgroundImage, mask: grid.maskImage, wash: wash.backgroundImage };
+    });
+    expect(layers.grid.match(/linear-gradient/g)).toHaveLength(2);
+    expect(layers.mask).toMatch(/radial-gradient/);
+    expect(layers.wash).toMatch(/radial-gradient/);
+  }
+});

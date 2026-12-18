@@ -1,4 +1,4 @@
-import { JetBrains_Mono, Noto_Sans_Bengali, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Anek_Bangla, Space_Grotesk } from "next/font/google";
 
 /**
  * Font roles (adopt-brand-theme-and-typography D4, replacing D18's all-mono
@@ -26,9 +26,9 @@ export const jetbrains = JetBrains_Mono({
 });
 
 /** None of the Latin faces has Bengali glyphs. Preloaded only by the /bn layout (Phase 12). */
-export const bengali = Noto_Sans_Bengali({
+export const bengali = Anek_Bangla({
   subsets: ["bengali"],
-  variable: "--font-noto-bengali",
+  variable: "--font-anek-bangla",
   display: "swap",
   preload: false,
 });
