@@ -19,15 +19,18 @@ test.describe("desktop shell", () => {
     await expect(page.getByRole("contentinfo")).toContainText(String(new Date().getFullYear()));
   });
 
-  test("theme toggle switches and remembers the colour scheme", async ({ page }) => {
+  test("dark is the default; the toggle switches and remembers the colour scheme", async ({
+    page,
+  }) => {
+    // A light OS preference doesn't matter: a first visit starts dark.
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
     const html = page.locator("html");
+    await expect(html).toHaveClass(/dark/);
+    await page.getByRole("button", { name: "Switch to light theme" }).click();
     await expect(html).not.toHaveClass(/dark/);
-    await page.getByRole("button", { name: "Switch to dark theme" }).click();
-    await expect(html).toHaveClass(/dark/);
     await page.reload();
-    await expect(html).toHaveClass(/dark/);
+    await expect(html).not.toHaveClass(/dark/);
   });
 });
 

@@ -37,12 +37,12 @@ export function Hero({
     >
       <div className="flex flex-col gap-4">
         <PageTitle>{vm.name}</PageTitle>
-        <p className="font-heading text-lg font-semibold text-primary">
+        <p className="w-fit font-heading text-lg font-semibold text-brand-gradient">
           {vm.headline}
           {vm.company ? <span className="text-foreground">{t.atCompany(vm.company)}</span> : null}
         </p>
         <p className="max-w-[52ch] text-muted-foreground">{vm.tagline}</p>
-        <p className="text-sm">{vm.stackLine}</p>
+        <p className="font-mono text-sm">{vm.stackLine}</p>
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <MapPin aria-hidden className="size-3.5" />
           {vm.location}
@@ -77,8 +77,15 @@ export function Hero({
             <Profiles vm={profiles} title={null} locale={locale} className="justify-center" />
           ) : null}
           {vm.openToWork ? (
-            <p className="w-fit rounded-full border px-3 py-1 text-center text-xs">
-              <AnimatedShinyText>{t.openToWork}</AnimatedShinyText>
+            // Frosted pill with a live ping dot. Green is the universal "available"
+            // signal, outside the brand palette on purpose; the ping only runs when
+            // motion is allowed.
+            <p className="inline-flex w-fit items-center gap-2 rounded-full border bg-surface-glass px-3 py-1 text-xs shadow-sm backdrop-blur-md">
+              <span aria-hidden className="relative flex size-2 shrink-0">
+                <span className="absolute inline-flex size-full rounded-full bg-emerald-500 opacity-75 motion-safe:animate-ping" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+              </span>
+              <AnimatedShinyText className="mx-0">{t.openToWork}</AnimatedShinyText>
             </p>
           ) : null}
         </div>

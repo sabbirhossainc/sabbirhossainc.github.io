@@ -13,7 +13,7 @@ export function ArticleList({ posts, locale }: { posts: ArticleCardVM[]; locale:
       {posts.map((a) => (
         <li key={a.href} lang={a.lang} className="py-4 first:pt-0">
           <article className="flex flex-col gap-1.5">
-            <p className="text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               <time dateTime={a.dateIso}>{a.date}</time>
               {a.readingMin > 0 ? ` · ${t.minRead(num(locale, a.readingMin))}` : null}
               {a.external ? ` · ${a.external.publisher}` : null}

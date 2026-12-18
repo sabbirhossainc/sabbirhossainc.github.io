@@ -25,7 +25,7 @@ export function VideoList({ videos }: { videos: VideoVM[] }) {
             <span className="font-heading text-sm font-semibold leading-6">
               <OutLink href={v.href}>{v.title}</OutLink>
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {[v.date, v.platform].filter(Boolean).join(" · ")}
             </span>
           </div>
@@ -43,7 +43,7 @@ export function TalkList({ talks, locale }: { talks: TalkVM[]; locale: Locale })
       {talks.map((x) => (
         <li key={x.id} className="py-4 first:pt-0">
           <article className="flex flex-col gap-1.5">
-            <p className="text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               <time dateTime={x.dateIso}>{x.date}</time> · {x.event}
             </p>
             <h3 className="font-heading text-base font-semibold leading-6">

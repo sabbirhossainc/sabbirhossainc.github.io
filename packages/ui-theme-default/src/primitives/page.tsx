@@ -43,7 +43,7 @@ export function PageFrame({
           ) : null}
           <header className="mb-8 flex flex-col gap-3">
             <PageTitle>{title}</PageTitle>
-            {meta ? <div className="text-sm text-muted-foreground">{meta}</div> : null}
+            {meta ? <div className="font-mono text-sm text-muted-foreground">{meta}</div> : null}
             {lede ? <div className="text-muted-foreground">{lede}</div> : null}
           </header>
           {children}

@@ -21,7 +21,7 @@ function PreviewDot({ item, locale }: { item: Item; locale: Locale }) {
   const t = ui(locale);
   return item.preview ? (
     <span
-      className="ml-1 rounded-sm bg-highlight/30 px-1 text-[0.625rem] uppercase"
+      className="ml-1 rounded-sm bg-highlight/30 px-1 font-mono text-[0.625rem] uppercase"
       title={t.previewTitle}
     >
       {t.preview}
