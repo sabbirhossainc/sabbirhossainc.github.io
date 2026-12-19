@@ -1,0 +1,10 @@
+{
+  "name": "@portfolio/dev-proxy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Local only: one port (3000) for both apps, routed by host, like the production subdomains.",
+  "type": "module",
+  "scripts": {
+    "dev": "node proxy.mjs"
+  }
+}

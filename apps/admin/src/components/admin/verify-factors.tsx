@@ -39,7 +39,7 @@ export function VerifyFactors(props: Props) {
   if (codes)
     return (
       <section className="grid gap-3" aria-labelledby="codes-h">
-        <h2 id="codes-h" className="font-heading text-lg font-semibold">
+        <h2 id="codes-h" className="font-heading text-lg font-medium">
           Save your backup codes
         </h2>
         <p className="text-sm text-muted-foreground">

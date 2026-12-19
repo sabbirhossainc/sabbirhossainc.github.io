@@ -28,7 +28,7 @@ export function FlagSelect({
       aria-label={`State of ${flagKey}`}
       defaultValue={state}
       disabled={pending}
-      className="h-8 rounded-lg border border-input bg-background px-2 text-sm"
+      className="text-sm"
       onChange={(e) => {
         const v = e.target.value;
         start(async () => {

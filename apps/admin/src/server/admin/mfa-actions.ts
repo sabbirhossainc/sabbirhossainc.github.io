@@ -27,7 +27,7 @@ async function keepChallenge(state: string) {
     httpOnly: true,
     sameSite: "strict",
     secure: env.PRODUCTION && env.BETTER_AUTH_URL.startsWith("https://"),
-    path: "/admin",
+    path: "/",
     maxAge: 5 * 60,
   });
 }
@@ -35,7 +35,7 @@ async function keepChallenge(state: string) {
 async function takeChallenge(): Promise<string> {
   const jar = await cookies();
   const state = jar.get(CHALLENGE_COOKIE)?.value;
-  jar.delete({ name: CHALLENGE_COOKIE, path: "/admin" });
+  jar.delete({ name: CHALLENGE_COOKIE, path: "/" });
   if (!state) throw new DomainError("VALIDATION", "The passkey request expired. Try again.");
   return state;
 }

@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { sdk } from "@/server/container";
 
-/** The public résumé path, kept from v1; the file is managed in /admin/profile. */
+/** The public résumé path, kept from v1; the file is managed in the admin's Profile page. */
 export async function GET() {
   await connection();
   const r = await sdk.public.resume();

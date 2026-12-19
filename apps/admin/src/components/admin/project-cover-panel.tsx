@@ -18,7 +18,7 @@ export function ProjectCoverPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>
-          <span className="font-semibold">Card image</span> ·{" "}
+          <span className="font-medium">Card image</span> ·{" "}
           <span className="text-muted-foreground">
             {cover ? "Shown on the project card" : "None yet: the card shows the title"}
           </span>

@@ -27,7 +27,7 @@ export const requireOwner = cache(async (opts: { fresh?: boolean } = {}): Promis
   const c = await checkOwner(h, opts);
   switch (c.status) {
     case "signed-out":
-      redirect("/admin/sign-in");
+      redirect("/sign-in");
     case "not-owner":
       notFound();
     case "needs-factor":
@@ -47,7 +47,7 @@ export const requireFreshOwner = () => requireOwner({ fresh: true });
  */
 export async function requirePendingOwner() {
   const c = await checkOwner(await headers());
-  if (c.status === "signed-out") redirect("/admin/sign-in");
+  if (c.status === "signed-out") redirect("/sign-in");
   if (c.status === "not-owner") notFound();
   return { userId: c.userId, sessionId: c.sessionId, email: c.email, name: c.name };
 }
@@ -56,12 +56,12 @@ export async function requirePendingOwner() {
 function returnPath(h: Headers): string {
   const ref = h.get("referer");
   const host = h.get("host");
-  if (!ref) return "/admin";
+  if (!ref) return "/";
   try {
     const u = new URL(ref);
-    if (host && u.host !== host) return "/admin";
+    if (host && u.host !== host) return "/";
     return safeNext(u.pathname + u.search);
   } catch {
-    return "/admin";
+    return "/";
   }
 }

@@ -11,7 +11,7 @@ test("the admin is never tracked", async ({ page }) => {
   page.on("request", (r) => {
     if (r.url().endsWith("/api/v1/events")) hit = true;
   });
-  await page.goto("/admin/sign-in");
+  await page.goto("/sign-in");
   await page.waitForLoadState("networkidle");
   expect(hit).toBe(false);
 });
@@ -19,7 +19,7 @@ test("the admin is never tracked", async ({ page }) => {
 test.describe("admin screens", () => {
   test("analytics shows the own-events source and activity", async ({ page }) => {
     await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }).cookie);
-    await page.goto("/admin/analytics?days=7");
+    await page.goto("/analytics?days=7");
     await expect(page.getByRole("heading", { name: "Analytics", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Own events" })).toHaveAttribute(
       "aria-current",
@@ -39,10 +39,12 @@ test.describe("admin screens", () => {
     page,
   }) => {
     await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }).cookie);
-    await page.goto("/admin/integrations");
+    await page.goto("/integrations");
     for (const name of ["Vercel", "Netlify"]) {
       const section = page.getByRole("region", { name });
       await expect(section.getByText("Not connected")).toBeVisible();
+      // Spec admin-appearance: status is words plus a tone, never colour alone.
+      await expect(section.locator('[data-status="neutral"]')).toHaveText("Not connected");
       await expect(section.getByRole("button", { name: "Test and save" })).toBeDisabled();
     }
     await page.getByLabel("Vercel token").fill("short");
@@ -51,12 +53,12 @@ test.describe("admin screens", () => {
 
   test("the import page and an invalid review link", async ({ page }) => {
     await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }).cookie);
-    await page.goto("/admin/projects/import");
+    await page.goto("/projects/import");
     await expect(page.getByRole("heading", { name: "Import or add a project" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Add manually" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sync all" })).toBeVisible();
     // The panel streams inside Suspense, so notFound() shows the 404 page with status 200.
-    await page.goto("/admin/projects/import/review?repo=not-a-repo");
+    await page.goto("/projects/import/review?repo=not-a-repo");
     await expect(page.getByRole("heading", { name: /^Review / })).toHaveCount(0);
     await expect(page.getByText(/not found|404/i).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Import project" })).toHaveCount(0);
@@ -64,7 +66,7 @@ test.describe("admin screens", () => {
 
   test("a project's page offers sync and deploy checks", async ({ page }) => {
     await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }).cookie);
-    await page.goto("/admin/projects");
+    await page.goto("/projects");
     await page.getByRole("link", { name: /Dua/ }).first().click();
     const panel = page.getByRole("region", { name: "GitHub and deploy" });
     await expect(panel.getByRole("button", { name: "Sync now" })).toBeVisible();

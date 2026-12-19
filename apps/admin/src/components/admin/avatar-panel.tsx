@@ -15,7 +15,7 @@ export function AvatarPanel({ avatar }: { avatar: { url: string; alt: string } |
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p>
-          <span className="font-semibold">Profile photo</span> ·{" "}
+          <span className="font-medium">Profile photo</span> ·{" "}
           <span className="text-muted-foreground">
             {avatar
               ? "On the home page and in link previews"

@@ -109,9 +109,9 @@ git push -u origin pages-redirect       # harmless until Pages uses it
 1. Push `v2` if it is not already up to date, and check the default branch is `v2` (see the gate above).
 2. Actions → **Deploy production** → Run workflow → branch `v2`, tick **seed**. Approve the `production`
    environment. It migrates Turso, seeds (including the Bangla rows), builds, deploys and smoke tests.
-3. Sign in at `https://sabbirhossain.dev/admin`: GitHub, then enrol TOTP, save backup codes.
-4. In the admin: upload the phone-free résumé (`/admin/profile`), set the default Open Graph image
-   (`/admin/settings`), write the case-study bodies and 1–3 blog posts, check Flags (growth pages stay hidden).
+3. Sign in at `https://admin.sabbirhossain.dev`: GitHub, then enrol TOTP, save backup codes.
+4. In the admin: upload the phone-free résumé (`/profile`), set the default Open Graph image
+   (`/settings`), write the case-study bodies and 1–3 blog posts, check Flags (growth pages stay hidden).
 5. Skim the Bangla in `/bn` (preview) and press "I have skimmed the Bangla" on the dashboard.
 
 ## 3. Check end to end (b10c)
@@ -119,7 +119,7 @@ git push -u origin pages-redirect       # harmless until Pages uses it
 - [ ] `/`, `/about`, `/projects`, a case study, `/blog`, `/contact` (send a test message, see it in the inbox and your email), `/search`, `/rss.xml`, `/sitemap/en.xml`, `/robots.txt`
 - [ ] `/pdf/sabbir_hossain_resume.pdf` downloads and has no phone number
 - [ ] Sign out, sign in again with the second factor; add a passkey on this host
-- [ ] A non-owner (private window, another GitHub account) gets 404 on `/admin`
+- [ ] A non-owner (private window, another GitHub account) gets 404 on the admin host
 - [ ] Switch `locale.bn` to **live** in Admin → Flags when you are happy with `/bn`
 
 ## 4. Redirect github.io at once (b10d)

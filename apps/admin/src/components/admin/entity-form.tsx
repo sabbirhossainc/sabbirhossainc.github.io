@@ -94,7 +94,7 @@ export function EntityForm({
   };
 
   return (
-    <form onSubmit={submit} className="grid max-w-3xl gap-5" noValidate>
+    <form onSubmit={submit} className="grid gap-5" noValidate>
       {errors._ && <p className="text-sm text-destructive">{errors._.join(" ")}</p>}
       {fields.map((f) => {
         const id = `${formId}-${f.name}`;
@@ -128,7 +128,7 @@ export function EntityForm({
                 {...common}
                 value={String(v)}
                 onChange={(e) => set(f.name, e.target.value)}
-                className="h-8 rounded-lg border border-input bg-background px-2 text-sm"
+                className="text-sm"
               >
                 {(f.nullable || !f.required) && f.kind === "reference" && (
                   <option value="">—</option>

@@ -265,7 +265,7 @@ export async function previewMarkdown(md: string): Promise<ActionResult<{ html: 
 
 export async function signOut(): Promise<void> {
   await auth.api.signOut({ headers: await headers() });
-  redirect("/admin/sign-in");
+  redirect("/sign-in");
 }
 
 // ---- GitHub import, sync and deploy status (Phase 9) ----

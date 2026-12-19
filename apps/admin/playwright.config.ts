@@ -63,17 +63,23 @@ export default defineConfig({
     },
     {
       command: `pnpm build && pnpm start --port ${ADMIN_PORT}`,
-      url: `http://localhost:${ADMIN_PORT}/admin/sign-in`,
+      url: `http://localhost:${ADMIN_PORT}/sign-in`,
       reuseExistingServer: !process.env.CI,
       timeout: 240_000,
       env: admin,
     },
     {
       command: "pnpm start --port 3202",
-      url: `${BROKEN_REFRESH_URL}/admin/sign-in`,
+      url: `${BROKEN_REFRESH_URL}/sign-in`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
-      env: { ...admin, SITE_URL: "http://localhost:3299", BETTER_AUTH_URL: BROKEN_REFRESH_URL },
+      // Also the outage server: its analytics calls fail (admin-dashboard spec).
+      env: {
+        ...admin,
+        SITE_URL: "http://localhost:3299",
+        BETTER_AUTH_URL: BROKEN_REFRESH_URL,
+        E2E_BREAK_ANALYTICS: "1",
+      },
     },
   ],
 });

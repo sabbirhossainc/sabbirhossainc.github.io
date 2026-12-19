@@ -2,7 +2,7 @@ import { Toaster } from "@portfolio/ui/components/sonner";
 import { TooltipProvider } from "@portfolio/ui/components/tooltip";
 import { cn } from "@portfolio/ui/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
-import { bengali, spaceGrotesk } from "@/fonts";
+import { bengali, inter } from "@/fonts";
 import "@/app/globals.css";
 
 /**
@@ -15,7 +15,7 @@ export function Document({ children }: { children: React.ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("h-full antialiased", spaceGrotesk.variable, bengali.variable)}
+      className={cn("h-full antialiased", inter.variable, bengali.variable)}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
