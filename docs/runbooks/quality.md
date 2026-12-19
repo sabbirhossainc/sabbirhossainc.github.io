@@ -23,7 +23,7 @@ What is checked, how, and what is left for the owner. Measured on 10 December 20
 - Canonical, description, Open Graph, Twitter card, Person and BlogPosting JSON-LD and the RSS feed
   were built in Phases 3 and 5; the e2e spec now asserts them.
 - Still open: an Open Graph image. Pages share without a picture until one is uploaded as the
-  default in `/admin/settings` (SEO defaults) or per project and post.
+  default in the admin's `/settings` (SEO defaults) or per project and post.
 
 ## Lighthouse CI
 
@@ -72,7 +72,7 @@ asserts them.
 - What bounds the risk: stored Markdown goes through `rehype-sanitize`; JSON-LD escapes `<`; no
   user-supplied value reaches a script; `object-src 'none'`, `base-uri 'self'`,
   `form-action 'self'`, `frame-ancestors 'none'`.
-- `/admin`: `src/proxy.ts` sets a tighter policy (`server/csp.ts`): same-origin scripts only, no
+- The admin (`apps/admin`): `src/proxy.ts` sets a tighter policy (`server/csp.ts`): same-origin scripts only, no
   third-party hosts, no frames, `connect-src 'self'`. It also keeps `'unsafe-inline'`, because the
   admin shell is prerendered under Cache Components and a prerendered shell cannot carry a
   per-request nonce. A strict admin policy needs its own root layout and fully dynamic rendering;
@@ -121,7 +121,7 @@ pnpm --filter @portfolio/db db:restore-drill db.sql      # add DATABASE_URL=… 
 
 Then, to prove the app runs on it, create a Turso database from the dump
 (`turso db create portfolio-restore --from-dump db.sql`), point a preview's `DATABASE_URL` at it,
-click through the site and `/admin`, and destroy it (`turso db destroy portfolio-restore --yes`).
+click through the site and the admin, and destroy it (`turso db destroy portfolio-restore --yes`).
 Tick the box in the plan only after this has been done once with a real artifact.
 
 ## Real-device and browser testing (owner)
@@ -136,5 +136,5 @@ Android phone and an iPhone. Check on each, in light and dark:
 4. `/contact`: Turnstile renders and a message sends.
 5. A case study and a blog post: code blocks, table of contents, share links.
 6. Photo Booth card: the "wakes in up to a minute" badge and tooltip (touch: tap).
-7. `/admin`: sign-in, second factor (a passkey on the phone, if registered), one edit.
+7. The admin (`https://admin.sabbirhossain.dev`): sign-in, second factor (a passkey on the phone, if registered), one edit.
 8. Pinch-zoom to 200% and landscape: nothing clipped or overlapping.

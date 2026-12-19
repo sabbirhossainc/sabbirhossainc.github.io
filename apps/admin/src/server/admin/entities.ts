@@ -22,6 +22,8 @@ interface EntityBase {
   /** Has English | বাংলা text. */
   i18n: boolean;
   columns: string[];
+  /** Columns holding machine values (keys, slugs), shown in the monospace face. */
+  codeColumns?: string[];
   overrides?: Record<string, FieldOverride>;
   /** Lists that are naturally ordered by date are not draggable. */
   sortable: boolean;
@@ -43,7 +45,7 @@ const col = (
   e: Omit<CollectionEntity, "type" | "kind" | "list" | "i18n"> & { i18n?: boolean },
 ): CollectionEntity => ({ type: "collection", kind, list: kind, i18n: false, ...e });
 
-/** Every screen served by /admin/[entity]. Articles, media and the rest have their own pages. */
+/** Every screen served by /[entity]. Articles, media and the rest have their own pages. */
 export const ENTITIES = {
   experience: {
     type: "experience",
@@ -89,6 +91,7 @@ export const ENTITIES = {
     i18n: true,
     sortable: true,
     columns: ["name", "key"],
+    codeColumns: ["key"],
   }),
   skills: col("skill", {
     title: "Skills",
@@ -128,12 +131,14 @@ export const ENTITIES = {
     singular: "course",
     sortable: true,
     columns: ["title", "slug", "status", "level"],
+    codeColumns: ["slug"],
   }),
   lessons: col("lesson", {
     title: "Lessons",
     singular: "lesson",
     sortable: true,
     columns: ["title", "slug", "courseId"],
+    codeColumns: ["slug"],
     overrides: { courseId: { label: "Course", kind: "reference" } },
     parent: { field: "courseId", entity: "courses" },
   }),
@@ -223,53 +228,5 @@ export function entityApi(api: AdminApi, e: AdminEntity) {
   };
 }
 
-/** Admin navigation, grouped. */
-export const ADMIN_NAV: { group: string; items: { href: string; label: string }[] }[] = [
-  {
-    group: "Site",
-    items: [
-      { href: "/admin", label: "Dashboard" },
-      { href: "/admin/inbox", label: "Inbox" },
-      { href: "/admin/sections", label: "Sections" },
-      { href: "/admin/flags", label: "Pages and flags" },
-      { href: "/admin/analytics", label: "Analytics" },
-      { href: "/admin/integrations", label: "Integrations" },
-      { href: "/admin/settings", label: "Settings" },
-      { href: "/admin/security", label: "Security" },
-    ],
-  },
-  {
-    group: "About me",
-    items: [
-      { href: "/admin/profile", label: "Profile and résumé" },
-      { href: "/admin/social-links", label: "Social links" },
-      { href: "/admin/experience", label: "Experience" },
-      { href: "/admin/education", label: "Education" },
-      { href: "/admin/skill-groups", label: "Skill groups" },
-      { href: "/admin/skills", label: "Skills" },
-      { href: "/admin/testimonials", label: "Testimonials" },
-    ],
-  },
-  {
-    group: "Work and writing",
-    items: [
-      { href: "/admin/projects", label: "Projects" },
-      { href: "/admin/projects/import", label: "Import or add" },
-      { href: "/admin/articles", label: "Articles" },
-      { href: "/admin/media", label: "Media" },
-    ],
-  },
-  {
-    group: "Growth pages",
-    items: [
-      { href: "/admin/talks", label: "Talks" },
-      { href: "/admin/videos", label: "Videos" },
-      { href: "/admin/courses", label: "Courses" },
-      { href: "/admin/lessons", label: "Lessons" },
-      { href: "/admin/awards", label: "Awards" },
-      { href: "/admin/press", label: "Press" },
-      { href: "/admin/community", label: "Community" },
-    ],
-  },
-  { group: "Security", items: [{ href: "/admin/audit", label: "Audit log" }] },
-];
+/** The admin navigation lives in components/admin/nav-model.ts (plain data, client-safe). */
+export { ADMIN_NAV } from "@/components/admin/nav-model";

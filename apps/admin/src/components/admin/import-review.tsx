@@ -49,7 +49,7 @@ export function ImportReview({
     <div className="grid max-w-3xl gap-8">
       {stack.length > 0 && (
         <section aria-labelledby="stack-h" className="grid gap-2">
-          <h2 id="stack-h" className="font-semibold">
+          <h2 id="stack-h" className="font-medium">
             Found in the repo
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -67,7 +67,7 @@ export function ImportReview({
       )}
 
       <section aria-labelledby="img-h" className="grid gap-3">
-        <h2 id="img-h" className="font-semibold">
+        <h2 id="img-h" className="font-medium">
           Cover image
         </h2>
         <label className="grid gap-1 text-sm">
@@ -115,14 +115,14 @@ export function ImportReview({
       </section>
 
       <section aria-labelledby="form-h" className="grid gap-3">
-        <h2 id="form-h" className="font-semibold">
+        <h2 id="form-h" className="font-medium">
           Project details
         </h2>
         <EntityForm
           fields={fields}
           initial={initial}
           action={(v) => save(cover ? { ...v, coverId: cover.mediaId } : v)}
-          after="/admin/projects/{id}"
+          after="/projects/{id}"
           submitLabel="Import project"
         />
       </section>

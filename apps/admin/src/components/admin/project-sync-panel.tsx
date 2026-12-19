@@ -31,7 +31,7 @@ export function ProjectSyncPanel(p: Props) {
         <div className="grid gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p>
-              <span className="font-semibold">GitHub</span> ·{" "}
+              <span className="font-medium">GitHub</span> ·{" "}
               {p.repoPrivate ? (
                 <span>{p.sourceRepo} (private)</span>
               ) : (
@@ -66,7 +66,7 @@ export function ProjectSyncPanel(p: Props) {
       {p.deployProvider !== "none" && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p>
-            <span className="font-semibold">Deploy</span> · {p.deployProvider} ·{" "}
+            <span className="font-medium">Deploy</span> · {p.deployProvider} ·{" "}
             <span data-testid="deploy-state">{p.deployState ?? "not checked"}</span>
             {p.deployUrl && (
               <>

@@ -13,28 +13,28 @@ test.afterAll(() => {
 });
 
 const ADMIN_PATHS = [
-  "/admin",
-  "/admin/inbox",
-  "/admin/projects",
-  "/admin/projects/import",
-  "/admin/projects/import/review?repo=a/b",
-  "/admin/analytics",
-  "/admin/integrations",
-  "/admin/experience",
-  "/admin/talks/new",
-  "/admin/articles",
-  "/admin/media",
-  "/admin/flags",
-  "/admin/settings",
-  "/admin/audit",
-  "/admin/security",
-  "/admin/verify",
-  "/admin/sign-in",
+  "/",
+  "/inbox",
+  "/projects",
+  "/projects/import",
+  "/projects/import/review?repo=a/b",
+  "/analytics",
+  "/integrations",
+  "/experience",
+  "/talks/new",
+  "/articles",
+  "/media",
+  "/flags",
+  "/settings",
+  "/audit",
+  "/security",
+  "/verify",
+  "/sign-in",
 ];
 
 test("signed out: the admin sends you to the GitHub-only sign-in", async ({ page }) => {
-  await page.goto("/admin/projects");
-  await expect(page).toHaveURL(/\/admin\/sign-in$/);
+  await page.goto("/projects");
+  await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("button", { name: "Sign in with GitHub" })).toBeVisible();
   await expect(page.getByLabel(/password|email/i)).toHaveCount(0);
 });
@@ -51,29 +51,29 @@ test("a GitHub account that isn't the owner's gets 404 everywhere, actions inclu
     });
     expect(r.status(), p).toBe(404);
   }
-  const post = await request.post("/admin/talks", {
+  const post = await request.post("/talks", {
     headers: { cookie: `better-auth.session_token=${cookie}`, "next-action": "x" },
     maxRedirects: 0,
   });
   expect(post.status()).toBe(404);
   await signIn(page, cookie);
-  const res = await page.goto("/admin");
+  const res = await page.goto("/");
   expect(res?.status()).toBe(404);
 });
 
 test("the owner without a second factor is held at the verify page", async ({ page }) => {
   await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: false }));
-  await page.goto("/admin/projects");
-  await expect(page).toHaveURL(/\/admin\/verify\?next=%2Fadmin%2Fprojects$/);
+  await page.goto("/projects");
+  await expect(page).toHaveURL(/\/verify\?next=%2Fprojects$/);
   await expect(page.getByRole("heading", { name: "Second factor" })).toBeVisible();
 });
 
 test("the owner can create, hide and delete an item", async ({ page }) => {
   await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }));
-  await page.goto("/admin");
+  await page.goto("/");
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 
-  await page.goto("/admin/talks/new");
+  await page.goto("/talks/new");
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Required").first()).toBeVisible();
   await page.getByLabel("Title").fill("Server actions in practice");
@@ -82,7 +82,7 @@ test("the owner can create, hide and delete an item", async ({ page }) => {
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByRole("heading", { name: "Edit talk" })).toBeVisible();
 
-  await page.goto("/admin/talks");
+  await page.goto("/talks");
   const row = page.getByTestId("admin-row").filter({ hasText: "Server actions in practice" });
   await row.getByRole("button", { name: /^Hide/ }).click();
   await expect(row.getByRole("button", { name: /^Show/ })).toBeVisible();
@@ -90,10 +90,10 @@ test("the owner can create, hide and delete an item", async ({ page }) => {
   await row.getByRole("link", { name: "Server actions in practice" }).click();
   await page.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
-  await expect(page).toHaveURL(/\/admin\/talks$/);
+  await expect(page).toHaveURL(/\/talks$/);
   await expect(page.getByText("Server actions in practice")).toHaveCount(0);
 
-  await page.goto("/admin/audit");
+  await page.goto("/audit");
   await expect(page.getByRole("cell", { name: "talk.delete" }).first()).toBeVisible();
 });
 
@@ -125,7 +125,7 @@ test("the résumé upload accepts a phone number and serves the new file", async
   request,
 }) => {
   await signIn(page, makeSession({ githubId: E2E_OWNER_GITHUB_ID, factor: true }));
-  await page.goto("/admin/profile");
+  await page.goto("/profile");
   // The page also has the profile photo's upload form; scope to the résumé section.
   const resume = page.getByRole("region", { name: "Résumé (public PDF)" });
   const file = resume.getByLabel("File");

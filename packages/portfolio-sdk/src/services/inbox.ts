@@ -59,7 +59,7 @@ export class InboxService {
           to: this.d.ownerEmail,
           replyTo: v.email,
           subject: `New message: ${v.subject || v.name}`.slice(0, 150),
-          text: `${v.name} <${v.email}>\n\n${v.body}\n\nInbox: /admin/inbox/${id}`,
+          text: `${v.name} <${v.email}>\n\n${v.body}\n\nInbox: /inbox/${id}`,
         })
         .catch(() => undefined);
     }

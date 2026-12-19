@@ -3,7 +3,9 @@
 @import "shadcn/tailwind.css";
 
 /* The admin's own stylesheet. It never imports the public theme: the admin's
-   look (shadcn preset b7DMt9OZ0: palette and font) is set here alone. */
+   look (layered greys, the admin's own green accent, Inter at a dense scale;
+   spec admin-appearance, after docs/opencode-console-ui.md) is set here alone.
+   It never uses the public site's colours. */
 
 /* Workspace packages are symlinked under node_modules, which Tailwind skips. */
 @source "../../../../packages/ui/src";
@@ -11,75 +13,165 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Colour tokens: the theme part of shadcn preset b7DMt9OZ0 (mist base, green
-   theme, mist charts), written by `shadcn apply b7DMt9OZ0 --only theme,font`. */
+/* Colour tokens, two tiers (design D1). Tier one is the console brief's
+   semantic set (--bg-*, --text-*, --border-*, states, elevation). Tier two maps
+   it onto the shadcn names the shared components read, so they restyle without
+   any edit to packages/ui. Light first; .dark overrides tier one only. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.148 0.004 228.8);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.148 0.004 228.8);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.148 0.004 228.8);
-  --primary: oklch(0.527 0.154 150.069);
-  --primary-foreground: oklch(0.982 0.018 155.826);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.963 0.002 197.1);
-  --muted-foreground: oklch(0.56 0.021 213.5);
-  --accent: oklch(0.963 0.002 197.1);
-  --accent-foreground: oklch(0.218 0.008 223.9);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.925 0.005 214.3);
-  --input: oklch(0.925 0.005 214.3);
-  --ring: oklch(0.723 0.014 214.4);
-  --chart-1: oklch(0.872 0.007 219.6);
-  --chart-2: oklch(0.56 0.021 213.5);
-  --chart-3: oklch(0.45 0.017 213.2);
-  --chart-4: oklch(0.378 0.015 216);
-  --chart-5: oklch(0.275 0.011 216.9);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.987 0.002 197.1);
-  --sidebar-foreground: oklch(0.148 0.004 228.8);
-  --sidebar-primary: oklch(0.627 0.194 149.214);
-  --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-  --sidebar-accent: oklch(0.963 0.002 197.1);
-  --sidebar-accent-foreground: oklch(0.218 0.008 223.9);
-  --sidebar-border: oklch(0.925 0.005 214.3);
-  --sidebar-ring: oklch(0.723 0.014 214.4);
+  /* Native controls (date pickers, select arrows) follow the scheme too. */
+  color-scheme: light;
+  --bg-deep: #fafafa;
+  --bg-base: #ffffff;
+  --bg-layer-01: #fafafa;
+  --bg-layer-02: #f2f2f2;
+  --bg-layer-03: #eeeeee;
+  --bg-layer-04: #dbdbdb;
+  --bg-popover: #ffffff;
+  --bg-inverse: #161616;
+
+  --text-base-color: #161616;
+  --text-muted: #5c5c5c;
+  /* #808080 is 3.9:1 on white: non-essential labels only (brief, section 9). */
+  --text-faint: #6e6e6e;
+  --text-inverse: #ffffff;
+
+  --icon-base: #3a3a3a;
+  --icon-muted: #808080;
+
+  --border-muted: #00000014;
+  --border-base: #0000001a;
+  --border-strong: #00000033;
+
+  --overlay-hover: #0000000a;
+  --overlay-pressed: #00000014;
+  --overlay-scrim: #00000066;
+
+  /* The accent: the admin's previous theme green (shadcn preset b7DMt9OZ0),
+     kept as its only accent. --accent-fill paints buttons, --accent-line the
+     focus ring and the current-item marker. */
+  --accent-fill: oklch(0.527 0.154 150.069);
+  --accent-on-fill: oklch(0.982 0.018 155.826);
+  --accent-line: oklch(0.527 0.154 150.069);
+  --text-accent: oklch(0.527 0.154 150.069);
+
+  --success-bg: #e7f9ea;
+  --success-fg: #13733a;
+  --success-border: #b8e9c1;
+  --warning-bg: #fefaec;
+  --warning-fg: #8a6a1c;
+  --warning-border: #f7e5b5;
+  --danger-bg: #fceceb;
+  --danger-fg: #b82d35;
+  --danger-border: #f2bbb7;
+  --info-bg: #ecf1fe;
+  --info-fg: #3250df;
+  --info-border: #c3d4fd;
+
+  --chart-actual: var(--accent-line);
+  --chart-forecast: #cb9f34;
+  --chart-limit: #808080;
+  --chart-grid: #00000014;
+
+  --elevation-input: 0 0 0 0.5px #0000001f, 0 1px 2px #0000000d;
+  --elevation-raised: 0 0 0 0.5px #0000001f, 0 1px 2px #0000000f, 0 2px 4px #0000000a;
+  --elevation-floating: 0 0 0 0.5px #0000001f, 0 4px 8px #00000014, 0 8px 16px #00000014;
+  --elevation-overlay: 0 0 0 0.5px #0000001f, 0 8px 16px #0000001a, 0 16px 32px #0000001a;
+  --elevation-button: 0 0 0 0.5px #00000026, 0 1px 2px #00000014;
+
+  /* Tier two: the shadcn names. */
+  --background: var(--bg-base);
+  --foreground: var(--text-base-color);
+  --card: var(--bg-layer-01);
+  --card-foreground: var(--text-base-color);
+  --popover: var(--bg-popover);
+  --popover-foreground: var(--text-base-color);
+  --primary: var(--accent-fill);
+  --primary-foreground: var(--accent-on-fill);
+  --secondary: var(--bg-layer-02);
+  --secondary-foreground: var(--text-base-color);
+  --muted: var(--bg-layer-02);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-layer-02);
+  --accent-foreground: var(--text-base-color);
+  --destructive: var(--danger-fg);
+  --border: var(--border-muted);
+  --input: var(--border-base);
+  --ring: var(--accent-line);
+  --chart-1: var(--chart-actual);
+  --chart-2: var(--chart-forecast);
+  --chart-3: var(--chart-limit);
+  --chart-4: var(--bg-layer-04);
+  --chart-5: var(--bg-layer-03);
+  --radius: 0.5rem;
+  --sidebar: var(--bg-deep);
+  --sidebar-foreground: var(--text-base-color);
+  --sidebar-primary: var(--accent-fill);
+  --sidebar-primary-foreground: var(--accent-on-fill);
+  --sidebar-accent: var(--overlay-pressed);
+  --sidebar-accent-foreground: var(--text-base-color);
+  --sidebar-border: var(--border-muted);
+  --sidebar-ring: var(--accent-line);
 }
 
 .dark {
-  --background: oklch(0.148 0.004 228.8);
-  --foreground: oklch(0.987 0.002 197.1);
-  --card: oklch(0.218 0.008 223.9);
-  --card-foreground: oklch(0.987 0.002 197.1);
-  --popover: oklch(0.218 0.008 223.9);
-  --popover-foreground: oklch(0.987 0.002 197.1);
-  --primary: oklch(0.448 0.119 151.328);
-  --primary-foreground: oklch(0.982 0.018 155.826);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.275 0.011 216.9);
-  --muted-foreground: oklch(0.723 0.014 214.4);
-  --accent: oklch(0.275 0.011 216.9);
-  --accent-foreground: oklch(0.987 0.002 197.1);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.56 0.021 213.5);
-  --chart-1: oklch(0.872 0.007 219.6);
-  --chart-2: oklch(0.56 0.021 213.5);
-  --chart-3: oklch(0.45 0.017 213.2);
-  --chart-4: oklch(0.378 0.015 216);
-  --chart-5: oklch(0.275 0.011 216.9);
-  --sidebar: oklch(0.218 0.008 223.9);
-  --sidebar-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-primary: oklch(0.723 0.219 149.579);
-  --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-  --sidebar-accent: oklch(0.275 0.011 216.9);
-  --sidebar-accent-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.56 0.021 213.5);
+  color-scheme: dark;
+  --bg-deep: #080808;
+  --bg-base: #161616;
+  --bg-layer-01: #242424;
+  --bg-layer-02: #2e2e2e;
+  --bg-layer-03: #3a3a3a;
+  --bg-layer-04: #5c5c5c;
+  --bg-popover: #242424;
+  --bg-inverse: #ffffff;
+
+  --text-base-color: #fafafa;
+  --text-muted: #aeaeae;
+  --text-faint: #8c8c8c;
+  --text-inverse: #161616;
+
+  --icon-base: #dbdbdb;
+  --icon-muted: #808080;
+
+  --border-muted: #ffffff14;
+  --border-base: #ffffff1a;
+  --border-strong: #ffffff33;
+
+  --overlay-hover: #ffffff0f;
+  --overlay-pressed: #ffffff1a;
+  --overlay-scrim: #00000099;
+
+  /* The preset's dark green fill; the line and text take its brighter step so
+     they keep 3:1 or more on the dark greys. */
+  --accent-fill: oklch(0.448 0.119 151.328);
+  --accent-on-fill: oklch(0.982 0.018 155.826);
+  --accent-line: oklch(0.723 0.219 149.579);
+  --text-accent: oklch(0.723 0.219 149.579);
+
+  --success-bg: #14361d;
+  --success-fg: #6bd586;
+  --success-border: #1d783c;
+  --warning-bg: #4b4025;
+  --warning-fg: #f2cf76;
+  --warning-border: #ac8833;
+  --danger-bg: #461516;
+  --danger-fg: #f17471;
+  --danger-border: #97252b;
+  --info-bg: #021945;
+  --info-fg: #7698fd;
+  --info-border: #2c47c8;
+
+  --chart-actual: var(--accent-line);
+  --chart-forecast: #f2cf76;
+  --chart-grid: #ffffff14;
+
+  --elevation-input: 0 -0.5px 0 #ffffff0f, 0 0 0 0.5px #ffffff29, 0 1px 2px #00000000;
+  --elevation-raised:
+    0 -0.5px 0 #ffffff0f, 0 0 0 0.5px #ffffff29, 0 1px 2px #0000004d, 0 2px 4px #0000004d;
+  --elevation-floating:
+    0 -0.5px 0 #ffffff0f, 0 0 0 0.5px #ffffff29, 0 4px 8px #0000004d, 0 8px 16px #0000004d;
+  --elevation-overlay:
+    0 -0.5px 0 #ffffff0f, 0 0 0 0.5px #ffffff29, 0 8px 16px #0000004d, 0 16px 32px #0000004d;
+  --elevation-button: 0 -0.5px 0 #ffffff1a, 0 0 0 0.5px #ffffff33, 0 1px 2px #00000066;
 }
 
 @theme inline {
@@ -114,19 +206,69 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  /* Preset font: Space Grotesk for everything, headings inherit (fontHeading: inherit).
-     Bangla falls back to Noto Sans Bengali. Both set by next/font in src/fonts.ts. */
-  --font-sans: var(--font-space-grotesk), var(--font-noto-bengali), system-ui, sans-serif;
+  /* The brief's radii: small 4, controls and cards 6, dialogs 12. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 12px;
+  /* Utilities shadcn has no slot for (design D1). */
+  --color-canvas: var(--bg-deep);
+  --color-panel: var(--bg-base);
+  --color-raised: var(--bg-layer-02);
+  --color-faint: var(--text-faint);
+  --color-line: var(--border-muted);
+  --color-line-strong: var(--border-strong);
+  --color-hover: var(--overlay-hover);
+  --color-pressed: var(--overlay-pressed);
+  --color-text-accent: var(--text-accent);
+  --color-success: var(--success-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning-fg);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-info: var(--info-fg);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --shadow-input: var(--elevation-input);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-floating: var(--elevation-floating);
+  --shadow-overlay: var(--elevation-overlay);
+  /* Inter for everything, headings included; Bangla falls back to Noto Sans
+     Bengali. Both set by next/font in src/fonts.ts. */
+  --font-sans: var(--font-inter), var(--font-noto-bengali), system-ui, sans-serif;
   --font-heading: var(--font-sans);
   /* Codes, keys and ids: the system monospace face, nothing downloaded. */
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
+  /* The brief's dense scale (design D2): one 13px base, 15px titles, 21px at
+     most. Remapping Tailwind's steps reaches the shared components' text-sm
+     and text-xs without editing them. */
+  --text-2xs: 10px;
+  --text-2xs--line-height: 12px;
+  --text-xs: 11px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 13px;
+  --text-base--line-height: 20px;
+  --text-lg: 15px;
+  --text-lg--line-height: 20px;
+  --text-xl: 15px;
+  --text-xl--line-height: 20px;
+  --text-2xl: 21px;
+  --text-2xl--line-height: 24px;
+  --text-3xl: 21px;
+  --text-3xl--line-height: 24px;
+  --text-4xl: 21px;
+  --text-4xl--line-height: 24px;
+  --font-weight-normal: 440;
+  --font-weight-medium: 530;
   --container-prose: 68ch;
 }
 
@@ -134,17 +276,310 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* 13px on body, not html, so rem (and Tailwind's 4px spacing unit) stays 16px. */
   body {
     @apply bg-background text-foreground;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 440;
   }
   html {
     @apply font-sans;
+  }
+  /* Machine values (ids, slugs, keys, code) at 12px in the system mono face. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  /* Money, counts and dates line up in tables. */
+  table {
+    font-variant-numeric: tabular-nums;
   }
   /* Pointer cursor on buttons: the rule `shadcn init --pointer` adds, copied
      from the registry's init item for preset b7DMt9OZ0 with pointer=true. */
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* Dense primitives (design D3). The shared shadcn/ui components keep their
+   files; the admin restyles them here by their data-slot hooks. In the
+   utilities layer, these attribute selectors (two or more attributes) outrank
+   the components' single-class utilities. One rule set per slot. */
+@layer utilities {
+  /* button: 28px controls, 6px radius, hairline elevation instead of a border. */
+  [data-slot="button"] {
+    border-radius: var(--radius-md);
+    font-weight: 530;
+  }
+  [data-slot="button"][data-size="default"],
+  [data-slot="button"][data-size="icon"] {
+    height: 28px;
+    min-height: 28px;
+  }
+  [data-slot="button"][data-size="icon"] {
+    width: 28px;
+  }
+  [data-slot="button"][data-size="sm"],
+  [data-slot="button"][data-size="icon-sm"] {
+    height: 24px;
+    font-size: 12px;
+  }
+  [data-slot="button"][data-size="icon-sm"] {
+    width: 24px;
+  }
+  [data-slot="button"][data-size="xs"],
+  [data-slot="button"][data-size="icon-xs"] {
+    height: 20px;
+    font-size: 11px;
+  }
+  [data-slot="button"][data-size="lg"],
+  [data-slot="button"][data-size="icon-lg"] {
+    height: 32px;
+  }
+  [data-slot="button"][data-variant="outline"],
+  [data-slot="button"][data-variant="secondary"] {
+    border-color: transparent;
+    background-color: var(--overlay-hover);
+    box-shadow: var(--elevation-button);
+  }
+  [data-slot="button"][data-variant="outline"]:hover,
+  [data-slot="button"][data-variant="secondary"]:hover {
+    background-color: var(--overlay-pressed);
+  }
+  [data-slot="button"][data-variant="ghost"]:hover {
+    background-color: var(--overlay-hover);
+  }
+  /* Destructive is red text on a faint tint, never a filled red (design: risks). */
+  [data-slot="button"][data-variant="destructive"] {
+    background-color: var(--danger-bg);
+    color: var(--danger-fg);
+    box-shadow: 0 0 0 0.5px var(--danger-border);
+  }
+
+  /* input, textarea, native select: 28px, 6px radius, a hairline ring. */
+  [data-slot="input"],
+  [data-slot="textarea"],
+  select:not([multiple]):not([size]) {
+    border-width: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-layer-01);
+    box-shadow: var(--elevation-input);
+    font-size: 13px;
+  }
+  [data-slot="input"],
+  select:not([multiple]):not([size]) {
+    height: 28px;
+    padding-inline: 8px;
+  }
+  select:not([multiple]):not([size]) {
+    padding-block: 0;
+  }
+  [data-slot="input"][aria-invalid="true"],
+  [data-slot="textarea"][aria-invalid="true"] {
+    box-shadow: 0 0 0 1px var(--danger-fg);
+  }
+
+  /* switch: squarish, as in the brief; the accent marks "on". */
+  [data-slot="switch"],
+  [data-slot="switch"] [data-slot="switch-thumb"] {
+    border-radius: var(--radius-sm);
+  }
+
+  /* card: layer one, a hairline border, no shadow until it is raised. */
+  [data-slot="card"] {
+    border-radius: var(--radius-md);
+    background-color: var(--bg-layer-01);
+    box-shadow: 0 0 0 1px var(--border-muted);
+  }
+
+  /* menus, palette, tooltips: floating elevation. Dialogs and sheets: overlay. */
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"] {
+    border-radius: var(--radius-md);
+    background-color: var(--popover);
+    box-shadow: var(--elevation-floating);
+  }
+  [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-radio-item"],
+  [data-slot="dropdown-menu-sub-trigger"],
+  [data-slot="command-item"] {
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+  [data-slot="dialog-content"] {
+    border-radius: var(--radius-xl);
+    box-shadow: var(--elevation-overlay);
+  }
+  [data-slot="dialog-overlay"],
+  [data-slot="sheet-overlay"] {
+    background-color: var(--overlay-scrim);
+  }
+  [data-slot="tooltip-content"] {
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+  }
+  [data-slot="badge"] {
+    border-radius: var(--radius-sm);
+  }
+  [data-slot="skeleton"] {
+    border-radius: var(--radius-md);
+    background-color: var(--bg-layer-02);
+  }
+
+  /* Coarse pointers: controls grow to at least 40px (spec: dense controls). */
+  @media (pointer: coarse) {
+    [data-slot="button"][data-size],
+    [data-slot="input"],
+    select:not([multiple]):not([size]) {
+      min-height: 40px;
+      height: auto;
+    }
+    [data-slot="button"][data-size^="icon"] {
+      min-width: 40px;
+    }
+  }
+}
+
+/* The shell (design D4): the panel's console radius and hairline ring, and the
+   small-screen menu as a full-screen sheet. */
+@layer utilities {
+  [data-slot="admin-panel"] {
+    border-radius: 10px 10px 14px 14px;
+    box-shadow: 0 0 0 1px var(--border-muted);
+  }
+  [data-slot="sidebar"][data-mobile="true"] {
+    width: 100vw;
+    max-width: none;
+  }
+  /* A hidden sidebar slides off-canvas; once there, take it out of the tab
+     order and the accessibility tree too. */
+  [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-container"] {
+    visibility: hidden;
+    transition:
+      left 200ms linear,
+      visibility 0s linear 200ms;
+  }
+  [data-slot="sidebar-menu-button"],
+  [data-slot="sidebar-menu-sub-button"] {
+    color: var(--text-muted);
+    font-weight: 530;
+  }
+  [data-slot="sidebar-menu-button"][data-active="true"],
+  [data-slot="sidebar-menu-sub-button"][data-active="true"],
+  [data-slot="sidebar-menu-button"]:hover,
+  [data-slot="sidebar-menu-sub-button"]:hover {
+    color: var(--text-base-color);
+  }
+  [data-slot="sidebar-menu-button"] svg {
+    color: var(--icon-muted);
+  }
+}
+#main:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The current nav item's marker is the accent (spec admin-appearance): a 2px
+   green bar on its leading edge, over the grey pressed fill. */
+@layer utilities {
+  [data-slot="sidebar-menu-button"][data-active="true"],
+  [data-slot="sidebar-menu-sub-button"][data-active="true"] {
+    box-shadow: inset 2px 0 0 var(--accent-line);
+  }
+}
+
+/* Tables: the admin's lists are plain <table>s. 48px rows, hairline dividers,
+   a faint header without fill, and a hover fill. */
+@layer base {
+  tbody > tr {
+    height: 48px;
+    border-bottom: 1px solid var(--border-muted);
+  }
+  tbody > tr:hover {
+    background-color: var(--overlay-hover);
+  }
+  thead th {
+    color: var(--text-faint);
+    font-weight: 530;
+    height: 32px;
+  }
+}
+
+/* Command palette search: the focus ring goes on the rounded field, not on
+   the bare input inside it (the field is the visible control). */
+[data-slot="command-input"]:focus-visible {
+  outline: none;
+}
+[data-slot="command-input-wrapper"]
+  [data-slot="input-group"]:has([data-slot="command-input"]:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Markdown preview: the rendered body at the admin's own scale (there is no
+   typography plugin). Headings 21/15/13 at 530, body 13px, code 12px mono. */
+@layer components {
+  [data-slot="markdown-preview"] {
+    overflow-wrap: anywhere;
+  }
+  [data-slot="markdown-preview"] > * + * {
+    margin-top: 0.75rem;
+  }
+  [data-slot="markdown-preview"] :is(h1, h2, h3, h4) {
+    font-weight: 530;
+    margin-top: 1.25rem;
+  }
+  [data-slot="markdown-preview"] :is(h1, h2, h3, h4):first-child {
+    margin-top: 0;
+  }
+  [data-slot="markdown-preview"] h1 {
+    font-size: 21px;
+    line-height: 28px;
+  }
+  [data-slot="markdown-preview"] h2 {
+    font-size: 15px;
+    line-height: 22px;
+  }
+  [data-slot="markdown-preview"] :is(h3, h4, p, li) {
+    font-size: 13px;
+    line-height: 20px;
+  }
+  [data-slot="markdown-preview"] ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  [data-slot="markdown-preview"] ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  [data-slot="markdown-preview"] a {
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  [data-slot="markdown-preview"] :not(pre) > code {
+    border-radius: 4px;
+    background: var(--bg-layer-02);
+    padding: 1px 4px;
+  }
+  [data-slot="markdown-preview"] pre {
+    overflow-x: auto;
+    border-radius: 6px;
+    background: var(--bg-layer-02);
+    padding: 12px;
+  }
+  [data-slot="markdown-preview"] blockquote {
+    border-left: 2px solid var(--border-strong);
+    padding-left: 12px;
+    color: var(--muted-foreground);
+  }
+  [data-slot="markdown-preview"] img {
+    max-width: 100%;
+    border-radius: 6px;
   }
 }
 
@@ -158,4 +593,46 @@
 .dark .shiki span {
   color: var(--shiki-dark);
   background-color: var(--shiki-dark-bg, transparent);
+}
+
+/* Focus, motion and forced colours (spec admin-appearance). Unlayered on
+   purpose: unlayered rules beat the shared components' `outline-none` and
+   transition utilities, which live in a layer. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  [data-slot="card"],
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="textarea"],
+  select:not([multiple]):not([size]),
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="popover-content"],
+  [data-slot="dialog-content"] {
+    border: 1px solid CanvasText;
+  }
+  /* The current item and the chosen segment differ only by fill otherwise. */
+  [data-slot="sidebar-menu-button"][data-active="true"],
+  [data-slot="sidebar-menu-sub-button"][data-active="true"],
+  [aria-current="page"],
+  [aria-current="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

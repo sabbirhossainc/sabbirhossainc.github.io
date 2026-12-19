@@ -119,7 +119,7 @@ restore drill (quarterly; see `quality.md` for the scripted checks and the owner
 age --decrypt -i backup.key -o db.sql.gz portfolio-….sql.gz.age
 gunzip db.sql.gz
 turso db create portfolio-restore --from-dump db.sql      # or: sqlite3 restore.db < db.sql
-# point a local DATABASE_URL at it and click through the site and /admin
+# point a local DATABASE_URL at it and click through the site and the admin
 turso db destroy portfolio-restore --yes
 ```
 
@@ -144,4 +144,4 @@ change.
 ## What CI deliberately does not do yet
 
 - **A nonce-based CSP**: ruled out for the public site (it needs fully dynamic rendering); see
-  `quality.md` for the reasoning and the tighter `/admin` policy.
+  `quality.md` for the reasoning and the tighter admin policy.

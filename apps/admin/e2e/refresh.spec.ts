@@ -13,7 +13,7 @@ test.afterAll(() => cleanUp());
 const FLAG = "page.talks";
 
 async function setTalks(page: Page, origin: string, state: "hidden" | "live" | "coming_soon") {
-  await page.goto(`${origin}/admin/flags`);
+  await page.goto(`${origin}/flags`);
   const select = page.getByLabel(`State of ${FLAG}`);
   await select.selectOption(state);
   await expect(select).toBeEnabled();
@@ -33,7 +33,7 @@ test("when the public site can't be reached, the save stands and the owner is wa
   await page.reload();
   await expect(page.getByLabel(`State of ${FLAG}`)).toHaveValue("coming_soon");
 
-  await page.goto(`${BROKEN_REFRESH_URL}/admin/audit`);
+  await page.goto(`${BROKEN_REFRESH_URL}/audit`);
   await expect(page.getByRole("cell", { name: "cache.refresh_failed" }).first()).toBeVisible();
 
   await setTalks(page, BROKEN_REFRESH_URL, "hidden");

@@ -19,8 +19,8 @@ export function SignInButton() {
           setPending(true);
           const r = await client.signIn.social({
             provider: "github",
-            callbackURL: "/admin",
-            errorCallbackURL: "/admin/sign-in?error=1",
+            callbackURL: "/",
+            errorCallbackURL: "/sign-in?error=1",
           });
           if (r.error) {
             setError("GitHub sign-in could not start. Try again.");

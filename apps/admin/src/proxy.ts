@@ -31,7 +31,6 @@ export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const to = (p: string) => noindex(NextResponse.redirect(new URL(p, req.url)));
   const route = adminRoute(path);
-  if (route === "to-admin") return to("/admin");
   if (route === "not-found") return notFound();
   if (route === "auth") return noindex(NextResponse.next());
 

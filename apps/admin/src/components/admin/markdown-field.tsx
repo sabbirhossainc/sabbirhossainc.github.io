@@ -59,7 +59,8 @@ export function MarkdownField({
         />
       ) : (
         <div
-          className="prose prose-sm max-w-none rounded-lg border p-4 dark:prose-invert"
+          data-slot="markdown-preview"
+          className="rounded-md bg-card p-4 ring-1 ring-line"
           // Rendered and sanitised on the server (rehype-sanitize).
           dangerouslySetInnerHTML={{ __html: html }}
         />

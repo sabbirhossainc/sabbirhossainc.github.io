@@ -1,47 +1,71 @@
 import { describe, expect, it } from "vitest";
 import { adminRoute, gate } from "../src/server/routes";
+import { safeNext } from "../src/server/verify-url";
 
 const q = (s = "") => new URLSearchParams(s);
 
 describe("adminRoute", () => {
-  it("sends the bare host to the admin", () => {
-    expect(adminRoute("/")).toBe("to-admin");
-  });
-  it("serves the admin and Better Auth", () => {
-    expect(adminRoute("/admin")).toBe("admin");
-    expect(adminRoute("/admin/articles/1")).toBe("admin");
+  it("serves the admin at the host's root, and Better Auth", () => {
+    for (const p of ["/", "/articles/1", "/sign-in", "/verify", "/administrator", "/about"])
+      expect(adminRoute(p), p).toBe("admin");
     expect(adminRoute("/api/auth")).toBe("auth");
     expect(adminRoute("/api/auth/callback/github")).toBe("auth");
   });
-  it("answers 404 for everything else", () => {
-    for (const p of ["/about", "/blog/x", "/administrator", "/api/revalidate", "/api/authx"])
-      expect(adminRoute(p)).toBe("not-found");
+  it("answers a plain 404 for the old /admin prefix", () => {
+    for (const p of ["/admin", "/admin/", "/admin/skills", "/admin/sign-in"])
+      expect(adminRoute(p), p).toBe("not-found");
+  });
+  it("answers 404 for any other API path", () => {
+    for (const p of ["/api/revalidate", "/api/authx", "/api"])
+      expect(adminRoute(p), p).toBe("not-found");
+  });
+});
+
+describe("safeNext", () => {
+  it("keeps a same-site admin path", () => {
+    expect(safeNext("/media?page=2")).toBe("/media?page=2");
+    expect(safeNext("/")).toBe("/");
+  });
+  it("falls back to the dashboard for anything off-site or looping", () => {
+    for (const p of [
+      null,
+      "",
+      "media",
+      "//evil.example",
+      "/\\evil.example",
+      "https://evil.example",
+      "/verify?x=1",
+      "/sign-in",
+      "/admin/media",
+      "/api/auth/x",
+    ])
+      expect(safeNext(p), String(p)).toBe("/");
   });
 });
 
 describe("gate", () => {
   it("hides the admin from a signed-in stranger", () => {
-    expect(gate("/admin", q(), "not-owner")).toEqual({ kind: "not-found" });
-    expect(gate("/admin/sign-in", q(), "not-owner")).toEqual({ kind: "not-found" });
+    expect(gate("/", q(), "not-owner")).toEqual({ kind: "not-found" });
+    expect(gate("/sign-in", q(), "not-owner")).toEqual({ kind: "not-found" });
   });
   it("sends a visitor without a session to sign in", () => {
-    expect(gate("/admin", q(), "signed-out")).toEqual({ kind: "redirect", to: "/admin/sign-in" });
-    expect(gate("/admin/sign-in", q(), "signed-out")).toEqual({ kind: "page" });
+    expect(gate("/", q(), "signed-out")).toEqual({ kind: "redirect", to: "/sign-in" });
+    expect(gate("/sign-in", q(), "signed-out")).toEqual({ kind: "page" });
   });
   it("asks for a second factor and comes back", () => {
-    expect(gate("/admin/media", q("page=2"), "needs-factor")).toEqual({
+    expect(gate("/media", q("page=2"), "needs-factor")).toEqual({
       kind: "redirect",
-      to: "/admin/verify?next=%2Fadmin%2Fmedia%3Fpage%3D2",
+      to: "/verify?next=%2Fmedia%3Fpage%3D2",
     });
-    expect(gate("/admin/verify", q("next=/admin/media"), "needs-factor")).toEqual({ kind: "page" });
+    expect(gate("/verify", q("next=/media"), "needs-factor")).toEqual({ kind: "page" });
   });
   it("lets the owner in and skips sign-in and verify", () => {
-    expect(gate("/admin", q(), "ok")).toEqual({ kind: "page" });
-    expect(gate("/admin/sign-in", q(), "ok")).toEqual({ kind: "redirect", to: "/admin" });
-    expect(gate("/admin/verify", q("next=/admin/media"), "ok")).toEqual({
+    expect(gate("/", q(), "ok")).toEqual({ kind: "page" });
+    expect(gate("/sign-in", q(), "ok")).toEqual({ kind: "redirect", to: "/" });
+    expect(gate("/verify", q("next=/media"), "ok")).toEqual({
       kind: "redirect",
-      to: "/admin/media",
+      to: "/media",
     });
-    expect(gate("/admin/verify", q("fresh=1"), "ok")).toEqual({ kind: "page" });
+    expect(gate("/verify", q("fresh=1"), "ok")).toEqual({ kind: "page" });
   });
 });

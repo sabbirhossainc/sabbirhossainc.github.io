@@ -8,5 +8,5 @@ import { markSkimmed } from "./translation";
 export async function markSkimmedAction(): Promise<void> {
   await requireOwner();
   await markSkimmed();
-  revalidatePath("/admin");
+  revalidatePath("/");
 }

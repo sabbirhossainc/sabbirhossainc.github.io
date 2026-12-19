@@ -39,7 +39,7 @@ export const auth = betterAuth({
   trustedOrigins: [env.BETTER_AUTH_URL],
   // Errors raised on the callback itself (for example "access_denied" when the
   // owner cancels on GitHub) land on the sign-in page, not Better Auth's own.
-  onAPIError: { errorURL: "/admin/sign-in?error=1" },
+  onAPIError: { errorURL: "/sign-in?error=1" },
   databaseHooks: {
     user: {
       create: {

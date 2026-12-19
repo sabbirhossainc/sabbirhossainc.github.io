@@ -3,6 +3,7 @@
 import type { ActionResult } from "@portfolio/contracts";
 import { Button } from "@portfolio/ui/components/button";
 import { ArrowDown, ArrowUp, Eye, EyeOff, GripVertical } from "lucide-react";
+import { EmptyState } from "./layout/states";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -28,12 +29,18 @@ export function SortableList({
   headers,
   sortable = true,
   caption,
+  empty,
+  codeColumns = [],
 }: {
   list: string;
   rows: ListRow[];
   headers: string[];
   sortable?: boolean;
   caption: string;
+  /** Shown in place of the table when there are no rows (spec admin-shell: empty states). */
+  empty?: React.ReactNode;
+  /** Indexes of columns holding machine values (keys, slugs), set in mono. */
+  codeColumns?: number[];
 }) {
   const router = useRouter();
   const [rows, setRows] = useState(initial);
@@ -73,7 +80,7 @@ export function SortableList({
     );
   };
 
-  if (!rows.length) return <p className="text-sm text-muted-foreground">Nothing here yet.</p>;
+  if (!rows.length) return empty ?? <EmptyState title="Nothing here yet" />;
 
   return (
     <div className="overflow-x-auto">
@@ -81,10 +88,16 @@ export function SortableList({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b text-left text-muted-foreground">
-            {sortable && <th className="w-24 py-2 font-medium">Order</th>}
-            <th className="w-12 py-2 font-medium">Shown</th>
+            {sortable && (
+              <th scope="col" className="w-24 py-2 font-medium">
+                Order
+              </th>
+            )}
+            <th scope="col" className="w-16 py-2 pr-3 font-medium">
+              Shown
+            </th>
             {headers.map((h) => (
-              <th key={h} className="py-2 pr-3 font-medium">
+              <th key={h} scope="col" className="py-2 pr-3 font-medium">
                 {h}
               </th>
             ))}
@@ -154,6 +167,8 @@ export function SortableList({
                     <Link href={r.href} className="font-medium underline-offset-4 hover:underline">
                       {c || "(untitled)"}
                     </Link>
+                  ) : codeColumns.includes(j) && c && c !== "—" ? (
+                    <code>{c}</code>
                   ) : (
                     c
                   )}

@@ -1,16 +1,18 @@
 import { safeNext, verifyUrl } from "./verify-url";
 
 /**
- * What the admin host serves: /admin and its sub-paths, and Better Auth under
- * /api/auth. Its bare "/" goes to the admin; anything else is a plain 404.
+ * What the admin host serves: the admin at its root ("/" is the dashboard) and
+ * Better Auth under /api/auth. The old /admin prefix and any other /api path
+ * are a plain 404.
  */
-export type AdminRoute = "to-admin" | "not-found" | "auth" | "admin";
+export type AdminRoute = "not-found" | "auth" | "admin";
+
+const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
 export function adminRoute(path: string): AdminRoute {
-  if (path === "/") return "to-admin";
-  if (path === "/api/auth" || path.startsWith("/api/auth/")) return "auth";
-  if (path === "/admin" || path.startsWith("/admin/")) return "admin";
-  return "not-found";
+  if (under(path, "/api/auth")) return "auth";
+  if (under(path, "/api") || under(path, "/admin")) return "not-found";
+  return "admin";
 }
 
 export type OwnerStatus = "signed-out" | "not-owner" | "needs-factor" | "ok";
@@ -24,10 +26,10 @@ export type GateDecision =
 
 export function gate(path: string, search: URLSearchParams, status: OwnerStatus): GateDecision {
   if (status === "not-owner") return { kind: "not-found" };
-  if (path === "/admin/sign-in")
-    return status === "ok" ? { kind: "redirect", to: "/admin" } : { kind: "page" };
-  if (status === "signed-out") return { kind: "redirect", to: "/admin/sign-in" };
-  if (path === "/admin/verify")
+  if (path === "/sign-in")
+    return status === "ok" ? { kind: "redirect", to: "/" } : { kind: "page" };
+  if (status === "signed-out") return { kind: "redirect", to: "/sign-in" };
+  if (path === "/verify")
     return status === "ok" && !search.has("fresh")
       ? { kind: "redirect", to: safeNext(search.get("next")) }
       : { kind: "page" };
