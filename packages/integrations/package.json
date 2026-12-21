@@ -20,7 +20,7 @@
     "@oslojs/encoding": "^1.1.0",
     "@oslojs/otp": "^1.1.0",
     "@portfolio/portfolio-sdk": "workspace:*",
-    "@simplewebauthn/server": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@vercel/blob": "^2.9.0",
     "unpdf": "^3.1.0"
   }
