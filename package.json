@@ -41,6 +41,6 @@
   "devDependencies": {
     "dependency-cruiser": "^18.9.1",
     "prettier": "^3.10.3",
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.17"
   }
 }
