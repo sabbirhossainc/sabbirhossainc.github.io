@@ -1,11 +1,11 @@
-name: Nightly database backup
+name: Weekly database backup
 
 # SQL dump of the production Turso database, checked by restoring it, then
 # encrypted with an age public key (the private key stays with the owner) and
 # kept as an artifact for 90 days (D29). Free Turso restores only 1 day back.
 on:
   schedule:
-    - cron: "30 20 * * *" # 02:30 in Dhaka (UTC+6)
+    - cron: "30 20 * * 4" # Fridays 02:30 in Dhaka (UTC+6)
   workflow_dispatch:
 
 concurrency:
