@@ -8,7 +8,7 @@ name: Umami backup
 
 on:
   schedule:
-    - cron: "17 3 * * 0" # Sundays 03:17 UTC
+    - cron: "17 3 * * 5" # Fridays 03:17 UTC (09:17 in Dhaka, UTC+6)
   workflow_dispatch:
 
 permissions:

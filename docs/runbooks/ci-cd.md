@@ -9,9 +9,9 @@ the plan's CI/CD section is the design, this is the operating manual.
 | ------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ci.yml`            | Pull request into `main`                | Jobs `checks` (format, lint, typecheck, Vitest incl. contract tests, boundaries), `migrations` (schema matches SQL; fresh apply; seed twice), `stories` (Ladle build), `e2e` (Playwright, English, incl. axe and header checks), `lighthouse` (Lighthouse CI on the production build), `pr-title` (Conventional Commits). No secrets needed. |
 | `deploy.yml`        | Push to `main`; run by hand (cutover)   | Migrates production, then builds and deploys the public site and the admin with the Vercel CLI (public first), smoke-tests `SITE_URL` and, once set, `ADMIN_URL`. `release-please` then opens or tags release PRs. Needs the owner's approval (environment `production`).                                                               |
-| `backup.yml`        | Nightly 02:30 Dhaka                     | SQL dump of production Turso, proves it restores into SQLite, age-encrypts, keeps 90 days as an artifact.                                                                                                                                               |
-| `publish-cron.yml`  | Every 15 minutes                        | `POST /api/cron/publish` (scheduled posts).                                                                                                                                                                                                             |
-| `sync.yml`          | Daily 03:00 Dhaka, and by hand          | `POST /api/cron/sync` (GitHub repos, deploy info) then `/api/cron/rollup` (analytics daily totals, 90-day prune).                                                                                                                                       |
+| `backup.yml`        | Weekly Fri 02:30 Dhaka                  | SQL dump of production Turso, proves it restores into SQLite, age-encrypts, keeps 90 days as an artifact.                                                                                                                                               |
+| `publish-cron.yml`  | Paused (manual only)                    | `POST /api/cron/publish` (scheduled posts).                                                                                                                                                                                                             |
+| `sync.yml`          | Weekly Fri 03:00 Dhaka, and by hand     | `POST /api/cron/sync` (GitHub repos, deploy info) then `/api/cron/rollup` (analytics daily totals, 90-day prune).                                                                                                                                       |
 | `umami-backup.yml`  | Weekly                                  | `pg_dump` of Umami's Neon database, age-encrypted. See `umami-backup.md`.                                                                                                                                                                               |
 
 Scheduled workflows only run from the default branch (`main`), and a manual run (`workflow_dispatch`)
@@ -55,7 +55,7 @@ Plan names `SECRETS_KEY` and `ANALYTICS_SALT_SEED`; the code's names are `SECRET
 1. Create the production database and a group (`turso group create default` if none).
 2. Create an API token for the Platform API (`turso auth api-tokens mint ci`), and read the
    organisation slug (`turso org list`; your username on a personal account).
-3. A read-only database token for the nightly backup:
+3. A read-only database token for the weekly backup:
    `turso db tokens create portfolio-prod --read-only`.
 
 ### 3. GitHub environments (Settings → Environments)
@@ -107,7 +107,7 @@ then apply the ruleset.
 - **Merge** with squash; the PR title becomes the commit, so it must be a Conventional Commit.
 - **Deploy** happens on push to `main`, after you approve the `production` environment. Run it by hand
   (Actions → Deploy production) to redeploy; tick "seed" only for an empty database.
-- **Run a cron job now**: Actions → "Daily sync and rollup" → Run workflow.
+- **Run a cron job now**: Actions → "Weekly sync and rollup" → Run workflow.
 
 ## Backups and the restore drill
 

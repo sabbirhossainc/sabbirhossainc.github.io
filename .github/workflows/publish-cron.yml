@@ -2,9 +2,13 @@ name: Publish scheduled posts
 
 # Vercel Hobby crons run once a day at most, so GitHub calls the signed route
 # every 15 minutes. The route publishes articles whose time has come.
+#
+# PAUSED (2026-12-28): the schedule below is commented out, so this workflow
+# no longer runs automatically. Manual runs via workflow_dispatch still work.
+# To resume, uncomment the schedule block and push.
 on:
-  schedule:
-    - cron: "*/15 * * * *"
+  # schedule:
+  #   - cron: "*/15 * * * *"
   workflow_dispatch:
 
 concurrency:

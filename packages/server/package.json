@@ -18,7 +18,7 @@
     "@portfolio/integrations": "workspace:*",
     "@portfolio/portfolio-sdk": "workspace:*",
     "@shikijs/rehype": "^4",
-    "better-auth": "^1.7.30",
+    "better-auth": "^1.7.32",
     "hast-util-to-string": "^3.0.1",
     "rehype-sanitize": "^6",
     "rehype-slug": "^6",
