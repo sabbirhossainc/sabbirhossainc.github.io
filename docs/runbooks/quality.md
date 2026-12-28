@@ -113,7 +113,7 @@ passed, every table matched.
 **Owner: the real drill (quarterly).** Needs the age private key and a production backup artifact:
 
 ```sh
-# download the latest artifact "portfolio-db-<run id>" from the Nightly database backup run
+# download the latest artifact "portfolio-db-<run id>" from the Weekly database backup run
 age --decrypt -i backup.key -o db.sql.gz portfolio-….sql.gz.age
 gunzip db.sql.gz
 pnpm --filter @portfolio/db db:restore-drill db.sql      # add DATABASE_URL=… to compare with production
